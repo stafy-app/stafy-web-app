@@ -1,7 +1,7 @@
 # Invitations
 
 Manager-only page for inviting prospective employees by email and managing invitations already
-sent. Route `/invitations`, `src/pages/invitations/InvitationsPage.tsx`. Backend design:
+sent. Route `/invitations`, `src/features/invitations/pages/InvitationsPage.tsx`. Backend design:
 `stafy-backend/docs/modules/invitations.md`.
 
 ## Scope
@@ -122,7 +122,7 @@ only changes the sent list. Accepting an invitation invalidates all cached reads
 switch the active company, while current query keys are not company-scoped.
 
 All via `getInvitations()` (`src/api/generated/endpoints/invitations/invitations.ts`), wrapped in
-`src/hooks/useInvitations.ts`:
+`src/features/invitations/hooks/useInvitations.ts`:
 
 - `useInvitations()` — `GET /invitations` → `InvitationsListOut`.
 - `useSendInvitation()` — `POST /invitations`, invalidates the list query on success.

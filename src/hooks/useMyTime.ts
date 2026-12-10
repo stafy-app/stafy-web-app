@@ -99,10 +99,10 @@ export function useMyHourlyRates() {
   })
 }
 
-function invalidateMyRatesAndDashboard(queryClient: QueryClient, employeeId?: number) {
+function invalidateMyRatesAndDashboard(queryClient: QueryClient, employeeId?: number | null) {
   void queryClient.invalidateQueries({ queryKey: personalWorkspaceQueryKeys.hourlyRates })
   void queryClient.invalidateQueries({ queryKey: personalWorkspaceQueryKeys.dashboard })
-  if (employeeId !== undefined) {
+  if (employeeId !== undefined && employeeId !== null) {
     void queryClient.invalidateQueries({ queryKey: employeeProfileQueryKeys.rates.employee(employeeId) })
   }
 }

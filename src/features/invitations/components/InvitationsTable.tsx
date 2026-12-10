@@ -1,5 +1,5 @@
 import type { InvitationOut } from '@stafy/api/generated/endpoints/index.schemas'
-import { useCancelInvitation, useResendInvitation } from '@stafy/hooks/useInvitations'
+import { useCancelInvitation, useResendInvitation } from '@stafy/features/invitations/hooks/useInvitations'
 import { InvitationStatusBadge } from './InvitationStatusBadge'
 import { getInvitationRoleLabel } from '@stafy/utils/invitationRole'
 import { ICONS } from '@stafy/lib/icons'

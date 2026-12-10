@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useSendInvitation } from '@stafy/hooks/useInvitations'
+import { useSendInvitation } from '@stafy/features/invitations/hooks/useInvitations'
 import { useCompanyJobTitles } from '@stafy/hooks/useCompanyJobTitles'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { InvitationInInvitedRole, type InvitationIn } from '@stafy/api/generated/endpoints/index.schemas'

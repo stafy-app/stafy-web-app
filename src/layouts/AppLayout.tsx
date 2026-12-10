@@ -5,7 +5,7 @@ import { BottomNav } from '@stafy/components/layout/BottomNav'
 import { Topbar } from '@stafy/components/layout/Topbar'
 import { AnnouncementModal } from '@stafy/components/layout/AnnouncementModal'
 import { PlanStatusBanner } from '@stafy/components/layout/PlanStatusBanner'
-import { IncomingInvitations } from '@stafy/components/invitations/IncomingInvitations'
+import { IncomingInvitations } from '@stafy/features/invitations/components/IncomingInvitations'
 import { TopBarProvider } from '@stafy/context/TopBarProvider'
 import { setBlockedMessage } from '@stafy/utils/authBlockedMessage'
 

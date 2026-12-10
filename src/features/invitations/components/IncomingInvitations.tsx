@@ -1,5 +1,9 @@
 import { useState } from 'react'
-import { useAcceptInvitation, useMyInvitations, useRejectInvitation } from '@stafy/hooks/useInvitations'
+import {
+  useAcceptInvitation,
+  useMyInvitations,
+  useRejectInvitation,
+} from '@stafy/features/invitations/hooks/useInvitations'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { getInvitationRoleLabel } from '@stafy/utils/invitationRole'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
