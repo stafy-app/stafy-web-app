@@ -13,6 +13,8 @@ import {
   ListAdminCompaniesSort,
 } from '@stafy/api/generated/endpoints/index.schemas'
 import { PLAN_LABELS, STATUS_LABELS, formatPlanDate, planLabel } from '@stafy/utils/planLabels'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 const PAGE_SIZE = 25
 
@@ -50,7 +52,7 @@ export function AdminCompaniesSection() {
     return () => clearTimeout(timer)
   }, [searchInput])
 
-  const { data, isLoading, isFetching } = useAdminCompanies({
+  const companiesQuery = useAdminCompanies({
     q: search || undefined,
     plan_type: planType || undefined,
     plan_status: planStatus || undefined,
@@ -59,6 +61,7 @@ export function AdminCompaniesSection() {
     page,
     page_size: PAGE_SIZE,
   })
+  const { data, isLoading, isFetching } = companiesQuery
 
   const companies = data?.data ?? []
   const total = data?.total ?? 0
@@ -129,12 +132,32 @@ export function AdminCompaniesSection() {
               ))}
             </select>
             {isFetching && !isLoading && <span className="loading loading-spinner loading-xs" />}
-            <span className="ml-auto text-[13px] text-[var(--color-ink-soft)] tabular-nums">{total} companii</span>
+            {data && <span className="ml-auto text-[13px] text-[var(--color-ink-soft)] tabular-nums">{total} companii</span>}
           </div>
 
           {isLoading ? (
             <AdminLoading />
-          ) : (
+          ) : companiesQuery.isError && !data ? (
+            <div className="p-3">
+              <QueryFeedback
+                kind="error"
+                message={getErrorMessage(companiesQuery.error, 'Nu am putut încărca lista companiilor.')}
+                onRetry={() => void companiesQuery.refetch()}
+                isRetrying={isFetching}
+              />
+            </div>
+          ) : data ? (
+            <>
+            {companiesQuery.isError && (
+              <div className="p-3">
+                <QueryFeedback
+                  kind="warning"
+                  message="Nu am putut actualiza lista companiilor. Sunt afișate ultimele date încărcate."
+                  onRetry={() => void companiesQuery.refetch()}
+                  isRetrying={isFetching}
+                />
+              </div>
+            )}
             <AdminTable>
               <thead>
                 <tr>
@@ -216,9 +239,10 @@ export function AdminCompaniesSection() {
                 ))}
               </tbody>
             </AdminTable>
-          )}
+            </>
+          ) : null}
 
-          <AdminPager page={page} pageCount={pageCount} onPage={setPage} />
+          {data && <AdminPager page={page} pageCount={pageCount} onPage={setPage} />}
         </AdminSheetSection>
       </AdminSheet>
 

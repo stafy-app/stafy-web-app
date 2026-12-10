@@ -7,19 +7,23 @@ import { useCompleteOnboarding } from '@stafy/hooks/useCompleteOnboarding'
 import { useCompanyJobTitles } from '@stafy/hooks/useCompanyJobTitles'
 import { useMyInvitations } from '@stafy/hooks/useInvitations'
 import { IncomingInvitations } from '@stafy/components/invitations/IncomingInvitations'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 const OTHER_VALUE = '__other__'
 
 export default function OnboardingPage() {
   const { mutateAsync, isPending } = useCompleteOnboarding()
-  const { data: jobTitlesData, isLoading: isJobTitlesLoading } = useCompanyJobTitles()
+  const jobTitlesQuery = useCompanyJobTitles()
+  const { data: jobTitlesData } = jobTitlesQuery
   const jobTitles = jobTitlesData?.data ?? []
-  const { data: invitationsData } = useMyInvitations()
+  const invitationsQuery = useMyInvitations()
+  const { data: invitationsData } = invitationsQuery
   const hasInvitations = (invitationsData?.data ?? []).length > 0
   // With a pending invitation the company form stays hidden until the person
   // explicitly asks to create their own company.
   const [wantsOwnCompany, setWantsOwnCompany] = useState(false)
-  const showForm = !hasInvitations || wantsOwnCompany
+  const showForm = !!invitationsData && (!hasInvitations || wantsOwnCompany)
 
   const [organizationName, setOrganizationName] = useState('')
   const [city, setCity] = useState('')
@@ -59,7 +63,33 @@ export default function OnboardingPage() {
     <div className="flex w-full max-w-[480px] flex-col gap-4">
       {/* An invited person must be able to accept before being asked to create a company:
           accepting makes the inviting company their active one, which ends this onboarding. */}
-      <IncomingInvitations />
+      <IncomingInvitations showQueryFeedback={false} />
+      {invitationsQuery.isLoading && (
+        <QueryFeedback kind="loading" message="Se verifică invitațiile primite…" />
+      )}
+      {invitationsQuery.isError && (
+        <QueryFeedback
+          kind={invitationsData ? 'warning' : 'error'}
+          message={invitationsData
+            ? 'Nu am putut actualiza invitațiile. Sunt afișate ultimele date încărcate.'
+            : getErrorMessage(invitationsQuery.error, 'Nu am putut verifica invitațiile primite.')}
+          onRetry={() => void invitationsQuery.refetch()}
+          isRetrying={invitationsQuery.isFetching}
+        />
+      )}
+      {jobTitlesQuery.isLoading && (
+        <QueryFeedback kind="loading" message="Se încarcă lista funcțiilor…" />
+      )}
+      {jobTitlesQuery.isError && (
+        <QueryFeedback
+          kind={jobTitlesData ? 'warning' : 'error'}
+          message={jobTitlesData
+            ? 'Nu am putut actualiza funcțiile. Sunt afișate ultimele date încărcate.'
+            : getErrorMessage(jobTitlesQuery.error, 'Nu am putut încărca funcțiile. Poți alege „Altceva”.')}
+          onRetry={() => void jobTitlesQuery.refetch()}
+          isRetrying={jobTitlesQuery.isFetching}
+        />
+      )}
       {hasInvitations && !wantsOwnCompany && (
         <p className="text-center text-[13px] text-[var(--color-ink-muted)]">
           Acceptă invitația de mai sus ca să intri direct în echipă.{' '}
@@ -117,7 +147,7 @@ export default function OnboardingPage() {
               value={selectedJobTitle}
               onChange={(event) => setJobTitleSelection(event.target.value)}
               className={AUTH_SELECT}
-              disabled={isJobTitlesLoading}
+              disabled={jobTitlesQuery.isLoading}
             >
               {jobTitles.map((jobTitle) => (
                 <option key={jobTitle.id} value={jobTitle.label}>

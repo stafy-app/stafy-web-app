@@ -3,8 +3,9 @@ import { getAnnouncements } from '@stafy/api/generated/endpoints/announcements/a
 import { useProfile } from '@stafy/hooks/useProfile'
 import { showToast } from '@stafy/lib/toast'
 import { getCodedErrorMessage } from '@stafy/services/apiErrors'
+import { announcementQueryKeys } from '@stafy/features/announcements/queryKeys'
 
-const ACTIVE_ANNOUNCEMENTS_KEY = ['announcements', 'active']
+const ACTIVE_ANNOUNCEMENTS_KEY = announcementQueryKeys.active
 
 /** Announcements the caller should see now. A platform admin works in the console and never sees them. */
 export function useActiveAnnouncements() {
@@ -20,7 +21,7 @@ export function useActiveAnnouncements() {
 /** Announcements flagged for the login page; no authentication, no dismissal on the server. */
 export function usePublicAnnouncements() {
   return useQuery({
-    queryKey: ['announcements', 'public'],
+    queryKey: announcementQueryKeys.public,
     queryFn: () => getAnnouncements().listPublicAnnouncements(),
     staleTime: 5 * 60_000,
   })

@@ -7,7 +7,8 @@ import {
 } from '@stafy/hooks/useCompanyJobTitles'
 import { ICONS } from '@stafy/lib/icons'
 import { showToast } from '@stafy/lib/toast'
-import { getCodedErrorMessage } from '@stafy/services/apiErrors'
+import { getCodedErrorMessage, getErrorMessage } from '@stafy/services/apiErrors'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 
 const PencilIcon = ICONS.pencil
 const CheckIcon = ICONS.check
@@ -19,7 +20,8 @@ function isConflict(error: unknown): boolean {
 }
 
 export function JobTitlesSection() {
-  const { data, isLoading } = useCompanyJobTitles()
+  const jobTitlesQuery = useCompanyJobTitles()
+  const { data } = jobTitlesQuery
   const createJobTitle = useCreateCompanyJobTitle()
   const updateJobTitle = useUpdateCompanyJobTitle()
   const deleteJobTitle = useDeleteCompanyJobTitle()
@@ -87,7 +89,18 @@ export function JobTitlesSection() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {isLoading ? null : jobTitles.length === 0 ? (
+        {jobTitlesQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă funcțiile…" />}
+        {jobTitlesQuery.isError && (
+          <QueryFeedback
+            kind={data ? 'warning' : 'error'}
+            message={data
+              ? 'Nu am putut actualiza funcțiile. Sunt afișate ultimele date încărcate.'
+              : getErrorMessage(jobTitlesQuery.error, 'Nu am putut încărca funcțiile.')}
+            onRetry={() => void jobTitlesQuery.refetch()}
+            isRetrying={jobTitlesQuery.isFetching}
+          />
+        )}
+        {data && (jobTitles.length === 0 ? (
           <p className="text-[13px] text-[var(--color-ink-muted)]">Nicio funcție configurată încă.</p>
         ) : (
           jobTitles.map((jobTitle) =>
@@ -166,7 +179,7 @@ export function JobTitlesSection() {
               </div>
             ),
           )
-        )}
+        ))}
       </div>
 
       <form onSubmit={handleCreate} className="flex items-end gap-2">

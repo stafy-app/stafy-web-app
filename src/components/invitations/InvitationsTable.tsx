@@ -42,8 +42,8 @@ export function InvitationsTable({ invitations }: InvitationsTableProps) {
           {invitations.map((invitation) => {
             const isActionable = ACTIONABLE_STATUSES.has(invitation.status)
             const isMutating =
-              (resendInvitation.isPending && resendInvitation.variables === invitation.id) ||
-              (cancelInvitation.isPending && cancelInvitation.variables === invitation.id)
+              (resendInvitation.isPending && resendInvitation.variables?.invitationId === invitation.id) ||
+              (cancelInvitation.isPending && cancelInvitation.variables?.invitationId === invitation.id)
 
             return (
               <tr key={invitation.id}>
@@ -72,7 +72,12 @@ export function InvitationsTable({ invitations }: InvitationsTableProps) {
                         type="button"
                         title="Retrimite"
                         disabled={isMutating}
-                        onClick={() => resendInvitation.mutate(invitation.id)}
+                        onClick={() =>
+                          resendInvitation.mutate({
+                            invitationId: invitation.id,
+                            wasExpired: invitation.status === 'expired',
+                          })
+                        }
                         className="btn btn-ghost btn-square btn-sm text-[var(--color-ink-soft)] disabled:opacity-50"
                       >
                         <ICONS.refresh className="h-3.5 w-3.5" />
@@ -81,7 +86,12 @@ export function InvitationsTable({ invitations }: InvitationsTableProps) {
                         type="button"
                         title="Anulează"
                         disabled={isMutating}
-                        onClick={() => cancelInvitation.mutate(invitation.id)}
+                        onClick={() =>
+                          cancelInvitation.mutate({
+                            invitationId: invitation.id,
+                            wasPending: invitation.status === 'pending',
+                          })
+                        }
                         className="btn btn-ghost btn-square btn-sm text-[var(--color-error)] disabled:opacity-50"
                       >
                         <ICONS.trash className="h-3.5 w-3.5" />

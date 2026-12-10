@@ -201,6 +201,41 @@ gating independently rather than one shared guard — see Special Aspects for wh
 `_complete-registration` can't reuse `_onboarding`'s gate: `OnboardingLayout` requires `useProfile()`
 to succeed, but an orphaned account has no profile at all yet — that's the whole reason it's stuck.
 
+### Access decision table
+
+This table summarizes the current client-side route gates. Backend authorization remains authoritative
+for protected API operations; a frontend redirect is navigation behavior, not a security boundary.
+
+| Route/layout | Condition | Result |
+|---|---|---|
+| Any auth-dependent layout | Firebase session has not resolved | Show the fullscreen spinner |
+| `/login`, `/register` (`AuthLayout`) | No Firebase user | Render the requested auth page |
+| `/login`, `/register` (`AuthLayout`) | Firebase user exists | Redirect to `/`; the app layout then chooses the allowed destination |
+| `/complete-registration` | No Firebase user | Redirect to `/login` |
+| `/complete-registration` | Firebase user exists | Render recovery without requiring a backend profile |
+| Authenticated app/admin shell (`SessionGate`) | No Firebase user | Redirect to `/login` |
+| Authenticated app/admin shell (`SessionGate`) | Profile request returns 404 | Redirect to `/complete-registration` |
+| Authenticated app/admin shell (`SessionGate`) | Profile request reports a blocked user or suspended company | Show `AccessBlockedScreen` |
+| Authenticated app/admin shell (`SessionGate`) | Profile requires current legal acceptance | Show `LegalAcceptanceScreen` before the shell |
+| Authenticated app/admin shell (`SessionGate`) | Profile request fails for another reason and no profile data is available | Show a profile error with a retry action; if cached profile data exists, keep the shell visible with a stale-data warning and retry action |
+| `/onboarding` (`OnboardingLayout`) | Signed in, profile loaded, onboarding incomplete | Render onboarding |
+| `/onboarding` (`OnboardingLayout`) | Profile is loading | Show the fullscreen spinner |
+| `/onboarding` (`OnboardingLayout`) | Profile request returns 404 | Redirect to `/complete-registration` |
+| `/onboarding` (`OnboardingLayout`) | Profile request reports a blocked user or suspended company | Show `AccessBlockedScreen` |
+| `/onboarding` (`OnboardingLayout`) | Profile request fails for another reason and no profile data is available | Show a profile error with a retry action; cached profile data stays visible with a stale-data warning |
+| `/onboarding` (`OnboardingLayout`) | Profile says onboarding is complete | Redirect employees to `/me`, other roles to `/` |
+| Company/personal app routes (`AppLayout`) | Role is `employee`, path is outside `/me` and `/me/*` | Redirect to `/me` and set a one-time message |
+| Company/personal app routes (`AppLayout`) | Role is not `employee` and onboarding is incomplete | Redirect to `/onboarding` |
+| `/admin/*` (`AdminLayout`) | Profile role is not `admin` | Redirect to `/` |
+| `/admin/*` (`AdminLayout`) | Profile role is `admin` | Render the admin console |
+
+`SessionGate` is shared by `AppLayout` and `AdminLayout`; `OnboardingLayout` and
+`CompleteRegistrationLayout` intentionally have their own checks. In particular, legal acceptance
+is currently enforced by `SessionGate`, not by those two standalone layouts. A profile request that
+fails without cached data shows an explicit retry state; cached profile data stays usable with a
+warning while retry is available. Preserve these distinctions when changing gates, and review the
+table alongside those layout implementations.
+
 ---
 
 ## UI / Layout

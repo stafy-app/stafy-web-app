@@ -147,6 +147,11 @@ manager only — documented in [`docs/modules/subscription.md`](subscription.md)
 
 ## Data Access
 
+Account-name changes refresh the profile and cached views that include the user's name (team,
+dashboard, reports and audit logs). Company edits refresh the company and profile, plus reports and
+audit logs that include company details. Activity changes refresh the activity catalog and affected
+employee, team, dashboard and report data; see the owning module docs for those read models.
+
 | Endpoint | Method | Notes |
 |---|---|---|
 | `/api/v1/users/me/settings/account` | PATCH | Manager/admin only. Body: first name, last name only — `job_title` isn't accepted (read-only, set at onboarding). Returns the updated user. |

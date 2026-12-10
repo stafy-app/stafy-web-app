@@ -3,7 +3,8 @@ import { useActivities, useCreateActivity, useUpdateActivity } from '@stafy/hook
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { ICONS } from '@stafy/lib/icons'
 import { showToast } from '@stafy/lib/toast'
-import { getCodedErrorMessage } from '@stafy/services/apiErrors'
+import { getCodedErrorMessage, getErrorMessage } from '@stafy/services/apiErrors'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 
 const PencilIcon = ICONS.pencil
 const CheckIcon = ICONS.check
@@ -14,7 +15,8 @@ function isConflict(error: unknown): boolean {
 }
 
 export function ActivitiesSection() {
-  const { data, isLoading } = useActivities()
+  const activitiesQuery = useActivities()
+  const { data } = activitiesQuery
   const createActivity = useCreateActivity()
   const updateActivity = useUpdateActivity()
 
@@ -70,7 +72,18 @@ export function ActivitiesSection() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {isLoading ? null : activities.length === 0 ? (
+        {activitiesQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă activitățile…" />}
+        {activitiesQuery.isError && (
+          <QueryFeedback
+            kind={data ? 'warning' : 'error'}
+            message={data
+              ? 'Nu am putut actualiza activitățile. Sunt afișate ultimele date încărcate.'
+              : getErrorMessage(activitiesQuery.error, 'Nu am putut încărca activitățile.')}
+            onRetry={() => void activitiesQuery.refetch()}
+            isRetrying={activitiesQuery.isFetching}
+          />
+        )}
+        {data && (activities.length === 0 ? (
           <p className="text-[13px] text-[var(--color-ink-muted)]">Nicio activitate configurată încă.</p>
         ) : (
           activities.map((activity) =>
@@ -123,7 +136,7 @@ export function ActivitiesSection() {
               </div>
             ),
           )
-        )}
+        ))}
       </div>
 
       <form onSubmit={handleCreate} className="flex items-end gap-2">

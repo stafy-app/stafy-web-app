@@ -14,6 +14,8 @@ import { ReportDocument } from '@stafy/components/reports/ReportDocument'
 import { showToast } from '@stafy/lib/toast'
 import { ICONS } from '@stafy/lib/icons'
 import { isCompanyManager } from '@stafy/utils/companyRole'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 export default function ReportsPage() {
   useTopBar({ title: 'Rapoarte', subtitle: 'Raportul lunar pentru fiecare angajat, gata de descărcat · toate sumele sunt brute' })
@@ -22,7 +24,8 @@ export default function ReportsPage() {
   const current = getCurrentPeriod()
   const isCurrentMonth = period.year === current.year && period.month === current.month
 
-  const { data: teamData } = useTeamMembers(period.year, period.month)
+  const teamQuery = useTeamMembers(period.year, period.month)
+  const { data: teamData } = teamQuery
   const members = useMemo(() => teamData?.data ?? [], [teamData])
 
   // No employee explicitly picked yet this session -> default to the roster's first
@@ -44,18 +47,21 @@ export default function ReportsPage() {
   // Below lg the preview is replaced by a summary and the download shares/saves the file.
   const showPreview = useMediaQuery('(min-width: 1024px)')
 
-  const { data: report } = useEmployeeReport(selectedEmployeeId ?? 0, period.year, period.month, hasEmployee)
-  const { data: timeEntriesData } = useEmployeeTimeEntries(
+  const reportQuery = useEmployeeReport(selectedEmployeeId ?? 0, period.year, period.month, hasEmployee)
+  const { data: report } = reportQuery
+  const timeEntriesQuery = useEmployeeTimeEntries(
     selectedEmployeeId ?? 0,
     period.year,
     period.month,
     undefined,
     hasEmployee && includeTimeEntries,
   )
+  const { data: timeEntriesData } = timeEntriesQuery
   const timeEntries = useMemo(() => timeEntriesData?.data ?? [], [timeEntriesData])
 
   const setBonusMutation = useSetReportBonus(selectedEmployeeId ?? 0, period.year, period.month)
   const clearBonusMutation = useClearReportBonus(selectedEmployeeId ?? 0, period.year, period.month)
+  const canDownload = !!report && (!includeTimeEntries || !!timeEntriesData) && !isDownloading
 
   function goToPrevMonth() {
     setPeriod((p) => getAdjacentPeriod(p, -1))
@@ -66,7 +72,7 @@ export default function ReportsPage() {
   }
 
   async function handleDownload() {
-    if (!report) return
+    if (!canDownload) return
     setIsDownloading(true)
     try {
       const blob = await pdf(
@@ -121,11 +127,26 @@ export default function ReportsPage() {
           <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-ink-muted)]">
             Angajat
           </div>
-          <ReportEmployeePicker
-            members={members}
-            selectedEmployeeId={selectedEmployeeId}
-            onSelect={setPickedEmployeeId}
-          />
+          {teamQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă echipa…" />}
+          {teamQuery.isError && (
+            <QueryFeedback
+              kind={teamData ? 'warning' : 'error'}
+              message={teamData
+                ? 'Nu am putut actualiza echipa. Sunt afișate ultimele date încărcate.'
+                : getErrorMessage(teamQuery.error, 'Nu am putut încărca echipa.')}
+              onRetry={() => void teamQuery.refetch()}
+              isRetrying={teamQuery.isFetching}
+            />
+          )}
+          {teamData && (members.length > 0 ? (
+            <ReportEmployeePicker
+              members={members}
+              selectedEmployeeId={selectedEmployeeId}
+              onSelect={setPickedEmployeeId}
+            />
+          ) : (
+            <p className="text-[13px] text-[var(--color-ink-muted)]">Nu există angajați pentru care să generezi un raport.</p>
+          ))}
         </div>
 
         <div className="rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
@@ -134,6 +155,7 @@ export default function ReportsPage() {
               type="checkbox"
               checked={includeTimeEntries}
               onChange={(e) => setIncludeTimeEntries(e.target.checked)}
+              disabled={!hasEmployee}
               className="checkbox checkbox-sm mt-0.5"
             />
             <div>
@@ -143,6 +165,19 @@ export default function ReportsPage() {
               </div>
             </div>
           </label>
+          {includeTimeEntries && timeEntriesQuery.isLoading && (
+            <QueryFeedback kind="loading" message="Se încarcă pontajele pentru raport…" />
+          )}
+          {includeTimeEntries && timeEntriesQuery.isError && (
+            <QueryFeedback
+              kind={timeEntriesData ? 'warning' : 'error'}
+              message={timeEntriesData
+                ? 'Nu am putut actualiza lista pontajelor. Sunt afișate ultimele date încărcate.'
+                : getErrorMessage(timeEntriesQuery.error, 'Nu am putut încărca lista pontajelor.')}
+              onRetry={() => void timeEntriesQuery.refetch()}
+              isRetrying={timeEntriesQuery.isFetching}
+            />
+          )}
         </div>
 
         <BonusCard
@@ -153,10 +188,24 @@ export default function ReportsPage() {
           editable={canEditBonus}
         />
 
+        {hasEmployee && reportQuery.isLoading && (
+          <QueryFeedback kind="loading" message="Se generează raportul…" />
+        )}
+        {hasEmployee && reportQuery.isError && (
+          <QueryFeedback
+            kind={report ? 'warning' : 'error'}
+            message={report
+              ? 'Nu am putut actualiza raportul. Este afișată ultima versiune încărcată.'
+              : getErrorMessage(reportQuery.error, 'Nu am putut genera raportul.')}
+            onRetry={() => void reportQuery.refetch()}
+            isRetrying={reportQuery.isFetching}
+          />
+        )}
+
         <button
           type="button"
           onClick={handleDownload}
-          disabled={!report || isDownloading}
+          disabled={!canDownload}
           className="btn btn-primary w-full gap-2"
         >
           {isDownloading ? (
@@ -185,8 +234,12 @@ export default function ReportsPage() {
                 Previzualizarea PDF e disponibilă pe ecran mare. Apasă „Descarcă PDF" ca să salvezi sau să trimiți raportul.
               </div>
             </div>
-          ) : (
+          ) : !hasEmployee ? (
             <div className="text-[13px] text-[var(--color-ink-muted)]">Alege un angajat ca să vezi raportul.</div>
+          ) : reportQuery.isError ? (
+            <div className="text-[13px] text-[var(--color-error)]">Raportul nu este disponibil.</div>
+          ) : (
+            <div className="text-[13px] text-[var(--color-ink-muted)]">Se încarcă raportul…</div>
           )}
         </div>
       ) : (
@@ -214,9 +267,17 @@ export default function ReportsPage() {
             <PDFViewer showToolbar={false} className="block h-full w-full border-0">
               <ReportDocument report={report} includeTimeEntries={includeTimeEntries} timeEntries={timeEntries} />
             </PDFViewer>
-          ) : (
+          ) : !hasEmployee ? (
             <div className="flex h-full items-center justify-center bg-[var(--color-surface)] text-[13px] text-[var(--color-ink-muted)]">
               Alege un angajat ca să vezi raportul.
+            </div>
+          ) : reportQuery.isError ? (
+            <div className="flex h-full items-center justify-center bg-[var(--color-surface)] text-[13px] text-[var(--color-error)]">
+              Raportul nu este disponibil.
+            </div>
+          ) : (
+            <div className="flex h-full items-center justify-center bg-[var(--color-surface)] text-[13px] text-[var(--color-ink-muted)]">
+              Se încarcă raportul…
             </div>
           )}
         </div>

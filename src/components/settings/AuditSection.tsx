@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { useAuditLogs } from '@stafy/hooks/useAuditLogs'
 import { ACTION_LABELS, formatAuditDetail } from '@stafy/utils/auditLogFormat'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 const PAGE_SIZE = 50
 
@@ -23,7 +25,7 @@ export function AuditSection() {
   const [dateTo, setDateTo] = useState('')
   const [companyId, setCompanyId] = useState('')
 
-  const { data, isLoading } = useAuditLogs({
+  const auditQuery = useAuditLogs({
     limit: visibleLimit,
     offset: 0,
     action: action || undefined,
@@ -31,6 +33,7 @@ export function AuditSection() {
     date_to: dateTo ? new Date(dateTo).toISOString() : undefined,
     company_id: isAdmin && companyId ? Number(companyId) : undefined,
   })
+  const { data } = auditQuery
 
   function resetPage() {
     setVisibleLimit(PAGE_SIZE)
@@ -108,7 +111,18 @@ export function AuditSection() {
         )}
       </div>
 
-      {isLoading ? null : entries.length === 0 ? (
+      {auditQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă istoricul…" />}
+      {auditQuery.isError && (
+        <QueryFeedback
+          kind={data ? 'warning' : 'error'}
+          message={data
+            ? 'Nu am putut actualiza istoricul. Sunt afișate ultimele date încărcate.'
+            : getErrorMessage(auditQuery.error, 'Nu am putut încărca istoricul.')}
+          onRetry={() => void auditQuery.refetch()}
+          isRetrying={auditQuery.isFetching}
+        />
+      )}
+      {data && (entries.length === 0 ? (
         <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] p-10 text-center">
           <div className="text-[13px] text-[var(--color-ink-muted)]">Nicio acțiune înregistrată.</div>
         </div>
@@ -143,7 +157,7 @@ export function AuditSection() {
             </tbody>
           </table>
         </div>
-      )}
+      ))}
 
       {data?.has_more && (
         <button

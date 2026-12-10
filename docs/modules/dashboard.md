@@ -178,6 +178,10 @@ Design tokens for all of the above (color / radius / shadow / font) come from `s
 
 ## Data Access
 
+The company query key is defined in `src/features/dashboard/queryKeys.ts`. Time-entry, activity,
+employee-status, bonus and invitation mutations invalidate the company dashboard when their data
+can change its monthly totals, activity labels, employee count or pending-invitation count.
+
 - `GET /api/v1/users` (tag `users`, `getUsers().listUsers()`) → `UsersListOut` — full company
   roster. Wrapped in `useTeam()`; used for the sidebar/top-5-table's employee count, not for the
   dashboard aggregation itself.
@@ -209,6 +213,14 @@ CompanyDashboardOut {
 `InvitationRepository.count_pending(manager_id)` (post-expiry-sweep) in
 `UserDashboardService.get_company_dashboard` — see `stafy-backend/docs/modules/invitations.md`
 Derived / Aggregated Data.
+
+### Query states
+
+The dashboard distinguishes initial loading, a request error, and loaded data. On a failed request
+with cached data, it keeps the last result visible and shows a retryable stale-data warning. The
+employee count comes from the separate team query; it remains unavailable while that query has no
+data instead of displaying a fabricated zero. Charts, KPIs, and the employee table render only
+after the dashboard response has loaded.
 
 ---
 

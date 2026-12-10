@@ -7,6 +7,8 @@ import {
   useDeleteMyActivity,
   useCreateMyActivity,
 } from '@stafy/hooks/useMyTime'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 import { ICONS } from '@stafy/lib/icons'
 
 const ron = new Intl.NumberFormat('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -14,7 +16,8 @@ const ron = new Intl.NumberFormat('ro-RO', { minimumFractionDigits: 2, maximumFr
 export default function MyRatesPage() {
   useTopBar({ title: 'Tarife', subtitle: 'Cât câștigi brut pe oră, pe fiecare activitate' })
 
-  const { data: ratesData, isLoading } = useMyHourlyRates()
+  const ratesQuery = useMyHourlyRates()
+  const ratesData = ratesQuery.data
   const { data: profileData } = useProfile()
   // Self-service (add/edit/delete your own rate) is gated on owning your own
   // company (never joined a manager's via invitation), not on role — the
@@ -72,6 +75,15 @@ export default function MyRatesPage() {
             : 'Tarifele le stabilește managerul. Aici le vezi pe cele active.'}
         </p>
       </div>
+
+      {ratesQuery.isError && ratesData && (
+        <QueryFeedback
+          kind="warning"
+          message="Nu am putut actualiza tarifele. Sunt afișate ultimele date încărcate."
+          onRetry={() => void ratesQuery.refetch()}
+          isRetrying={ratesQuery.isFetching}
+        />
+      )}
 
       {isOwnCompany && (
         <div className="rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-sm)] sm:p-5">
@@ -131,7 +143,16 @@ export default function MyRatesPage() {
       )}
 
       <div className="rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-sm)] sm:p-5">
-        {isLoading ? null : rates.length === 0 ? (
+        {ratesQuery.isLoading ? (
+          <QueryFeedback kind="loading" message="Se încarcă tarifele…" />
+        ) : ratesQuery.isError && !ratesData ? (
+          <QueryFeedback
+            kind="error"
+            message={getErrorMessage(ratesQuery.error, 'Nu am putut încărca tarifele.')}
+            onRetry={() => void ratesQuery.refetch()}
+            isRetrying={ratesQuery.isFetching}
+          />
+        ) : rates.length === 0 ? (
           <div className="py-8 text-center">
             <div className="text-[15px] font-semibold text-[var(--color-ink)]">
               Nu ai niciun tarif configurat încă.

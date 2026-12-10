@@ -1,6 +1,6 @@
 # UI Guidelines
 
-Status: empty — this doc is filled in incrementally as real design decisions get made for `stafy-web-app`, not authored upfront. Add a section here whenever a UI pattern, component convention, or design rule is decided, so it doesn't only live in chat history.
+This document records frontend UI conventions as they are established. Add decisions here when they become reusable rules, so they do not live only in feature docs or chat history.
 
 Until a section exists here, the source of truth for design tokens is `src/App.css` (the DaisyUI `"stafy"` theme):
 
@@ -32,6 +32,21 @@ Motion is short and always optional: every animation or transition carries `moti
 
 Login, register, complete-registration and onboarding share the `src/components/auth/` kit: warm canvas with two soft brand glows, a white `rounded-[24px]` card, soft filled inputs with the brand focus ring, and a full-width pill primary button. Login and register add a dark brand panel on wide screens. Details in `docs/modules/auth.md` UI / Layout.
 
+## Query and mutation states
+
+Every query-backed page or section distinguishes an unresolved request, a failed request, a successful empty result, and successfully loaded data. These are separate states, not interchangeable fallbacks.
+
+- **Initial loading:** while an enabled query has no data and is fetching, show a spinner, skeleton, or page-appropriate loading placeholder. Do not render `0`, an empty chart, or an empty table as though it were the server result.
+- **Failure without data:** show a clear Romanian error message in the affected page or section. Offer a retry action when retrying the query is useful. Use `QueryFeedback` for shared loading/error/warning presentation, the helpers in `src/services/apiErrors.ts`, and feature-specific error maps where needed; do not show raw Axios errors or exception text.
+- **Successful empty result:** show an intentional empty state only after the request succeeds and confirms there are no rows or values.
+- **Successfully loaded data:** render the returned values, including real zero values. Do not substitute defaults for data that is still loading or failed.
+- **Refetch failure with cached data:** keep the last successful data visible and show a non-blocking warning that refresh failed. Do not replace good cached data with an empty state.
+- **Independent queries:** render loading and error feedback in the section that depends on each query. Block the whole page only when the missing request is required to make the page usable.
+- **Disabled queries:** a query disabled by design (for example, until an employee is selected) is not loading. Show the relevant selection prompt or neutral precondition state instead of a spinner or an error.
+- **Mutations:** disable only the affected action while it is pending and provide clear success/failure feedback. Put validation errors beside their fields; use a toast for operation-level feedback, following the shared error helpers and existing Romanian copy rules.
+
+For TanStack Query v5, `isLoading` identifies an initial fetch with no data. A disabled query can be `isPending` without fetching, so do not treat `isPending` alone as proof that a request is underway. When a query can refetch while keeping previous data, handle `isError` together with the presence of data so the page can retain that data and show a warning.
+
 ## Admin console
 
 The `/admin/*` console has its own calm look; the rules are in `docs/modules/admin-dashboard.md` UI / Layout. In short: a translucent grouped sidebar, a large page header on every page, one white `AdminSheet` per page or modal divided by hairlines (never cards in cards), `StatusDot` for state, `AdminTable` for every table (dense, one line per row, plain header over a darker rule), `AdminSegmented` for tabs and periods, one standard modal size. Secondary text is `ink-soft` (the layout re-points `--color-ink-muted` inside the console); `ink-muted` stays for placeholders and disabled states elsewhere. Admin-only restyling goes in admin components, never in the shared look the manager shell uses.
@@ -50,8 +65,7 @@ All visible text is Romanian, short, and addressed to the reader as „tu” (se
 - Component conventions (buttons, cards, tables, modals, empty states)
 - Spacing / layout grid rules
 - Chart styling conventions (once reports/dashboard charts are built)
-- Form validation & error display patterns
-- Loading / skeleton states
+- Form validation & field error display patterns
 
 ## Money amounts are gross
 

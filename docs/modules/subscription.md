@@ -129,6 +129,11 @@ side). Error codes `plan_read_only`, `company_restricted`, `seats_limit_reached`
 `plan_change_not_allowed` map to Romanian messages in `src/services/apiErrors.ts`
 (`getCodedErrorMessage`, also consulted first by `getErrorMessage`).
 
+Query keys live in `src/features/subscription/queryKeys.ts` and
+`src/features/admin/queryKeys.ts`. An owner plan change writes the complete returned subscription
+to its cache entry; an admin plan change refreshes the subscription, company detail, company list,
+summary and event history for the selected company.
+
 ---
 
 ## Special Aspects

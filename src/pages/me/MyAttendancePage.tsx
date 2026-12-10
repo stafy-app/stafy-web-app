@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { useTopBar } from '@stafy/hooks/useTopBar'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { useMyDashboard, useMyHourlyRates, useCreateTimeEntry } from '@stafy/hooks/useMyTime'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage as getQueryErrorMessage } from '@stafy/services/apiErrors'
 import { calculateWorkedTime, getSubmissionTimeEnd } from '@stafy/utils/workedTime'
 import { showToast } from '@stafy/lib/toast'
 import { Link } from '@tanstack/react-router'
@@ -21,7 +23,7 @@ interface BackendErrorData {
   field_errors?: Record<string, string[]>
 }
 
-function getErrorMessage(error: unknown): string {
+function getTimeEntryMutationErrorMessage(error: unknown): string {
   const response: { data?: BackendErrorData } | undefined =
     typeof error === 'object' && error !== null && 'response' in error
       ? (error.response as { data?: BackendErrorData } | undefined)
@@ -47,13 +49,14 @@ function toLocalInputValue(date: Date) {
 export default function MyAttendancePage() {
   useTopBar({ title: 'Pontaj', subtitle: 'Adaugă orele lucrate' })
 
-  const { data: dashboard } = useMyDashboard()
-  const { data: ratesData } = useMyHourlyRates()
+  const ratesQuery = useMyHourlyRates()
+  const ratesData = ratesQuery.data
+  const rates = useMemo(() => ratesData?.data ?? [], [ratesData])
+  const dashboardQuery = useMyDashboard(ratesData?.data.length === 0)
+  const dashboard = dashboardQuery.data
   const { data: profileData } = useProfile()
   const isOwnCompany = profileData?.is_own_company ?? false
   const createEntry = useCreateTimeEntry()
-
-  const rates = useMemo(() => ratesData?.data ?? [], [ratesData])
 
   const [activityId, setActivityId] = useState<number | null>(null)
   const [startValue, setStartValue] = useState(() => toLocalInputValue(new Date()))
@@ -89,15 +92,59 @@ export default function MyAttendancePage() {
           setStopValue(now)
         },
         onError: (error) => {
-          showToast(getErrorMessage(error), { tone: 'danger' })
+          showToast(getTimeEntryMutationErrorMessage(error), { tone: 'danger' })
         },
       },
     )
   }
 
-  if (rates.length === 0) {
+  if (ratesQuery.isLoading) {
     return (
       <div className="mx-auto flex max-w-[1280px] flex-col gap-5">
+        <QueryFeedback kind="loading" message="Se încarcă tarifele…" />
+      </div>
+    )
+  }
+
+  if (ratesQuery.isError && !ratesData) {
+    return (
+      <div className="mx-auto flex max-w-[1280px] flex-col gap-5">
+        <QueryFeedback
+          kind="error"
+          message={getQueryErrorMessage(ratesQuery.error, 'Nu am putut încărca tarifele.')}
+          onRetry={() => void ratesQuery.refetch()}
+          isRetrying={ratesQuery.isFetching}
+        />
+      </div>
+    )
+  }
+
+  if (ratesData && rates.length === 0) {
+    return (
+      <div className="mx-auto flex max-w-[1280px] flex-col gap-5">
+        {ratesQuery.isError && (
+          <QueryFeedback
+            kind="warning"
+            message="Nu am putut actualiza tarifele. Sunt afișate ultimele date încărcate."
+            onRetry={() => void ratesQuery.refetch()}
+            isRetrying={ratesQuery.isFetching}
+          />
+        )}
+        {dashboardQuery.isLoading && (
+          <QueryFeedback kind="loading" message="Se verifică pontajele din luna aceasta…" />
+        )}
+        {dashboardQuery.isError && (
+          <QueryFeedback
+            kind={dashboard ? 'warning' : 'error'}
+            message={
+              dashboard
+                ? 'Nu am putut actualiza pontajele. Sunt afișate ultimele date încărcate.'
+                : getQueryErrorMessage(dashboardQuery.error, 'Nu am putut verifica pontajele.')
+            }
+            onRetry={() => void dashboardQuery.refetch()}
+            isRetrying={dashboardQuery.isFetching}
+          />
+        )}
         <div className="rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-10 text-center shadow-[var(--shadow-sm)]">
           <div className="text-[15px] font-semibold text-[var(--color-ink)]">
             Nu ai niciun tarif configurat
@@ -106,7 +153,7 @@ export default function MyAttendancePage() {
             {isOwnCompany
               ? 'Ca să pontezi ore, setează-ți întâi tarifele pe activități.'
               : 'Managerul nu ți-a setat încă niciun tarif. Până atunci nu poți ponta ore.'}
-            {(dashboard?.total_hours ?? 0) === 0 && ' Luna aceasta nu ai încă niciun pontaj.'}
+            {dashboard && dashboard.total_hours === 0 && ' Luna aceasta nu ai încă niciun pontaj.'}
           </div>
           {isOwnCompany && (
             <Link to="/me/rates" className="btn btn-primary btn-sm mt-4">
@@ -120,6 +167,14 @@ export default function MyAttendancePage() {
 
   return (
     <div className="mx-auto flex max-w-[1280px] flex-col gap-4 sm:gap-5">
+      {ratesQuery.isError && (
+        <QueryFeedback
+          kind="warning"
+          message="Nu am putut actualiza tarifele. Sunt afișate ultimele date încărcate."
+          onRetry={() => void ratesQuery.refetch()}
+          isRetrying={ratesQuery.isFetching}
+        />
+      )}
       <div className="animate-fade-slide-in rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-sm)] sm:p-5">
         <div className="mb-4 text-[16px] font-semibold text-[var(--color-ink)]">Pontaj nou</div>
 

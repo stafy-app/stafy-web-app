@@ -5,14 +5,17 @@ import { useTeamMembers } from '@stafy/hooks/useTeamMembers'
 import { getCurrentPeriod } from '@stafy/utils/period'
 import { exportTeamCsv } from '@stafy/utils/exportTeamCsv'
 import { EmployeeCard } from '@stafy/components/team/EmployeeCard'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { ICONS } from '@stafy/lib/icons'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 export default function TeamPage() {
   useTopBar({ title: 'Echipă', subtitle: 'Toți angajații companiei' })
   const navigate = useNavigate()
 
   const { year, month } = getCurrentPeriod()
-  const { data, isLoading } = useTeamMembers(year, month)
+  const teamQuery = useTeamMembers(year, month)
+  const { data } = teamQuery
   const [search, setSearch] = useState('')
 
   const filteredMembers = useMemo(() => {
@@ -44,7 +47,8 @@ export default function TeamPage() {
           <button
             type="button"
             className="btn btn-outline gap-2"
-            onClick={() => exportTeamCsv(data?.data ?? [], year, month)}
+            onClick={() => data && exportTeamCsv(data.data, year, month)}
+            disabled={!data}
           >
             <ICONS.download className="h-4 w-4" />
             Descarcă CSV
@@ -60,7 +64,22 @@ export default function TeamPage() {
         </div>
       </div>
 
-      {isLoading ? null : filteredMembers.length === 0 ? (
+      {teamQuery.isLoading && (
+        <QueryFeedback kind="loading" message="Se încarcă echipa…" />
+      )}
+      {teamQuery.isError && (
+        <QueryFeedback
+          kind={data ? 'warning' : 'error'}
+          message={
+            data
+              ? 'Nu am putut actualiza echipa. Sunt afișate ultimele date încărcate.'
+              : getErrorMessage(teamQuery.error, 'Nu am putut încărca echipa.')
+          }
+          onRetry={() => void teamQuery.refetch()}
+          isRetrying={teamQuery.isFetching}
+        />
+      )}
+      {data && (filteredMembers.length === 0 ? (
         <div className="rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-10 text-center shadow-[var(--shadow-sm)]">
           <div className="text-[13px] text-[var(--color-ink-muted)]">
             {search
@@ -77,7 +96,7 @@ export default function TeamPage() {
             <EmployeeCard key={member.user.id} member={member} index={index} />
           ))}
         </div>
-      )}
+      ))}
     </div>
   )
 }

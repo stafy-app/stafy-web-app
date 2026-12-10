@@ -5,7 +5,8 @@ import { useAuth } from '@stafy/hooks/useAuth'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { AccessBlockedScreen } from '@stafy/components/layout/AccessBlockedScreen'
 import { LegalAcceptanceScreen } from '@stafy/components/layout/LegalAcceptanceScreen'
-import { getApiError } from '@stafy/services/apiErrors'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getApiError, getErrorMessage } from '@stafy/services/apiErrors'
 import { ACCESS_BLOCKED_MESSAGES } from '@stafy/utils/authError'
 import type { UserOut } from '@stafy/api/generated/endpoints/index.schemas'
 
@@ -18,7 +19,8 @@ interface SessionGateProps {
 // onboarding-specific routing stays in the layout that renders this.
 export function SessionGate({ children }: SessionGateProps) {
   const { authResolved, firebaseUser } = useAuth()
-  const { data: profile, isLoading: isProfileLoading, error: profileError } = useProfile()
+  const profileQuery = useProfile()
+  const { data: profile, isLoading: isProfileLoading, error: profileError } = profileQuery
 
   if (!authResolved) {
     return <FullscreenSpinner />
@@ -42,6 +44,21 @@ export function SessionGate({ children }: SessionGateProps) {
     return <AccessBlockedScreen message={ACCESS_BLOCKED_MESSAGES[blockedCode]} />
   }
 
+  if (profileError && !profile) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center p-4">
+        <div className="w-full max-w-lg">
+          <QueryFeedback
+            kind="error"
+            message={getErrorMessage(profileError, 'Nu am putut încărca profilul contului.')}
+            onRetry={() => void profileQuery.refetch()}
+            isRetrying={profileQuery.isFetching}
+          />
+        </div>
+      </main>
+    )
+  }
+
   if (isProfileLoading || !profile) {
     return <FullscreenSpinner />
   }
@@ -50,5 +67,19 @@ export function SessionGate({ children }: SessionGateProps) {
     return <LegalAcceptanceScreen />
   }
 
-  return <>{children(profile)}</>
+  return (
+    <>
+      {profileError && (
+        <div className="fixed inset-x-0 top-3 z-50 mx-auto w-[calc(100%-2rem)] max-w-2xl">
+          <QueryFeedback
+            kind="warning"
+            message="Nu am putut actualiza profilul. Aplicația folosește ultimele date încărcate."
+            onRetry={() => void profileQuery.refetch()}
+            isRetrying={profileQuery.isFetching}
+          />
+        </div>
+      )}
+      {children(profile)}
+    </>
+  )
 }

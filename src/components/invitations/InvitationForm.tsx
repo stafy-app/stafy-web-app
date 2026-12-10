@@ -4,6 +4,8 @@ import { useCompanyJobTitles } from '@stafy/hooks/useCompanyJobTitles'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { InvitationInInvitedRole, type InvitationIn } from '@stafy/api/generated/endpoints/index.schemas'
 import { ICONS } from '@stafy/lib/icons'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 export function InvitationForm() {
   const [email, setEmail] = useState('')
@@ -11,7 +13,8 @@ export function InvitationForm() {
   const [jobTitleId, setJobTitleId] = useState('')
   const sendInvitation = useSendInvitation()
   const { data: profile } = useProfile()
-  const { data: jobTitlesData } = useCompanyJobTitles()
+  const jobTitlesQuery = useCompanyJobTitles()
+  const { data: jobTitlesData } = jobTitlesQuery
   const jobTitles = jobTitlesData?.data ?? []
   const canInviteManager = profile?.is_own_company ?? false
 
@@ -41,6 +44,19 @@ export function InvitationForm() {
       onSubmit={handleSubmit}
       className="flex flex-col gap-3 rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-sm)] sm:flex-row sm:items-end sm:flex-wrap"
     >
+      {jobTitlesQuery.isLoading && (
+        <QueryFeedback kind="loading" message="Se încarcă funcțiile…" />
+      )}
+      {jobTitlesQuery.isError && (
+        <QueryFeedback
+          kind={jobTitlesData ? 'warning' : 'error'}
+          message={jobTitlesData
+            ? 'Nu am putut actualiza funcțiile. Sunt afișate ultimele date încărcate.'
+            : getErrorMessage(jobTitlesQuery.error, 'Nu am putut încărca funcțiile.')}
+          onRetry={() => void jobTitlesQuery.refetch()}
+          isRetrying={jobTitlesQuery.isFetching}
+        />
+      )}
       <fieldset className="fieldset flex-1">
         <legend className="fieldset-legend">Invită un angajat</legend>
         <input
@@ -70,6 +86,7 @@ export function InvitationForm() {
           required
           value={jobTitleId}
           onChange={(event) => setJobTitleId(event.target.value)}
+          disabled={jobTitlesQuery.isLoading || jobTitles.length === 0}
           className="select w-full sm:w-48"
         >
           <option value="" disabled>
@@ -81,6 +98,11 @@ export function InvitationForm() {
             </option>
           ))}
         </select>
+        {jobTitlesData && jobTitles.length === 0 && (
+          <span className="text-[12px] text-[var(--color-ink-muted)]">
+            Nu ai funcții configurate. Adaugă una în Setări ca să poți trimite invitația.
+          </span>
+        )}
       </fieldset>
       <button
         type="submit"

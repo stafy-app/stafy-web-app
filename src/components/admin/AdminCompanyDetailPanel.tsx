@@ -9,9 +9,11 @@ import {
 import type { AdminCompanyDetailOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { ADMIN_CONTROL, AdminDetailList } from '@stafy/components/admin/ui/AdminField'
 import { AdminSheet, AdminSheetSection } from '@stafy/components/admin/ui/AdminSheet'
-import { AdminLoading, AdminPager, AdminTable } from '@stafy/components/admin/ui/AdminTable'
+import { AdminEmptyRow, AdminPager, AdminTable } from '@stafy/components/admin/ui/AdminTable'
 import { StatusDot } from '@stafy/components/admin/ui/StatusDot'
 import { formatPlanDate } from '@stafy/utils/planLabels'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 const MEMBERS_PAGE_SIZE = 25
 
@@ -84,12 +86,34 @@ function NotesEditor({ companyId, initialNote, initialTags, updatedAt, updatedBy
 
 /** Prezentare: who the company is, then the internal note (never shown to the company). */
 export function CompanyOverviewTab({ companyId }: { companyId: number }) {
-  const { data: company } = useAdminCompany(companyId)
-  if (!company) return <AdminLoading />
+  const companyQuery = useAdminCompany(companyId)
+  const { data: company } = companyQuery
+  if (!company) {
+    return companyQuery.isError ? (
+      <QueryFeedback
+        kind="error"
+        message={getErrorMessage(companyQuery.error, 'Nu am putut încărca detaliile companiei.')}
+        onRetry={() => void companyQuery.refetch()}
+        isRetrying={companyQuery.isFetching}
+      />
+    ) : (
+      <QueryFeedback kind="loading" message="Se încarcă detaliile companiei…" />
+    )
+  }
 
   return (
     <>
       <AdminSheet>
+        {companyQuery.isError && (
+          <div className="p-3">
+            <QueryFeedback
+              kind="warning"
+              message="Nu am putut actualiza detaliile companiei. Sunt afișate ultimele date încărcate."
+              onRetry={() => void companyQuery.refetch()}
+              isRetrying={companyQuery.isFetching}
+            />
+          </div>
+        )}
         <AdminSheetSection title="Despre companie">
           <AdminDetailList
             items={[
@@ -154,12 +178,24 @@ export function CompanyOverviewTab({ companyId }: { companyId: number }) {
 /** Membri: the live roster; blocking an account opens a full-width reason row under the member. */
 export function CompanyMembersTab({ companyId }: { companyId: number }) {
   const [page, setPage] = useState(1)
-  const { data: members } = useAdminCompanyMembers(companyId, { page, page_size: MEMBERS_PAGE_SIZE })
+  const membersQuery = useAdminCompanyMembers(companyId, { page, page_size: MEMBERS_PAGE_SIZE })
+  const { data: members } = membersQuery
   const setBlocked = useAdminSetUserBlocked(companyId)
   const [target, setTarget] = useState<{ userId: number; blocked: boolean } | null>(null)
   const [reason, setReason] = useState('')
 
-  if (!members) return <AdminLoading />
+  if (!members) {
+    return membersQuery.isError ? (
+      <QueryFeedback
+        kind="error"
+        message={getErrorMessage(membersQuery.error, 'Nu am putut încărca membrii companiei.')}
+        onRetry={() => void membersQuery.refetch()}
+        isRetrying={membersQuery.isFetching}
+      />
+    ) : (
+      <QueryFeedback kind="loading" message="Se încarcă membrii companiei…" />
+    )
+  }
 
   const rows = members.data
   const pages = Math.max(1, Math.ceil(members.total / MEMBERS_PAGE_SIZE))
@@ -171,6 +207,19 @@ export function CompanyMembersTab({ companyId }: { companyId: number }) {
 
   return (
     <AdminSheet>
+      {membersQuery.isError && (
+        <div className="p-3">
+          <QueryFeedback
+            kind="warning"
+            message="Nu am putut actualiza membrii. Sunt afișate ultimele date încărcate."
+            onRetry={() => void membersQuery.refetch()}
+            isRetrying={membersQuery.isFetching}
+          />
+        </div>
+      )}
+      {membersQuery.isFetching && !membersQuery.isLoading && (
+        <div className="px-3 pt-3"><QueryFeedback kind="loading" message="Se încarcă pagina de membri…" /></div>
+      )}
       <AdminSheetSection
         title={`Membri (${members.total})`}
         caption="Cei activi acum în companie. Blocarea unui cont îl oprește în toate companiile."
@@ -188,6 +237,9 @@ export function CompanyMembersTab({ companyId }: { companyId: number }) {
             </tr>
           </thead>
           <tbody>
+            {rows.length === 0 && (
+              <AdminEmptyRow colSpan={6}>Nu există membri pentru această companie.</AdminEmptyRow>
+            )}
             {rows.map((member) => (
               <Fragment key={member.user_id}>
                 <tr>
@@ -369,11 +421,33 @@ function RestrictionControl({ company }: { company: AdminCompanyDetailOut }) {
 
 /** Acces: the risky actions, kept apart from the everyday tabs. */
 export function CompanyAccessTab({ companyId }: { companyId: number }) {
-  const { data: company } = useAdminCompany(companyId)
-  if (!company) return <AdminLoading />
+  const companyQuery = useAdminCompany(companyId)
+  const { data: company } = companyQuery
+  if (!company) {
+    return companyQuery.isError ? (
+      <QueryFeedback
+        kind="error"
+        message={getErrorMessage(companyQuery.error, 'Nu am putut încărca accesul companiei.')}
+        onRetry={() => void companyQuery.refetch()}
+        isRetrying={companyQuery.isFetching}
+      />
+    ) : (
+      <QueryFeedback kind="loading" message="Se încarcă accesul companiei…" />
+    )
+  }
 
   return (
     <AdminSheet>
+      {companyQuery.isError && (
+        <div className="p-3">
+          <QueryFeedback
+            kind="warning"
+            message="Nu am putut actualiza accesul companiei. Sunt afișate ultimele date încărcate."
+            onRetry={() => void companyQuery.refetch()}
+            isRetrying={companyQuery.isFetching}
+          />
+        </div>
+      )}
       <AdminSheetSection
         title="Restricții de acces"
         caption="Acțiuni cu efect imediat pentru toți membrii. Motivul e obligatoriu și rămâne în audit, nu se vede de companie."

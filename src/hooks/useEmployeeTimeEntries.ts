@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getUsers } from '@stafy/api/generated/endpoints/users/users'
+import { employeeProfileQueryKeys } from '@stafy/features/employee-profile/queryKeys'
 
 export function useEmployeeTimeEntries(
   employeeId: number,
@@ -9,7 +10,7 @@ export function useEmployeeTimeEntries(
   enabled = true,
 ) {
   return useQuery({
-    queryKey: ['employee-time-entries', employeeId, year, month, activityId ?? null],
+    queryKey: employeeProfileQueryKeys.timeEntries.month(employeeId, year, month, activityId),
     queryFn: () =>
       getUsers().listEmployeeTimeEntries(employeeId, {
         year,

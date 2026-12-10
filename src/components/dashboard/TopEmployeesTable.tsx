@@ -6,7 +6,7 @@ import { Delta } from '@stafy/components/shared/Delta'
 
 interface TopEmployeesTableProps {
   employees: CompanyTopEmployeeOut[]
-  totalEmployeeCount: number
+  totalEmployeeCount: number | null
 }
 
 const MAX_ACTIVITY_CHIPS = 3
@@ -28,7 +28,7 @@ export function TopEmployeesTable({ employees, totalEmployeeCount }: TopEmployee
           onClick={() => navigate({ to: '/team' })}
           className="flex items-center gap-1 rounded-[var(--radius-md)] px-2 py-1 text-[13px] font-medium text-[var(--color-ink-soft)] transition-colors hover:bg-[var(--color-surface-2)]"
         >
-          Vezi toți ({totalEmployeeCount})
+          {totalEmployeeCount === null ? 'Vezi toți angajații' : `Vezi toți (${totalEmployeeCount})`}
           <ChevronRight className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -44,7 +44,13 @@ export function TopEmployeesTable({ employees, totalEmployeeCount }: TopEmployee
           </tr>
         </thead>
         <tbody>
-          {employees.map((employee) => {
+          {employees.length === 0 ? (
+            <tr>
+              <td colSpan={5} className="border-t border-[var(--color-line-soft)] px-5 py-8 text-center text-[13px] text-[var(--color-ink-muted)]">
+                Nu există pontaje pentru luna selectată.
+              </td>
+            </tr>
+          ) : employees.map((employee) => {
             const { user } = employee
             const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ')
             const visibleActivities = employee.activities.slice(0, MAX_ACTIVITY_CHIPS)

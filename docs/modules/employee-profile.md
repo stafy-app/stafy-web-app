@@ -179,6 +179,12 @@ introduced. See `docs/ui-guidelines.md`.
 
 ## Data Access
 
+Query keys live in `src/features/employee-profile/queryKeys.ts`. Time-entry writes invalidate the
+employee's entries, rates, summary and history, plus report, team and dashboard read models that
+derive from those entries. Bonus writes refresh the employee's month summary and history, the team
+row and company dashboard for that month, as well as the report. Rate changes refresh the employee's
+rate view; a self-rate change also refreshes the personal rates and dashboard views.
+
 All 8 endpoints are manager-only, under tag `users`, wrapped one-hook-per-resource in
 `src/hooks/useEmployee*.ts`:
 

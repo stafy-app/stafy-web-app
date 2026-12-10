@@ -4,12 +4,11 @@ import type {
   CompanyJobTitleCreateIn,
   CompanyJobTitleUpdateIn,
 } from '@stafy/api/generated/endpoints/index.schemas'
-
-const COMPANY_JOB_TITLES_KEY = ['company-job-titles']
+import { companySettingsQueryKeys } from '@stafy/features/company-settings/queryKeys'
 
 export function useCompanyJobTitles() {
   return useQuery({
-    queryKey: COMPANY_JOB_TITLES_KEY,
+    queryKey: companySettingsQueryKeys.jobTitles,
     queryFn: () => getCompanyJobTitles().listCompanyJobTitles(),
   })
 }
@@ -20,7 +19,7 @@ export function useCreateCompanyJobTitle() {
   return useMutation({
     mutationFn: (data: CompanyJobTitleCreateIn) => getCompanyJobTitles().createCompanyJobTitle(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: COMPANY_JOB_TITLES_KEY })
+      queryClient.invalidateQueries({ queryKey: companySettingsQueryKeys.jobTitles })
     },
   })
 }
@@ -32,7 +31,7 @@ export function useUpdateCompanyJobTitle() {
     mutationFn: ({ jobTitleId, data }: { jobTitleId: number; data: CompanyJobTitleUpdateIn }) =>
       getCompanyJobTitles().updateCompanyJobTitle(jobTitleId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: COMPANY_JOB_TITLES_KEY })
+      queryClient.invalidateQueries({ queryKey: companySettingsQueryKeys.jobTitles })
     },
   })
 }
@@ -43,7 +42,7 @@ export function useDeleteCompanyJobTitle() {
   return useMutation({
     mutationFn: (jobTitleId: number) => getCompanyJobTitles().deleteCompanyJobTitle(jobTitleId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: COMPANY_JOB_TITLES_KEY })
+      queryClient.invalidateQueries({ queryKey: companySettingsQueryKeys.jobTitles })
     },
   })
 }

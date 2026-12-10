@@ -12,6 +12,8 @@ import {
   YAxis,
 } from 'recharts'
 import { useEmployeeMonthlyHistory } from '@stafy/hooks/useEmployeeMonthlyHistory'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 import { KpiCard } from '@stafy/components/dashboard/KpiCard'
 
 /** Totals of the month picked in the page's period header (MyHistoryPage). */
@@ -162,7 +164,8 @@ function HighlightedMonthTick({ highlightIndex, ...props }: MinimalMarkProps & {
 }
 
 export function HistoryTab({ employeeId, selectedMonth }: HistoryTabProps) {
-  const { data, isLoading } = useEmployeeMonthlyHistory(employeeId, MONTHS)
+  const historyQuery = useEmployeeMonthlyHistory(employeeId, MONTHS)
+  const { data } = historyQuery
 
   const points: ChartPoint[] = useMemo(() => {
     const rows = data?.data ?? []
@@ -192,7 +195,33 @@ export function HistoryTab({ employeeId, selectedMonth }: HistoryTabProps) {
     ? points.findIndex((p) => p.year === selectedMonth.year && p.month === selectedMonth.month)
     : points.length - 1
 
-  if (isLoading || points.length === 0) return null
+  if (historyQuery.isLoading) {
+    return <QueryFeedback kind="loading" message="Se încarcă istoricul…" />
+  }
+  if (historyQuery.isError && !data) {
+    return (
+      <QueryFeedback
+        kind="error"
+        message={getErrorMessage(historyQuery.error, 'Nu am putut încărca istoricul.')}
+        onRetry={() => void historyQuery.refetch()}
+        isRetrying={historyQuery.isFetching}
+      />
+    )
+  }
+  if (points.length === 0 && !selectedMonth) {
+    return historyQuery.isError ? (
+      <QueryFeedback
+        kind="warning"
+        message="Nu am putut actualiza istoricul. Sunt afișate ultimele date încărcate."
+        onRetry={() => void historyQuery.refetch()}
+        isRetrying={historyQuery.isFetching}
+      />
+    ) : (
+      <div className="rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-8 text-center text-[13px] text-[var(--color-ink-muted)]">
+        Nu există istoric pentru perioada afișată.
+      </div>
+    )
+  }
 
   const selectedLabel = selectedMonth
     ? monthYearFormatter.format(new Date(selectedMonth.year, selectedMonth.month - 1, 1))
@@ -200,6 +229,14 @@ export function HistoryTab({ employeeId, selectedMonth }: HistoryTabProps) {
 
   return (
     <div className="flex flex-col gap-4">
+      {historyQuery.isError && (
+        <QueryFeedback
+          kind="warning"
+          message="Nu am putut actualiza istoricul. Sunt afișate ultimele date încărcate."
+          onRetry={() => void historyQuery.refetch()}
+          isRetrying={historyQuery.isFetching}
+        />
+      )}
       {selectedMonth ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <KpiCard

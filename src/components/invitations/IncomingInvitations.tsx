@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useAcceptInvitation, useMyInvitations, useRejectInvitation } from '@stafy/hooks/useInvitations'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { getInvitationRoleLabel } from '@stafy/utils/invitationRole'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 /**
  * Pending invitations addressed to the caller's email, with accept/reject. Rendered once by
@@ -9,18 +11,59 @@ import { getInvitationRoleLabel } from '@stafy/utils/invitationRole'
  * an invitation shouldn't only be visible from one of them. Admins are skipped: the backend
  * refuses to let an admin accept (403 `invitation_role_not_eligible`).
  */
-export function IncomingInvitations() {
+export function IncomingInvitations({ showQueryFeedback = true }: { showQueryFeedback?: boolean }) {
   const { data: profile } = useProfile()
-  const { data } = useMyInvitations()
+  const invitationsQuery = useMyInvitations()
+  const { data } = invitationsQuery
   const acceptInvitation = useAcceptInvitation()
   const rejectInvitation = useRejectInvitation()
   const [respondingId, setRespondingId] = useState<string | null>(null)
 
   const invitations = data?.data ?? []
-  if (profile?.role === 'admin' || invitations.length === 0) return null
+  if (profile?.role === 'admin') return null
+  if (invitationsQuery.isLoading && showQueryFeedback) {
+    return (
+      <div className="mx-auto mb-4 max-w-[1280px]">
+        <QueryFeedback kind="loading" message="Se verifică invitațiile primite…" />
+      </div>
+    )
+  }
+  if (invitationsQuery.isError && !data && showQueryFeedback) {
+    return (
+      <div className="mx-auto mb-4 max-w-[1280px]">
+        <QueryFeedback
+          kind="warning"
+          message={getErrorMessage(invitationsQuery.error, 'Nu am putut verifica invitațiile primite.')}
+          onRetry={() => void invitationsQuery.refetch()}
+          isRetrying={invitationsQuery.isFetching}
+        />
+      </div>
+    )
+  }
+  if (invitations.length === 0) {
+    if (!data || !invitationsQuery.isError || !showQueryFeedback) return null
+    return (
+      <div className="mx-auto mb-4 max-w-[1280px]">
+        <QueryFeedback
+          kind="warning"
+          message="Nu am putut actualiza invitațiile. Sunt afișate ultimele date încărcate."
+          onRetry={() => void invitationsQuery.refetch()}
+          isRetrying={invitationsQuery.isFetching}
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto mb-4 flex max-w-[1280px] flex-col gap-4 sm:mb-5">
+      {invitationsQuery.isError && showQueryFeedback && (
+        <QueryFeedback
+          kind="warning"
+          message="Nu am putut actualiza invitațiile. Sunt afișate ultimele date încărcate."
+          onRetry={() => void invitationsQuery.refetch()}
+          isRetrying={invitationsQuery.isFetching}
+        />
+      )}
       {invitations.map((invitation) => (
         <div
           key={invitation.id}

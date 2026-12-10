@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useEmployeeRates, useSetEmployeeRate, useActivateOwnRateInEmployeeView } from '@stafy/hooks/useEmployeeRates'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { getCurrentPeriod } from '@stafy/utils/period'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 interface RatesTabProps {
   employeeId: number
@@ -11,7 +13,8 @@ const ron = new Intl.NumberFormat('ro-RO', { minimumFractionDigits: 2, maximumFr
 
 export function RatesTab({ employeeId }: RatesTabProps) {
   const { year, month } = getCurrentPeriod()
-  const { data, isLoading } = useEmployeeRates(employeeId, year, month)
+  const ratesQuery = useEmployeeRates(employeeId, year, month)
+  const { data } = ratesQuery
   const { data: profileData } = useProfile()
   const isSelf = profileData?.id != null && profileData.id === employeeId
   const setEmployeeRate = useSetEmployeeRate(employeeId)
@@ -49,8 +52,26 @@ export function RatesTab({ employeeId }: RatesTabProps) {
         </p>
       </div>
 
+      {ratesQuery.isError && data && (
+        <QueryFeedback
+          kind="warning"
+          message="Nu am putut actualiza tarifele. Sunt afișate ultimele date încărcate."
+          onRetry={() => void ratesQuery.refetch()}
+          isRetrying={ratesQuery.isFetching}
+        />
+      )}
+
       <div className="rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-sm)]">
-        {isLoading ? null : rates.length === 0 ? (
+        {ratesQuery.isLoading ? (
+          <QueryFeedback kind="loading" message="Se încarcă tarifele…" />
+        ) : ratesQuery.isError && !data ? (
+          <QueryFeedback
+            kind="error"
+            message={getErrorMessage(ratesQuery.error, 'Nu am putut încărca tarifele.')}
+            onRetry={() => void ratesQuery.refetch()}
+            isRetrying={ratesQuery.isFetching}
+          />
+        ) : rates.length === 0 ? (
           <div className="py-8 text-center text-[13px] text-[var(--color-ink-muted)]">
             Compania nu are încă nicio activitate.
           </div>

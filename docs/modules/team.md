@@ -138,6 +138,10 @@ TeamMembersOut {
 }
 ```
 
+Query keys live in `src/features/team/queryKeys.ts`. Time-entry and activity-name changes invalidate
+the affected team read models; bonus changes invalidate only the selected month because the row's
+estimated gross includes that month's bonus.
+
 - The existing `useTeam()` hook (bare roster endpoint) is not used by this page — it continues to
   back only its prior consumer. This page's need (per-employee monthly stats for every employee)
   is a strictly richer shape only `/teams/members` provides.

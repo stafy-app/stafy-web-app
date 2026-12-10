@@ -115,6 +115,12 @@ no new tokens introduced.
 
 ## Data Access
 
+Query keys live in `src/features/invitations/queryKeys.ts`. Sending an invitation invalidates the
+company dashboard because its pending-invitation count changes. Cancelling a pending invitation or
+resending an expired one does the same; cancelling an expired invitation or resending a pending one
+only changes the sent list. Accepting an invitation invalidates all cached reads because it can
+switch the active company, while current query keys are not company-scoped.
+
 All via `getInvitations()` (`src/api/generated/endpoints/invitations/invitations.ts`), wrapped in
 `src/hooks/useInvitations.ts`:
 
@@ -127,6 +133,14 @@ Mutation errors are mapped from the backend's `code` field (via `getApiError` in
 `src/services/apiErrors.ts`) to a Romanian message for the three invitation-specific error codes
 (`invitation_already_pending`, `invitation_not_actionable`, `invitation_not_found`); any other
 error falls back to a generic message.
+
+### Query states
+
+The sent-invitations page distinguishes initial loading, request failure, an empty result, and
+loaded rows. A failed refresh keeps cached invitations visible with a retryable warning; summary
+tiles and the table are shown only after a response exists. Incoming invitations and onboarding
+also expose loading/error states, with onboarding retrying the invitation query before it offers
+the company-creation form.
 
 ```typescript
 InvitationOut {

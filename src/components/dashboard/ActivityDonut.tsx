@@ -31,6 +31,14 @@ export function ActivityDonut({ segments, totalHours }: ActivityDonutProps) {
     ...(otherHours > 0 ? [{ name: 'Altele', hours: otherHours, color: OTHER_COLOR }] : []),
   ]
 
+  if (slices.length === 0) {
+    return (
+      <div className="rounded-[var(--radius-md)] bg-[var(--color-surface-2)] px-4 py-8 text-center text-[13px] text-[var(--color-ink-muted)]">
+        Nu există activități pontate în perioada selectată.
+      </div>
+    )
+  }
+
   let offset = 0
 
   return (

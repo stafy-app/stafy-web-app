@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getUsers } from '@stafy/api/generated/endpoints/users/users'
 import { useAuth } from '@stafy/hooks/useAuth'
+import { authQueryKeys } from '@stafy/features/auth/queryKeys'
 
 // Gated on authResolved + firebaseUser — onAuthStateChanged resolves
 // asynchronously on cold start, so an ungated query fires before
@@ -10,7 +11,7 @@ export function useProfile() {
   const { authResolved, firebaseUser } = useAuth()
 
   return useQuery({
-    queryKey: ['profile'],
+    queryKey: authQueryKeys.profile,
     queryFn: () => getUsers().getProfile(),
     enabled: authResolved && !!firebaseUser,
     // A 404 means "no backend row yet" (interrupted registration), not a

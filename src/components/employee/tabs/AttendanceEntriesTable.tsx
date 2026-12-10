@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useDeleteTimeEntry, useUpdateTimeEntry } from '@stafy/hooks/useMyTime'
 import { ICONS } from '@stafy/lib/icons'
 import type { AttendanceMonthData } from './useAttendanceMonth'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 const dateFormatter = new Intl.DateTimeFormat('ro-RO', { weekday: 'short', day: 'numeric', month: 'short' })
 const timeFormatter = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' })
@@ -82,7 +84,20 @@ export function AttendanceEntriesTable({ data, allowDelete = false, allowEdit = 
         )}
       </div>
 
-      {isLoading ? null : filteredEntries.length === 0 && !bonus ? (
+      {isLoading && !data.entriesAvailable && (
+        <QueryFeedback kind="loading" message="Se încarcă pontajele…" />
+      )}
+      {data.entriesIsError && (
+        <QueryFeedback
+          kind={data.entriesAvailable ? 'warning' : 'error'}
+          message={data.entriesAvailable
+            ? 'Nu am putut actualiza pontajele. Sunt afișate ultimele date încărcate.'
+            : getErrorMessage(data.entriesError, 'Nu am putut încărca pontajele.')}
+          onRetry={() => void data.refetchEntries()}
+          isRetrying={data.entriesIsFetching}
+        />
+      )}
+      {data.entriesAvailable && (filteredEntries.length === 0 && !bonus ? (
         <div className="py-8 text-center text-[13px] text-[var(--color-ink-muted)]">
           Niciun pontaj în această perioadă.
         </div>
@@ -251,7 +266,7 @@ export function AttendanceEntriesTable({ data, allowDelete = false, allowEdit = 
             </tbody>
           </table>
         </div>
-      )}
+      ))}
     </div>
   )
 }

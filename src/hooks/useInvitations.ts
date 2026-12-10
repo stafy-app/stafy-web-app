@@ -3,9 +3,8 @@ import { getInvitations } from '@stafy/api/generated/endpoints/invitations/invit
 import type { InvitationIn } from '@stafy/api/generated/endpoints/index.schemas'
 import { getApiError, getCodedErrorMessage } from '@stafy/services/apiErrors'
 import { showToast } from '@stafy/lib/toast'
-
-const INVITATIONS_KEY = ['invitations']
-const MY_INVITATIONS_KEY = ['my-invitations']
+import { dashboardQueryKeys } from '@stafy/features/dashboard/queryKeys'
+import { invitationQueryKeys } from '@stafy/features/invitations/queryKeys'
 
 const ERROR_MESSAGES: Record<string, string> = {
   invitation_already_pending: 'Există deja o invitație în așteptare pentru acest email.',
@@ -22,7 +21,7 @@ function invitationErrorMessage(error: unknown, fallback: string): string {
 
 export function useInvitations() {
   return useQuery({
-    queryKey: INVITATIONS_KEY,
+    queryKey: invitationQueryKeys.sent,
     queryFn: () => getInvitations().listInvitations(),
   })
 }
@@ -33,7 +32,8 @@ export function useSendInvitation() {
   return useMutation({
     mutationFn: (data: InvitationIn) => getInvitations().createInvitation(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: INVITATIONS_KEY })
+      void queryClient.invalidateQueries({ queryKey: invitationQueryKeys.sent })
+      void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.company.all })
       showToast('Invitație trimisă.')
     },
     onError: (error) => {
@@ -48,9 +48,14 @@ export function useResendInvitation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (invitationId: string) => getInvitations().resendInvitation(invitationId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: INVITATIONS_KEY })
+    mutationFn: ({ invitationId }: { invitationId: string; wasExpired: boolean }) =>
+      getInvitations().resendInvitation(invitationId),
+    onSuccess: (_result, { wasExpired }) => {
+      void queryClient.invalidateQueries({ queryKey: invitationQueryKeys.sent })
+      if (wasExpired) {
+        // Resending an expired invitation moves it back to pending.
+        void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.company.all })
+      }
       showToast('Invitație retrimisă.')
     },
     onError: (error) => {
@@ -65,9 +70,13 @@ export function useCancelInvitation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (invitationId: string) => getInvitations().cancelInvitation(invitationId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: INVITATIONS_KEY })
+    mutationFn: ({ invitationId }: { invitationId: string; wasPending: boolean }) =>
+      getInvitations().cancelInvitation(invitationId),
+    onSuccess: (_result, { wasPending }) => {
+      void queryClient.invalidateQueries({ queryKey: invitationQueryKeys.sent })
+      if (wasPending) {
+        void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.company.all })
+      }
       showToast('Invitație anulată.')
     },
     onError: (error) => {
@@ -80,7 +89,7 @@ export function useCancelInvitation() {
 
 export function useMyInvitations() {
   return useQuery({
-    queryKey: MY_INVITATIONS_KEY,
+    queryKey: invitationQueryKeys.received,
     queryFn: () => getInvitations().listMyInvitations(),
   })
 }
@@ -91,10 +100,10 @@ export function useAcceptInvitation() {
   return useMutation({
     mutationFn: (invitationId: string) => getInvitations().acceptInvitation(invitationId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: MY_INVITATIONS_KEY })
-      queryClient.invalidateQueries({ queryKey: ['profile'] })
-      queryClient.invalidateQueries({ queryKey: ['my-dashboard'] })
-      queryClient.invalidateQueries({ queryKey: ['my-hourly-rates'] })
+      // Accepting the first external invitation can change the active company.
+      // Query keys are not company-scoped, so stale every cached read model before
+      // any route under the newly active company can reuse it.
+      void queryClient.invalidateQueries()
       showToast('Bun venit în echipă!')
     },
     onError: (error) => {
@@ -111,7 +120,7 @@ export function useRejectInvitation() {
   return useMutation({
     mutationFn: (invitationId: string) => getInvitations().rejectInvitation(invitationId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: MY_INVITATIONS_KEY })
+      void queryClient.invalidateQueries({ queryKey: invitationQueryKeys.received })
       showToast('Invitație respinsă.')
     },
     onError: (error) => {

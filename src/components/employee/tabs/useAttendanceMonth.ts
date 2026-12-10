@@ -20,9 +20,11 @@ export function useAttendanceMonth(
   const current = getCurrentPeriod()
   const isCurrentMonth = period.year === current.year && period.month === current.month
 
-  const { data, isLoading } = useEmployeeTimeEntries(employeeId, period.year, period.month, undefined, enabled)
+  const entriesQuery = useEmployeeTimeEntries(employeeId, period.year, period.month, undefined, enabled)
+  const { data } = entriesQuery
   const entries = useMemo(() => data?.data ?? [], [data])
-  const { data: report } = useEmployeeReport(employeeId, period.year, period.month, enabled)
+  const reportQuery = useEmployeeReport(employeeId, period.year, period.month, enabled)
+  const { data: report } = reportQuery
   const bonus = report?.bonus && parseFloat(report.bonus.amount) > 0 ? report.bonus : null
   const setBonusMutation = useSetReportBonus(employeeId, period.year, period.month)
   const clearBonusMutation = useClearReportBonus(employeeId, period.year, period.month)
@@ -77,7 +79,17 @@ export function useAttendanceMonth(
     goToPrevMonth,
     goToNextMonth,
     jumpToCurrentMonth,
-    isLoading,
+    isLoading: entriesQuery.isLoading,
+    entriesAvailable: !!data,
+    entriesError: entriesQuery.error,
+    entriesIsError: entriesQuery.isError,
+    entriesIsFetching: entriesQuery.isFetching,
+    refetchEntries: entriesQuery.refetch,
+    reportIsLoading: reportQuery.isLoading,
+    reportIsError: reportQuery.isError,
+    reportError: reportQuery.error,
+    reportIsFetching: reportQuery.isFetching,
+    refetchReport: reportQuery.refetch,
     report,
     bonus,
     setBonusMutation,

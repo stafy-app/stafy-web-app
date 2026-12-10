@@ -4,12 +4,39 @@ import { useCompany, useUpdateCompany } from '@stafy/hooks/useCompanySettings'
 import { showToast } from '@stafy/lib/toast'
 import { getCodedErrorMessage } from '@stafy/services/apiErrors'
 import type { CompanyOut } from '@stafy/api/generated/endpoints/index.schemas'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 export function CompanySection() {
   const { data: profile } = useProfile()
-  const { data: company } = useCompany()
-  if (!profile || !company) return null
-  return <CompanyForm key={company.id} isOwnCompany={profile.is_own_company !== false} company={company} />
+  const companyQuery = useCompany()
+  const { data: company } = companyQuery
+  if (!profile) return null
+  if (companyQuery.isLoading) return <QueryFeedback kind="loading" message="Se încarcă datele companiei…" />
+  if (companyQuery.isError && !company) {
+    return (
+      <QueryFeedback
+        kind="error"
+        message={getErrorMessage(companyQuery.error, 'Nu am putut încărca datele companiei.')}
+        onRetry={() => void companyQuery.refetch()}
+        isRetrying={companyQuery.isFetching}
+      />
+    )
+  }
+  if (!company) return null
+  return (
+    <div className="flex flex-col gap-4">
+      {companyQuery.isError && (
+        <QueryFeedback
+          kind="warning"
+          message="Nu am putut actualiza datele companiei. Sunt afișate ultimele date încărcate."
+          onRetry={() => void companyQuery.refetch()}
+          isRetrying={companyQuery.isFetching}
+        />
+      )}
+      <CompanyForm key={company.id} isOwnCompany={profile.is_own_company !== false} company={company} />
+    </div>
+  )
 }
 
 function CompanyForm({ isOwnCompany, company }: { isOwnCompany: boolean; company: CompanyOut }) {

@@ -14,6 +14,8 @@ import {
 } from '@stafy/hooks/useEmployeeActions'
 import { Delta } from '@stafy/components/shared/Delta'
 import { EmployeeActionsMenu } from './EmployeeActionsMenu'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 interface EmployeeHeaderCardProps {
   employeeId: number
@@ -25,8 +27,10 @@ const joinDateFormatter = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', mon
 export function EmployeeHeaderCard({ employeeId }: EmployeeHeaderCardProps) {
   const navigate = useNavigate()
   const { year, month } = getCurrentPeriod()
-  const { data: summary } = useEmployeeSummary(employeeId, year, month)
-  const { data: currentMonthEntries } = useEmployeeTimeEntries(employeeId, year, month)
+  const summaryQuery = useEmployeeSummary(employeeId, year, month)
+  const { data: summary } = summaryQuery
+  const entriesQuery = useEmployeeTimeEntries(employeeId, year, month)
+  const { data: currentMonthEntries } = entriesQuery
   const { data: profile } = useProfile()
   const updateJobTitle = useUpdateEmployeeJobTitle(employeeId)
   const suspend = useSuspendEmployee(employeeId)
@@ -36,7 +40,18 @@ export function EmployeeHeaderCard({ employeeId }: EmployeeHeaderCardProps) {
   const [isEditingJobTitle, setIsEditingJobTitle] = useState(false)
   const [draftJobTitle, setDraftJobTitle] = useState('')
 
-  if (!summary) return null
+  if (!summary) {
+    return (
+      <QueryFeedback
+        kind={summaryQuery.isError ? 'error' : 'loading'}
+        message={summaryQuery.isError
+          ? getErrorMessage(summaryQuery.error, 'Nu am putut încărca profilul angajatului.')
+          : 'Se încarcă profilul angajatului…'}
+        onRetry={summaryQuery.isError ? () => void summaryQuery.refetch() : undefined}
+        isRetrying={summaryQuery.isFetching}
+      />
+    )
+  }
 
   const { user } = summary
   const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ')
@@ -66,6 +81,27 @@ export function EmployeeHeaderCard({ employeeId }: EmployeeHeaderCardProps) {
 
   return (
     <div className="animate-fade-slide-in rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-sm)]">
+      {summaryQuery.isError && (
+        <QueryFeedback
+          kind="warning"
+          message="Nu am putut actualiza profilul. Sunt afișate ultimele date încărcate."
+          onRetry={() => void summaryQuery.refetch()}
+          isRetrying={summaryQuery.isFetching}
+        />
+      )}
+      {entriesQuery.isLoading && (
+        <QueryFeedback kind="loading" message="Se încarcă pontajele lunii…" />
+      )}
+      {entriesQuery.isError && (
+        <QueryFeedback
+          kind={currentMonthEntries ? 'warning' : 'error'}
+          message={currentMonthEntries
+            ? 'Nu am putut actualiza pontajele lunii. Sunt afișate ultimele date încărcate.'
+            : getErrorMessage(entriesQuery.error, 'Nu am putut încărca pontajele lunii.')}
+          onRetry={() => void entriesQuery.refetch()}
+          isRetrying={entriesQuery.isFetching}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-5">
         <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[20px] font-bold text-[var(--color-primary-text)]">
           {getInitials(user.first_name, user.last_name)}
@@ -161,6 +197,7 @@ export function EmployeeHeaderCard({ employeeId }: EmployeeHeaderCardProps) {
             onExportCsv={() =>
               exportEmployeeTimeEntriesCsv(currentMonthEntries?.data ?? [], fullName, year, month)
             }
+            exportDisabled={!currentMonthEntries}
             onSuspend={() => suspend.mutate()}
             onReactivate={() => reactivate.mutate()}
             onRemoveFromCompany={() =>

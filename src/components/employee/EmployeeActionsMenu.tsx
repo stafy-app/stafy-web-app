@@ -12,6 +12,7 @@ interface EmployeeActionsMenuProps {
   onSuspend: () => void
   onReactivate: () => void
   onRemoveFromCompany?: () => void
+  exportDisabled?: boolean
   disabled?: boolean
 }
 
@@ -23,6 +24,7 @@ export function EmployeeActionsMenu({
   onSuspend,
   onReactivate,
   onRemoveFromCompany,
+  exportDisabled = false,
   disabled,
 }: EmployeeActionsMenuProps) {
   const [confirmingRemove, setConfirmingRemove] = useState(false)
@@ -57,11 +59,12 @@ export function EmployeeActionsMenu({
         <li>
           <button
             type="button"
+            disabled={exportDisabled}
             onClick={(e) => {
               e.currentTarget.blur()
               onExportCsv()
             }}
-            className="flex items-center gap-2 text-[13px] text-[var(--color-ink)]"
+            className="flex items-center gap-2 text-[13px] text-[var(--color-ink)] disabled:opacity-50"
           >
             <ICONS.download className="h-3.5 w-3.5" />
             Descarcă pontajele (CSV)

@@ -5,8 +5,9 @@ import { useProfile } from '@stafy/hooks/useProfile'
 import { showToast } from '@stafy/lib/toast'
 import { getCodedErrorMessage } from '@stafy/services/apiErrors'
 import { isCompanyManager } from '@stafy/utils/companyRole'
+import { subscriptionQueryKeys } from '@stafy/features/subscription/queryKeys'
 
-export const MY_SUBSCRIPTION_KEY = ['subscription', 'me']
+export const MY_SUBSCRIPTION_KEY = subscriptionQueryKeys.mine
 
 /** Plan status + seat usage of the caller's active company — owner/manager only (403 otherwise). */
 export function useMySubscription() {

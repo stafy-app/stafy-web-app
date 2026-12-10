@@ -9,6 +9,8 @@ import { AdminSheet, AdminSheetSection } from '@stafy/components/admin/ui/AdminS
 import { AdminPageHeader } from '@stafy/components/admin/ui/AdminPageHeader'
 import { StatusDot, type StatusTone } from '@stafy/components/admin/ui/StatusDot'
 import { AdminEmptyRow, AdminLoading, AdminTable } from '@stafy/components/admin/ui/AdminTable'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 import {
   useAdminAnnouncements,
   useAdminDeleteAnnouncement,
@@ -388,7 +390,8 @@ function LabeledControl({ label, children }: { label: string; children: ReactNod
 }
 
 export function AdminAnnouncementsSection() {
-  const { data, isLoading } = useAdminAnnouncements()
+  const announcementsQuery = useAdminAnnouncements()
+  const { data } = announcementsQuery
   const setStatus = useAdminSetAnnouncementStatus()
   const remove = useAdminDeleteAnnouncement()
   const [editing, setEditing] = useState<AdminAnnouncementOut | null>(null)
@@ -423,9 +426,29 @@ export function AdminAnnouncementsSection() {
 
       <AdminSheet>
         <AdminSheetSection flush>
-          {isLoading ? (
+          {announcementsQuery.isLoading ? (
             <AdminLoading />
-          ) : (
+          ) : announcementsQuery.isError && !data ? (
+            <div className="p-3">
+              <QueryFeedback
+                kind="error"
+                message={getErrorMessage(announcementsQuery.error, 'Nu am putut încărca anunțurile.')}
+                onRetry={() => void announcementsQuery.refetch()}
+                isRetrying={announcementsQuery.isFetching}
+              />
+            </div>
+          ) : data ? (
+            <>
+            {announcementsQuery.isError && (
+              <div className="p-3">
+                <QueryFeedback
+                  kind="warning"
+                  message="Nu am putut actualiza anunțurile. Sunt afișate ultimele date încărcate."
+                  onRetry={() => void announcementsQuery.refetch()}
+                  isRetrying={announcementsQuery.isFetching}
+                />
+              </div>
+            )}
             <AdminTable>
               <thead>
                 <tr>
@@ -539,7 +562,8 @@ export function AdminAnnouncementsSection() {
                 ))}
               </tbody>
             </AdminTable>
-          )}
+            </>
+          ) : null}
         </AdminSheetSection>
       </AdminSheet>
     </>

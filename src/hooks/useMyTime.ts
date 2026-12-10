@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { getDashboard } from '@stafy/api/generated/endpoints/dashboard/dashboard'
 import { getTimeEntries } from '@stafy/api/generated/endpoints/time-entries/time-entries'
 import { getSettings } from '@stafy/api/generated/endpoints/settings/settings'
@@ -9,11 +9,36 @@ import type {
 } from '@stafy/api/generated/endpoints/index.schemas'
 import { showToast } from '@stafy/lib/toast'
 import { getApiError, getCodedErrorMessage } from '@stafy/services/apiErrors'
+import { useProfile } from '@stafy/hooks/useProfile'
+import { dashboardQueryKeys } from '@stafy/features/dashboard/queryKeys'
+import { companySettingsQueryKeys } from '@stafy/features/company-settings/queryKeys'
+import { employeeProfileQueryKeys } from '@stafy/features/employee-profile/queryKeys'
+import { personalWorkspaceQueryKeys } from '@stafy/features/personal-workspace/queryKeys'
+import { reportQueryKeys } from '@stafy/features/reports/queryKeys'
+import { teamQueryKeys } from '@stafy/features/team/queryKeys'
 
-export function useMyDashboard() {
+const TIME_ENTRY_AFFECTED_QUERY_KEYS = [
+  personalWorkspaceQueryKeys.dashboard,
+  employeeProfileQueryKeys.timeEntries.all,
+  employeeProfileQueryKeys.rates.all,
+  employeeProfileQueryKeys.monthlyHistory.all,
+  employeeProfileQueryKeys.summary.all,
+  reportQueryKeys.employee.all,
+  teamQueryKeys.members.all,
+  dashboardQueryKeys.company.all,
+] as const
+
+function invalidateTimeEntryQueries(queryClient: QueryClient) {
+  for (const queryKey of TIME_ENTRY_AFFECTED_QUERY_KEYS) {
+    void queryClient.invalidateQueries({ queryKey })
+  }
+}
+
+export function useMyDashboard(enabled = true) {
   return useQuery({
-    queryKey: ['my-dashboard'],
+    queryKey: personalWorkspaceQueryKeys.dashboard,
     queryFn: () => getDashboard().getMyDashboard(),
+    enabled,
   })
 }
 
@@ -23,13 +48,7 @@ export function useCreateTimeEntry() {
   return useMutation({
     mutationFn: (data: TimeEntryIn) => getTimeEntries().createTimeEntry(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['my-dashboard'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-time-entries'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-monthly-history'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-summary'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-report'] })
-      queryClient.invalidateQueries({ queryKey: ['team-members'] })
-      queryClient.invalidateQueries({ queryKey: ['company-dashboard'] })
+      invalidateTimeEntryQueries(queryClient)
       showToast('Pontaj salvat.')
     },
     onError: () => {
@@ -45,13 +64,7 @@ export function useUpdateTimeEntry() {
     mutationFn: ({ entryId, data }: { entryId: number; data: TimeEntryUpdateIn }) =>
       getTimeEntries().updateTimeEntry(entryId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['my-dashboard'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-time-entries'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-monthly-history'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-summary'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-report'] })
-      queryClient.invalidateQueries({ queryKey: ['team-members'] })
-      queryClient.invalidateQueries({ queryKey: ['company-dashboard'] })
+      invalidateTimeEntryQueries(queryClient)
       showToast('Pontaj corectat.')
     },
     onError: (error) => {
@@ -70,13 +83,7 @@ export function useDeleteTimeEntry() {
   return useMutation({
     mutationFn: (entryId: number) => getTimeEntries().deleteTimeEntry(entryId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['my-dashboard'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-time-entries'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-monthly-history'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-summary'] })
-      queryClient.invalidateQueries({ queryKey: ['employee-report'] })
-      queryClient.invalidateQueries({ queryKey: ['team-members'] })
-      queryClient.invalidateQueries({ queryKey: ['company-dashboard'] })
+      invalidateTimeEntryQueries(queryClient)
       showToast('Pontaj șters.')
     },
     onError: () => {
@@ -87,19 +94,33 @@ export function useDeleteTimeEntry() {
 
 export function useMyHourlyRates() {
   return useQuery({
-    queryKey: ['my-hourly-rates'],
+    queryKey: personalWorkspaceQueryKeys.hourlyRates,
     queryFn: () => getSettings().listMyHourlyRates(),
   })
 }
 
+function invalidateMyRatesAndDashboard(queryClient: QueryClient, employeeId?: number) {
+  void queryClient.invalidateQueries({ queryKey: personalWorkspaceQueryKeys.hourlyRates })
+  void queryClient.invalidateQueries({ queryKey: personalWorkspaceQueryKeys.dashboard })
+  if (employeeId !== undefined) {
+    void queryClient.invalidateQueries({ queryKey: employeeProfileQueryKeys.rates.employee(employeeId) })
+  }
+}
+
+function invalidateMyActivityCatalogQueries(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: companySettingsQueryKeys.activities })
+  void queryClient.invalidateQueries({ queryKey: employeeProfileQueryKeys.rates.all })
+}
+
 export function useUpdateMyHourlyRate() {
   const queryClient = useQueryClient()
+  const { data: profile } = useProfile()
 
   return useMutation({
     mutationFn: ({ activityId, hourlyRateGross }: { activityId: number; hourlyRateGross: string }) =>
       getSettings().updateMyHourlyRate({ activity_id: activityId, hourly_rate_gross: hourlyRateGross }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['my-hourly-rates'] })
+      invalidateMyRatesAndDashboard(queryClient, profile?.id)
       showToast('Tarif actualizat.')
     },
     onError: () => {
@@ -110,11 +131,13 @@ export function useUpdateMyHourlyRate() {
 
 export function useCreateMyActivity() {
   const queryClient = useQueryClient()
+  const { data: profile } = useProfile()
 
   return useMutation({
     mutationFn: (data: UserActivityCreate) => getSettings().createMyActivity(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['my-hourly-rates'] })
+      invalidateMyRatesAndDashboard(queryClient, profile?.id)
+      invalidateMyActivityCatalogQueries(queryClient)
       showToast('Activitate adăugată.')
     },
     onError: () => {
@@ -125,11 +148,13 @@ export function useCreateMyActivity() {
 
 export function useDeleteMyActivity() {
   const queryClient = useQueryClient()
+  const { data: profile } = useProfile()
 
   return useMutation({
     mutationFn: (activityId: number) => getSettings().deleteMyActivity(activityId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['my-hourly-rates'] })
+      invalidateMyRatesAndDashboard(queryClient, profile?.id)
+      invalidateMyActivityCatalogQueries(queryClient)
       showToast('Activitate ștearsă.')
     },
     onError: () => {

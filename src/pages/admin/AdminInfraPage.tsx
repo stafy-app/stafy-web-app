@@ -6,10 +6,12 @@ import { ProviderNav } from '@stafy/components/admin/infra/ProviderNav'
 import { KPI_PROVIDER_KEYS, needsAttention } from '@stafy/components/admin/infra/providerHealth'
 import { AdminPageHeader } from '@stafy/components/admin/ui/AdminPageHeader'
 import { useAdminInfra, useRefreshAdminInfra } from '@stafy/hooks/useAdminInfra'
-import { getApiError } from '@stafy/services/apiErrors'
+import { getErrorMessage } from '@stafy/services/apiErrors'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 
 export default function AdminInfraPage() {
-  const { data, isLoading, error, dataUpdatedAt, isFetching } = useAdminInfra()
+  const infraQuery = useAdminInfra()
+  const { data, isLoading, error, dataUpdatedAt, isFetching } = infraQuery
   const refresh = useRefreshAdminInfra()
   const busy = isFetching || refresh.isPending
   const providers = data?.providers ?? []
@@ -64,15 +66,23 @@ export default function AdminInfraPage() {
       />
 
       {error && (
-        <p className="rounded-[var(--radius-lg)] bg-[var(--color-error-soft)] px-4 py-3 text-[14px] text-[var(--color-error)]">
-          Nu am putut încărca starea infrastructurii
-          {getApiError(error)?.detail ? `: ${getApiError(error)?.detail}` : '.'}
-        </p>
+        <QueryFeedback
+          kind={data ? 'warning' : 'error'}
+          message={data
+            ? 'Nu am putut actualiza starea infrastructurii. Sunt afișate ultimele date încărcate.'
+            : getErrorMessage(error, 'Nu am putut încărca starea infrastructurii.')}
+          onRetry={() => void infraQuery.refetch()}
+          isRetrying={isFetching}
+        />
       )}
 
       {isLoading ? (
-        <p className="text-[14px] text-[var(--color-ink-soft)]">Se încarcă…</p>
-      ) : (
+        <QueryFeedback kind="loading" message="Se încarcă starea infrastructurii…" />
+      ) : data && providers.length === 0 ? (
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] p-8 text-center text-[13px] text-[var(--color-ink-muted)]">
+          Nu există servicii configurate pentru monitorizare.
+        </div>
+      ) : data ? (
         <div className="flex flex-col gap-6">
           <InfraKpiStrip providers={providers} selectedKey={selected?.key} onSelect={select} />
           <div className="grid items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
@@ -88,7 +98,7 @@ export default function AdminInfraPage() {
             </div>
           </div>
         </div>
-      )}
+      ) : null}
     </>
   )
 }
