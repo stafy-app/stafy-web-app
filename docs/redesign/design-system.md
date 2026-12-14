@@ -17,9 +17,11 @@ The prototype's token names already match the app's (`--color-ink`, `-soft`, `-m
 | Motion | `--ease-out cubic-bezier(.16,1,.3,1)`, `--ease-inout`, durations 120/180/280 ms. Toast spec: no spring/bounce, 6–12 px travel. |
 | Layout vars | `--sidebar-w 228px` (collapsed 72), `--bottomnav-h 64px`. |
 
-Admin check: it re-points `--color-ink-muted` locally and shares the theme. Any value change above must be eyeballed in `/admin/*` in both themes.
+Admin shares the theme and inherits value changes; after each stage check `/admin/*` still reads well (contrast, local re-points such as `--color-ink-muted`) in both themes.
 
 ## Glass (`.stafy-glass`)
+
+Implemented as the `frosted` utility in `App.css` (DaisyUI already owns `.glass`). `--color-raised` (white light / `#1a2539` dark, `bg-raised`) is the selected-item surface in `Segmented`. The spotlight is not implemented.
 
 Everything that floats (command palette, menus, month picker, sheets, dialogs, tooltips, toasts, bottom nav): 68% surface colour + `backdrop-blur 24px saturate(180%)`, a faint top highlight gradient, 1 px inset hairline, long soft shadow, and a cursor-following spotlight (`--gx/--gy` set by one global `pointermove` listener on `.stafy-glass`). Fallbacks: `@supports not backdrop-filter` and `prefers-reduced-transparency` → opaque `--color-surface`.
 
@@ -58,3 +60,32 @@ Plan: one utility class in `App.css` (`@utility glass` or a plain class in the t
 
 - DaisyUI components vs prototype hand-built controls: keep DaisyUI for inputs/buttons/toggles/tabs where the look can be matched with tokens; hand-build only what DaisyUI has no equivalent for (month picker, sheet, command palette, scrub charts, segmented with sliding pill).
 - `lucide-react` vs the prototype's own path icons: keep `lucide-react` through `src/lib/icons.ts` (prototype icons are "Lucide-style"). Extend `ICONS` as pages are built.
+
+## Token value diff (app `App.css` today → design)
+
+Neutrals keep the same names; only values move. `base-100/200/300/content` (DaisyUI) follow `surface/page/line/ink`.
+
+| Token | Light now → design | Dark now → design |
+|---|---|---|
+| `page` (base-200) | `#f8fafc` → `#F5F6F8` | `#0f172a` → `#0A1120` |
+| `surface` (base-100) | `#ffffff` = | `#1e293b` → `#121B2D` |
+| `surface-2` | `#f1f5f9` → `#F0F3F7` | `#273449` → `#1A2539` |
+| `line` (base-300) | `#e2e8f0` → `#D8DFE8` | `#334155` → `#283650` |
+| `line-soft` | `#eef2f7` → `#E6EBF1` | `#2a374a` → `#1F2B42` |
+| `ink` (base-content) | `#1e293b` → `#0F172A` | `#e2e8f0` → `#E6EBF3` |
+| `ink-soft` | `#475569` → `#3F4D61` | `#a8b4c6` → `#A9B5C7` |
+| `ink-muted` | `#94a3b8` → `#5B6B80` (AA contrast) | `#8493a8` → `#8190A6` |
+| `primary-soft` | `#ffeedd` → `#FFF0E3` | `#3b2412` → `#33200F` |
+| `primary-soft-strong` | `#ffe0c2` → `#FFE1C7` | `#54301a` → `#4A2C13` |
+| `primary-text` | `#b85000` → `#A84800` | `#ffa35c` = |
+| `primary-ring` | `.32` → `.28` | `.4` = |
+| `success` / soft | `#16a34a` → `#15803D` / `#dcfce7` = | `#22c55e` = / `#123524` → `#0F2C1F` |
+| `warning` / text / soft | `#eab308` → `#B45309` / `#a16207` → `#92400E` / `#fef9c3` → `#FEF3C7` | `#eab308` = / `#facc15` = / `#3a3210` → `#30290F` |
+| `error` / soft | `#dc2626` → `#C62828` / `#fee2e2` → `#FDE8E8` | `#ef4444` = / `#4a1d22` → `#3D181D` |
+| `info` / soft | `#2563eb` → `#1D4ED8` / `#dbeafe` → `#E0EBFD` | `#3b82f6` = / `#172c4d` → `#132743` |
+
+New tokens (both themes, names to be shortened when registered): `shadow-seg`, `shadow-fab`, `shadow-float`, `shadow-float-lg`, `shadow-hover`, `nav-shadow`, `scrim`, `scrim-soft`, `scrim-tour`. `glass` exists (`rgba` value differs slightly). Radius/type/ease already match.
+
+**Biggest visible change:** light `ink-muted` darkens a lot (`#94a3b8` → `#5B6B80`) and dark surfaces go from slate-800/900 to a deeper navy.
+
+**Admin impact (decided):** Admin keeps its own layout and pages but **inherits the new colours and shared components** (sidebar, header, tokens). No frozen copy of the old values. Only Admin-specific layout/structure is left alone.

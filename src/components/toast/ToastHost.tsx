@@ -12,7 +12,7 @@ export function ToastHost() {
 
   return createPortal(
     <div
-      className="pointer-events-none fixed right-6 top-6 z-[9999] flex flex-col gap-[10px]"
+      className="pointer-events-none fixed top-4 right-4 z-[9999] flex flex-col gap-2.5 max-md:top-[calc(env(safe-area-inset-top)+10px)] max-md:right-auto max-md:left-1/2 max-md:w-max max-md:max-w-[calc(100vw-24px)] max-md:-translate-x-1/2 max-md:items-center"
       aria-live="polite"
     >
       {toasts.map((item) => (

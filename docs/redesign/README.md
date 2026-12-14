@@ -20,7 +20,7 @@ This folder is **phase 1: analysis only**. Nothing here is implemented. Code rul
 - **No Google sign-in** for now: the "Continuă cu Google" buttons are not built.
 - **Subscription stays in Setări** (owner/manager), restyled; it has no design of its own. In the personal shell it also stays (Setări/Profil) for a user not allocated to any company.
 - **Job titles are removed from the product surface**: no Titluri de job settings section, no job-title field in onboarding or the employee profile. Backend job-title routes/columns are a separate cleanup decision (`backend-impact.md`, B12).
-- Admin is untouched, including anything it shares with the app (see Shared-code risk below).
+- Admin's own layout/pages are untouched; shared colours and shared components may change for it too (see "Admin and shared code").
 
 ## How to read the prototype
 
@@ -39,9 +39,16 @@ This folder is **phase 1: analysis only**. Nothing here is implemented. Code rul
 | [`auth-tour-seasonal.md`](auth-tour-seasonal.md) | Login/register/onboarding, guided tour, seasonal effects |
 | [`backend-impact.md`](backend-impact.md) | Everything the design assumes that the backend does not do today |
 
-## Proposed stages (to confirm)
+## Code conventions for this work (decided)
 
-1. **Foundation** — tokens in `App.css`, glass utility, motion rules, shared primitives (`Empty`, `StatusDot`, `SoftTag`, `DeltaTag`, `InfoTip`, `MonthPicker`, `Sheet`, `CoTabs`/`Segmented2`). No page changes beyond what the tokens restyle.
+- **Styling**: Tailwind + DaisyUI only. Design values live as tokens in `App.css`; the app's own tokens are registered in `@theme` so they become plain utilities with short names (`bg-surface`, `text-muted`, `border-line`), not `bg-[var(--color-…)]`. No per-component CSS, no inline styles, no raw hex. Old code is converted page by page as it is refactored.
+- **Primitives** go in `src/components/ui/`; they coexist with the old components, which Admin keeps using until nothing needs them.
+- **Frontend structure**: feature-owned code under `src/features/{feature}/` following `src/features/invitations/` (`components/`, `hooks/`, `pages/`, `queryKeys.ts`). **Backend**: function-based `Router → Service → Repository` with `errors.py` domain errors, following `stafy/activities` and `stafy/company_job_titles`.
+- `stafy/company_job_titles` stays in the backend for now (UI stops using it).
+
+## Proposed stages (confirmed order)
+
+1. **Foundation (done)** — tokens in `App.css` (incl. `raised`), the `frosted` glass utility, motion rules, toast aligned to the prototype (desktop card, phone pill, action button), shared primitives in `src/components/ui/` (`Empty`, `StatusDot`, `SoftTag`, `DeltaTag`, `InfoTip`, `MonthPicker`, `Sheet`, `Tabs`, `Segmented`; list in `docs/ui-guidelines.md`). Manual test page: `/tests` (dev only). `MonthPicker` has no page swipe and no hover pill (swipe belongs to the Personal stage). No page changes beyond what the tokens restyle.
 2. **Shell** — sidebar, mode switch, user menu, top bar, mobile nav, command palette.
 3. **Company pages** — Acasă, Echipă + Invitații merge, Angajat, Rapoarte, Setări + Audit page.
 4. **Personal** — desktop + mobile restyle, then timer (needs backend).
@@ -50,9 +57,9 @@ This folder is **phase 1: analysis only**. Nothing here is implemented. Code rul
 
 Backend items are scheduled with the stage that needs them, not as one block.
 
-## Shared-code risk (Admin must not move)
+## Admin and shared code (decided)
 
-Admin reuses `AuditSection`/`AccountSection`/`SecuritySection`, `ThemeSwitch`, `Toast`, and the `"stafy"` theme tokens (it even re-points `--color-ink-muted` locally). Any token or shared-component change in stages 1–3 must be checked against `/admin/*` before landing; where a shared component is redesigned, Admin keeps the old look (fork or prop) rather than inheriting the change.
+Admin keeps its **layout and pages** as they are. It is allowed to inherit new colours (shared theme tokens) and restyled shared components (sidebar, header, toast, theme switch). What must not happen is a redesign of Admin's own screens. After each stage, look at `/admin/*` in both themes for contrast or local overrides that the new values break (it re-points `--color-ink-muted` locally).
 
 ## Open questions
 

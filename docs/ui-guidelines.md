@@ -47,6 +47,10 @@ Every query-backed page or section distinguishes an unresolved request, a failed
 
 For TanStack Query v5, `isLoading` identifies an initial fetch with no data. A disabled query can be `isPending` without fetching, so do not treat `isPending` alone as proof that a request is underway. When a query can refetch while keeping previous data, handle `isError` together with the presence of data so the page can retain that data and show a warning.
 
+## Shared UI primitives (`src/components/ui/`)
+
+Short names, Tailwind classes over the registered tokens (`bg-surface`, `text-ink-muted`, `border-line`, `shadow-float`, `frosted`), no inline style except values only known at runtime. `StatusDot` (state of a thing), `SoftTag` (property), `DeltaTag` (change in a figure), `Empty` (the one empty state), `InfoTip` (explanations live in an "i", not as helper text), `Sheet` (native `<dialog>`: bottom sheet on phones, centred dialog from `md`; keep `title`/`children` passed while closed so the exit animation keeps its content), `Tabs` (underlined, switches page sections), `Segmented` (switches how one card is viewed), `MonthPicker` (the only month selector). Destructive actions that can be undone use `showToast(..., { action: { label: 'Anulează', onClick } })`.
+
 ## Admin console
 
 The `/admin/*` console has its own calm look; the rules are in `docs/modules/admin-dashboard.md` UI / Layout. In short: a translucent grouped sidebar, a large page header on every page, one white `AdminSheet` per page or modal divided by hairlines (never cards in cards), `StatusDot` for state, `AdminTable` for every table (dense, one line per row, plain header over a darker rule), `AdminSegmented` for tabs and periods, one standard modal size. Secondary text is `ink-soft` (the layout re-points `--color-ink-muted` inside the console); `ink-muted` stays for placeholders and disabled states elsewhere. Admin-only restyling goes in admin components, never in the shared look the manager shell uses.

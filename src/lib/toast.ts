@@ -6,6 +6,13 @@ export interface ToastOptions {
   tone?: ToastTone
   icon?: IconName
   duration?: number
+  /** Button on the toast (e.g. "Anulează"). Clicking it runs `onClick` and dismisses the toast. */
+  action?: ToastAction
+}
+
+export interface ToastAction {
+  label: string
+  onClick: () => void
 }
 
 export interface ToastItem {
@@ -14,6 +21,7 @@ export interface ToastItem {
   tone: ToastTone
   icon: IconName
   duration: number
+  action?: ToastAction
   leaving: boolean
 }
 
@@ -27,7 +35,9 @@ const DEFAULT_ICON: Record<ToastTone, IconName> = {
   danger: 'danger',
 }
 
-const DEFAULT_DURATION = 1800
+const DEFAULT_DURATION = 2000
+// A toast with a button needs time to be read and clicked.
+const ACTION_DURATION = 4000
 const EXIT_ANIMATION_MS = 220
 
 let toasts: ToastItem[] = []
@@ -49,7 +59,7 @@ export function getSnapshot(): ToastItem[] {
 export function showToast(message: string, options: ToastOptions = {}): string {
   const tone = options.tone ?? 'success'
   const id = crypto.randomUUID()
-  const duration = options.duration ?? DEFAULT_DURATION
+  const duration = options.duration ?? (options.action ? ACTION_DURATION : DEFAULT_DURATION)
 
   toasts = [
     ...toasts,
@@ -59,6 +69,7 @@ export function showToast(message: string, options: ToastOptions = {}): string {
       tone,
       icon: options.icon ?? DEFAULT_ICON[tone],
       duration,
+      action: options.action,
       leaving: false,
     },
   ]

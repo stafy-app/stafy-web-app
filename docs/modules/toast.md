@@ -27,7 +27,7 @@ None — toast state never reads from the backend or from other modules' state.
 
 ### Owned
 
-- `ToastItem` (`src/lib/toast.ts`) — `id`, `message`, `tone`, `icon`, `duration`, `leaving`. Client-only, in-memory, never persisted, never sent to the backend.
+- `ToastItem` (`src/lib/toast.ts`) — `id`, `message`, `tone`, `icon`, `duration`, optional `action` (`{label, onClick}` — a text button on the toast that runs `onClick` and dismisses it; a toast with an action defaults to 4000 ms instead of 2000 ms), `leaving`. Client-only, in-memory, never persisted, never sent to the backend.
 
 ---
 
@@ -51,7 +51,7 @@ N/A — no aggregation. Each `ToastItem` is exactly what `showToast` was called 
 
 ## User Flows
 
-1. **Action succeeds** — calling code calls `showToast('Salvat cu succes.')` → toast enters top-right with the default `success` tone/icon → auto-dismisses after 1800ms.
+1. **Action succeeds** — calling code calls `showToast('Salvat cu succes.')` → toast enters top-right with the default `success` tone/icon → auto-dismisses after 2000ms.
 2. **Action fails** — calling code calls `showToast(message, { tone: 'danger' })` → red-accented toast, same lifecycle.
 3. **Manual dismiss** — user clicks the toast's close (X) button → toast starts its exit animation immediately, regardless of remaining auto-dismiss time.
 4. **Multiple concurrent toasts** — several actions fire in quick succession → toasts stack vertically (10px gap, newest at the bottom), each with its own independent timer and time-bar animation.
@@ -73,13 +73,13 @@ All values below come from `src/App.css`'s `"stafy"` DaisyUI theme tokens — no
 
 **Host positioning** (`ToastHost.tsx`): `position: fixed; top: 88px; right: 24px; z-index: 9999`, `flex flex-col gap-[10px]`, `pointer-events: none` on the host wrapper (`pointer-events: auto` per toast so the host doesn't block clicks on the rest of the UI). `aria-live="polite"` for screen readers. Portaled to `document.body` (see Special Aspects).
 
-**Toast anatomy** (`Toast.tsx`): container `min-width: 280px; max-width: 380px`, `bg: var(--color-surface)`, `text: var(--color-ink)`, `border-left: 4px solid <tone accent>`, `border-radius: var(--radius-md)`, `box-shadow: var(--shadow-pop)`, padding `12px 16px`, flex row, `align-items: center`, `gap: 12px`.
+**Toast anatomy** (`Toast.tsx`): desktop = glass card (`frosted`), top-right (16px from the edges), `min-width: 280px; max-width: 380px`, radius 12px, padding `10px 10px 10px 12px`, no coloured border, flex row, `align-items: center`, `gap: 12px`. Phone (`max-md`) = a centred pill at the top (`surface-2`, fully rounded, 14px/600 text truncated to one line, 26px icon, no time bar, no X; the action button sits behind a hairline divider); swipe up to dismiss.
 - Icon badge: 22px circle, solid background = tone accent, white 14px glyph (`src/lib/icons.ts` registry).
 - Text: 13px / font-weight 500, `flex: 1`.
 - Close button: DaisyUI `btn btn-ghost btn-square btn-xs`, 13px icon in `var(--color-ink-muted)`, hover background `var(--color-surface-2)` / icon `var(--color-ink)`.
-- Time bar: absolute bottom, 3px height, background = tone accent, `transform-origin: left`, animates `scaleX(1 → 0)` linear over the toast's exact `duration`.
+- Time bar (desktop only): absolute bottom, 2px height, 70% opacity, tone colour, `transform-origin: left`, animates `scaleX(1 → 0)` linear over the toast's exact `duration`; paused (not removed) while the toast leaves.
 
-**Tone → accent color** (border-left, time bar, icon badge background):
+**Tone → accent color** (time bar, icon badge background):
 
 | tone | CSS var |
 |---|---|
@@ -88,7 +88,7 @@ All values below come from `src/App.css`'s `"stafy"` DaisyUI theme tokens — no
 | `warning` | `var(--color-warning)` |
 | `danger` | `var(--color-error)` (see Special Aspects) |
 
-**Animations**: enter `240ms var(--ease-out)` (fade + `translateY(12px → 0)` + `scale(0.98 → 1)`); exit `200ms ease-out` (fade + `translateY(0 → -6px)`), triggered by the `leaving` state; time bar `linear`, duration = the toast's own `duration`, `forwards`. Defined as `toast-in`/`toast-out`/`toast-timebar` keyframes in `src/App.css`'s `@layer components`, next to the existing `fade-slide-in`.
+**Animations**: enter `520ms cubic-bezier(.16,1,.3,1)` (fade + `translateY(-8px → 0)` + `scale(0.98 → 1)`); exit `200ms ease-out` (fade + `translateY(0 → -6px)`). Phone: `toast-pill-in` 420ms / `toast-pill-out` 220ms (slide from above the edge). Time bar `linear`, duration = the toast's own `duration`, `forwards`. Keyframes `toast-in`/`toast-out`/`toast-pill-*`/`toast-timebar` live in `src/App.css`'s `@layer components`.
 
 ---
 
