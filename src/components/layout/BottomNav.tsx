@@ -51,7 +51,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigare principală"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-line)] bg-[var(--color-surface)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 frosted border-t border-line md:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="grid" style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}>

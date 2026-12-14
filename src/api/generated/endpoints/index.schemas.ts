@@ -975,13 +975,45 @@ export interface EmployeeTimeEntriesListOut {
 }
 
 /**
- * JSON error body shape emitted by app_http_exception_handler and
- * http_exception_handler. Attach via responses={code: {"model": ErrorOut, ...}}
+ * JSON error body shape emitted by the application's exception handlers.
+ * Attach via responses={code: {"model": ErrorOut, ...}}
  * so generated clients (Orval) get a typed error instead of `unknown`.
  */
 export interface ErrorOut {
   code: string;
   detail: string;
+}
+
+/**
+ * What the message is about.
+ */
+export type FeedbackInKind = typeof FeedbackInKind[keyof typeof FeedbackInKind];
+
+
+export const FeedbackInKind = {
+  bug: 'bug',
+  idea: 'idea',
+  other: 'other',
+} as const;
+
+export interface FeedbackIn {
+  /** What the message is about. */
+  kind: FeedbackInKind;
+  /**
+     * Free-text message.
+     * @minLength 3
+     * @maxLength 2000
+     */
+  message: string;
+  /** Display name of the page the sender was on; omitted when they removed the attachment. */
+  page?: string | null;
+  /** Web app version; omitted when they removed the attachment. */
+  app_version?: string | null;
+}
+
+export interface FeedbackOut {
+  /** Always true on success. */
+  ok?: boolean;
 }
 
 export type ValidationErrorCtx = { [key: string]: unknown };

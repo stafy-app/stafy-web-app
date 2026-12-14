@@ -4,6 +4,7 @@ import { Sidebar } from '@stafy/components/layout/Sidebar'
 import { BottomNav } from '@stafy/components/layout/BottomNav'
 import { Topbar } from '@stafy/components/layout/Topbar'
 import { AnnouncementModal } from '@stafy/components/layout/AnnouncementModal'
+import { OfflineBanner } from '@stafy/components/layout/OfflineBanner'
 import { PlanStatusBanner } from '@stafy/components/layout/PlanStatusBanner'
 import { IncomingInvitations } from '@stafy/features/invitations/components/IncomingInvitations'
 import { TopBarProvider } from '@stafy/context/TopBarProvider'
@@ -38,6 +39,7 @@ export function AppLayout() {
         return (
           <TopBarProvider>
             <AnnouncementModal />
+            <OfflineBanner />
             <div className="flex min-h-screen">
               <Sidebar />
               <div className="flex min-w-0 flex-1 flex-col">

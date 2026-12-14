@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { Clock, History, Home, Users, Mail, Download, Settings, Tags, User, ChevronLeft, LogOut, ShieldCheck } from 'lucide-react'
+import { Building2, Clock, MessageSquare, History, Home, Users, Mail, Download, Settings, Tags, User, ChevronLeft } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import logoMark from '@stafy/assets/stafy_logo.svg'
-import { useAuth } from '@stafy/hooks/useAuth'
 import { useProfile } from '@stafy/hooks/useProfile'
-import { getInitials } from '@stafy/utils/initials'
+import { UserMenu } from '@stafy/components/layout/UserMenu'
+import { FeedbackSheet } from '@stafy/features/feedback/components/FeedbackSheet'
 import { getWorkspaceMode, setWorkspaceMode, type WorkspaceMode } from '@stafy/utils/workspaceMode'
 import { isCompanyManager } from '@stafy/utils/companyRole'
 
@@ -28,74 +28,40 @@ const PERSONAL_NAV_ITEMS: NavItem[] = [
   { to: '/me/attendance', label: 'Pontaj', icon: Clock },
   { to: '/me/history', label: 'Istoric', icon: History },
   { to: '/me/rates', label: 'Tarife', icon: Tags },
-  { to: '/me/profile', label: 'Profil', icon: User },
+  { to: '/me/profile', label: 'Setări', icon: User },
 ]
 
 const STORAGE_KEY = 'stafy.sidebar.collapsed'
 
-// Segmented workspace switcher — manager-only. Toggles the whole shell between
-// company administration and the manager's own personal time-tracking (/me/*).
-function WorkspaceSwitcher({
-  mode,
-  collapsed,
-  onChange,
-}: {
-  mode: WorkspaceMode
-  collapsed: boolean
-  onChange: (mode: WorkspaceMode) => void
-}) {
-  if (collapsed) {
-    return (
-      <div className="mb-3 flex flex-col gap-1 rounded-[var(--radius-md)] bg-[var(--color-surface-2)] p-1">
-        <button
-          type="button"
-          aria-label="Spațiu companie"
-          title="Companie"
-          onClick={() => onChange('company')}
-          className={`flex cursor-pointer items-center justify-center rounded-[var(--radius-sm)] py-1.5 ${
-            mode === 'company'
-              ? 'bg-[var(--color-surface)] text-[var(--color-primary-text)] shadow-[var(--shadow-xs)]'
-              : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink-soft)]'
-          }`}
-        >
-          <Home className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          aria-label="Spațiu personal"
-          title="Personal"
-          onClick={() => onChange('personal')}
-          className={`flex cursor-pointer items-center justify-center rounded-[var(--radius-sm)] py-1.5 ${
-            mode === 'personal'
-              ? 'bg-[var(--color-surface)] text-[var(--color-primary-text)] shadow-[var(--shadow-xs)]'
-              : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink-soft)]'
-          }`}
-        >
-          <Clock className="h-4 w-4" />
-        </button>
-      </div>
-    )
-  }
+// Segmented workspace switcher — manager-only, hidden when the rail is collapsed (the user menu
+// still switches). Toggles the whole shell between company administration and the manager's own
+// personal time-tracking (/me/*).
+function WorkspaceSwitcher({ mode, onChange }: { mode: WorkspaceMode; onChange: (mode: WorkspaceMode) => void }) {
+  const options = [
+    { value: 'company', label: 'Companie', icon: Building2 },
+    { value: 'personal', label: 'Personal', icon: User },
+  ] as const
   return (
-    <div
-      role="tablist"
-      aria-label="Spațiu de lucru"
-      className="mb-3 grid grid-cols-2 gap-1 rounded-[var(--radius-md)] bg-[var(--color-surface-2)] p-1"
-    >
-      {(['company', 'personal'] as const).map((value) => (
+    <div role="tablist" aria-label="Spațiu de lucru" className="relative mb-3.5 grid grid-cols-2 rounded-[10px] bg-ink/[0.06] p-[3px]">
+      <span
+        aria-hidden
+        className={`absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-[7px] bg-raised shadow-seg ring-1 ring-ink/8 transition-transform duration-[260ms] ease-[var(--ease-out)] ${
+          mode === 'personal' ? 'translate-x-full' : ''
+        }`}
+      />
+      {options.map(({ value, label, icon: Icon }) => (
         <button
           key={value}
           type="button"
           role="tab"
           aria-selected={mode === value}
-          onClick={() => onChange(value)}
-          className={`cursor-pointer rounded-[var(--radius-sm)] px-2 py-1.5 text-[12px] font-semibold transition-colors ${
-            mode === value
-              ? 'bg-[var(--color-surface)] text-[var(--color-primary-text)] shadow-[var(--shadow-xs)]'
-              : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink-soft)]'
+          onClick={() => mode !== value && onChange(value)}
+          className={`relative z-10 flex h-[30px] items-center justify-center gap-1.5 rounded-[7px] text-[12.5px] font-semibold transition-[color,background-color] duration-200 ${
+            mode === value ? 'cursor-default text-ink' : 'cursor-pointer text-ink-muted hover:bg-ink/9 hover:text-ink'
           }`}
         >
-          {value === 'company' ? 'Companie' : 'Personal'}
+          <Icon className="h-3.5 w-3.5" />
+          {label}
         </button>
       ))}
     </div>
@@ -110,10 +76,13 @@ function isActivePath(itemTo: string, pathname: string) {
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(STORAGE_KEY) === '1')
   const [mode, setMode] = useState<WorkspaceMode>(getWorkspaceMode)
+  // A new key per opening remounts the sheet, so the form always starts empty.
+  const [feedback, setFeedback] = useState({ key: 0, open: false })
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const navigate = useNavigate()
+  const navRef = useRef<HTMLElement>(null)
+  const pillRef = useRef<HTMLSpanElement>(null)
 
-  const { logout } = useAuth()
   const { data: profile } = useProfile()
   // Any company-level manager (owner or a second/coordinator manager) gets the
   // workspace switcher — both have their own personal time-tracking shell
@@ -129,6 +98,29 @@ export function Sidebar() {
     isEmployee ? 'personal' : showSwitcher && pathname !== '/settings' ? mode : 'company'
   const navItems = effectiveMode === 'personal' ? PERSONAL_NAV_ITEMS : COMPANY_NAV_ITEMS
 
+  const activeTo = navItems.find((item) => isActivePath(item.to, pathname))?.to
+
+  // The pill is moved by writing its style directly (no state): it follows the active item's box, and
+  // re-measures when that item resizes (collapsing the rail changes padding while it animates).
+  useLayoutEffect(() => {
+    const pill = pillRef.current
+    const item = activeTo ? navRef.current?.querySelector<HTMLElement>(`[data-nav-to="${activeTo}"]`) : null
+    if (!pill) return
+    if (!item) {
+      pill.style.opacity = '0'
+      return
+    }
+    const place = () => {
+      pill.style.top = `${item.offsetTop}px`
+      pill.style.height = `${item.offsetHeight}px`
+      pill.style.opacity = '1'
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(item)
+    return () => observer.disconnect()
+  }, [activeTo, collapsed, effectiveMode])
+
   function changeMode(next: WorkspaceMode) {
     setWorkspaceMode(next)
     setMode(next)
@@ -139,28 +131,25 @@ export function Sidebar() {
     localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0')
   }, [collapsed])
 
-  const initials = getInitials(profile?.first_name, profile?.last_name)
-  const fullName = profile ? [profile.first_name, profile.last_name].filter(Boolean).join(' ') : 'Se încarcă...'
-
   return (
     <aside
-      className={`sticky top-0 z-20 hidden h-screen flex-shrink-0 flex-col border-r border-[var(--color-line)] bg-[var(--color-surface)] py-5 transition-[width,padding] duration-[220ms] ease-[var(--ease-out)] md:flex ${
-        collapsed ? 'w-[72px] px-[10px]' : 'w-[240px] px-[14px]'
+      className={`sticky top-0 z-20 hidden h-screen flex-shrink-0 flex-col border-r border-[var(--color-line)] bg-[var(--color-surface)] py-5 transition-[width,padding] duration-[420ms] ease-[var(--ease-out)] md:flex ${
+        collapsed ? 'w-[72px] px-[10px]' : 'w-[228px] px-[14px]'
       }`}
     >
       <div
-        className={`mb-8 flex min-h-[28px] items-center transition-[gap] duration-[220ms] ease-[var(--ease-out)] ${
+        className={`mb-8 flex min-h-[28px] items-center transition-[gap] duration-[420ms] ease-[var(--ease-out)] ${
           collapsed ? 'justify-center gap-0' : 'justify-between gap-2'
         }`}
       >
         <div
-          className={`flex items-center overflow-hidden transition-[gap] duration-[220ms] ease-[var(--ease-out)] ${
+          className={`flex items-center overflow-hidden transition-[gap] duration-[420ms] ease-[var(--ease-out)] ${
             collapsed ? 'gap-0' : 'gap-2'
           }`}
         >
           <img src={logoMark} alt="Stafy" className="h-7 w-7 flex-shrink-0 rounded-[7px]" />
           <span
-            className={`overflow-hidden whitespace-nowrap text-[18px] font-bold text-[var(--color-ink)] transition-[max-width,opacity] duration-[220ms] ease-[var(--ease-out)] ${
+            className={`overflow-hidden whitespace-nowrap text-[18px] font-bold text-[var(--color-ink)] transition-[max-width,opacity] duration-[300ms] ease-[var(--ease-out)] ${
               collapsed ? 'max-w-0 opacity-0' : 'max-w-[120px] opacity-100'
             }`}
           >
@@ -172,10 +161,10 @@ export function Sidebar() {
           aria-label="Restrânge meniul"
           title="Restrânge meniul"
           onClick={() => setCollapsed(true)}
-          className={`flex flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border text-[var(--color-ink-soft)] transition-[opacity,background-color,width,height,border-width] duration-[220ms] ease-[var(--ease-out)] hover:bg-[var(--color-surface-2)] ${
+          className={`flex flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[var(--radius-md)] border text-[var(--color-ink-soft)] transition-[opacity,background-color,color,width,height,border-width] duration-[220ms] ease-[var(--ease-out)] hover:bg-primary-soft hover:text-primary ${
             collapsed
               ? 'pointer-events-none h-0 w-0 border-0 opacity-0'
-              : 'h-6 w-6 border-[var(--color-line)] opacity-100'
+              : 'h-7 w-7 border-[var(--color-line)] bg-surface opacity-100'
           }`}
         >
           <ChevronLeft className="h-3.5 w-3.5" />
@@ -187,17 +176,20 @@ export function Sidebar() {
         aria-label="Extinde meniul"
         title="Extinde meniul"
         onClick={() => setCollapsed(false)}
-        className={`absolute -right-3 top-5 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-soft)] shadow-[var(--shadow-sm)] transition-[opacity,background-color] duration-[180ms] hover:bg-[var(--color-surface-2)] ${
+        className={`absolute -right-3 top-5 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-soft)] shadow-[var(--shadow-sm)] transition-[opacity,background-color,color] duration-[180ms] hover:bg-primary-soft hover:text-primary ${
           collapsed ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
-        <ChevronLeft className="h-3.5 w-3.5 rotate-180" />
+        <ChevronLeft className="h-3.5 w-3.5 rotate-180 transition-transform duration-[220ms] ease-[var(--ease-out)]" />
       </button>
 
-      {showSwitcher && (
-        <WorkspaceSwitcher mode={effectiveMode} collapsed={collapsed} onChange={changeMode} />
-      )}
-      <nav className="flex flex-col gap-0.5">
+      {showSwitcher && !collapsed && <WorkspaceSwitcher mode={effectiveMode} onChange={changeMode} />}
+      <nav ref={navRef} className="relative flex flex-col gap-0.5">
+        <span
+          ref={pillRef}
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 rounded-[var(--radius-md)] bg-ink/10 opacity-0 transition-[top,height,opacity] [transition-duration:520ms,520ms,300ms] ease-[var(--ease-out)] motion-reduce:transition-none"
+        />
         {navItems.map((item) => {
           const active = isActivePath(item.to, pathname)
           const Icon = item.icon
@@ -205,21 +197,22 @@ export function Sidebar() {
             <Link
               key={item.to}
               to={item.to}
+              data-nav-to={item.to}
               aria-label={item.label}
               title={item.label}
-              className={`relative z-10 flex items-center rounded-[var(--radius-md)] text-[14px] font-medium no-underline transition-[color,background-color,padding,gap] duration-[220ms] ease-[var(--ease-out)] ${
+              className={`relative z-10 flex items-center rounded-[var(--radius-md)] text-[14px] font-medium no-underline transition-[color,background-color,padding,gap] [transition-duration:300ms,300ms,420ms,420ms] ease-[var(--ease-out)] ${
                 collapsed ? 'justify-center gap-0 px-0 py-[11px]' : 'gap-2.5 px-3 py-2.5'
               } ${
                 active
-                  ? 'bg-[var(--color-primary-soft)] font-semibold text-[var(--color-primary-text)]'
+                  ? 'font-semibold text-ink'
                   : 'text-[var(--color-ink-soft)] hover:bg-[var(--color-surface-2)]'
               }`}
             >
               <Icon
-                className={`h-[18px] w-[18px] flex-shrink-0 ${active ? 'text-[var(--color-primary)]' : 'text-current'}`}
+                className="h-[18px] w-[18px] flex-shrink-0 text-current"
               />
               <span
-                className={`overflow-hidden text-ellipsis whitespace-nowrap transition-[max-width,opacity] duration-[220ms] ease-[var(--ease-out)] ${
+                className={`overflow-hidden text-ellipsis whitespace-nowrap transition-[max-width,opacity] duration-[300ms] ease-[var(--ease-out)] ${
                   collapsed ? 'max-w-0 opacity-0' : 'max-w-[140px] opacity-100'
                 }`}
               >
@@ -230,74 +223,22 @@ export function Sidebar() {
         })}
       </nav>
 
-      {isAdmin && (
-        <Link
-          to="/admin"
-          aria-label="Admin"
-          title="Admin"
-          className={`mt-3 flex items-center rounded-[var(--radius-md)] border border-[var(--color-line)] text-[14px] font-medium text-[var(--color-ink-soft)] no-underline transition-[color,background-color,padding,gap] duration-[220ms] ease-[var(--ease-out)] hover:bg-[var(--color-surface-2)] ${
-            collapsed ? 'justify-center gap-0 px-0 py-[11px]' : 'gap-2.5 px-3 py-2.5'
-          }`}
-        >
-          <ShieldCheck className="h-[18px] w-[18px] flex-shrink-0 text-[var(--color-primary)]" />
-          <span
-            className={`overflow-hidden text-ellipsis whitespace-nowrap transition-[max-width,opacity] duration-[220ms] ease-[var(--ease-out)] ${
-              collapsed ? 'max-w-0 opacity-0' : 'max-w-[140px] opacity-100'
-            }`}
-          >
-            Admin
-          </span>
-        </Link>
-      )}
-
-      <div className="mt-auto flex flex-col gap-2.5 border-t border-[var(--color-line)] pt-4">
-        <div
-          className={`flex items-center overflow-hidden transition-[gap] duration-[220ms] ease-[var(--ease-out)] ${
-            collapsed ? 'justify-center gap-0' : 'gap-2.5'
-          }`}
-        >
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[12px] font-bold text-[var(--color-primary-text)]">
-            {initials}
-          </div>
-          <div
-            className={`overflow-hidden transition-[max-width,opacity] duration-[220ms] ease-[var(--ease-out)] ${
-              collapsed ? 'max-w-0 opacity-0' : 'max-w-[160px] opacity-100'
-            }`}
-          >
-            <div className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[var(--color-ink)]">
-              {fullName}
-            </div>
-            <div className="overflow-hidden text-ellipsis whitespace-nowrap text-[12px] text-[var(--color-ink-muted)]">
-              {profile?.role === 'employee' ? 'Angajat' : profile?.role === 'admin' ? 'Admin' : 'Manager'}
-            </div>
-          </div>
-        </div>
-        <div
-          className={`overflow-hidden whitespace-nowrap text-[11px] text-[var(--color-ink-muted)] transition-[max-height,opacity] duration-[220ms] ease-[var(--ease-out)] ${
-            collapsed ? 'max-h-0 opacity-0' : 'max-h-4 opacity-100'
-          }`}
-        >
-          v{__APP_VERSION__}
-        </div>
+      <div className="mt-auto pt-3.5">
         <button
           type="button"
-          onClick={() => logout()}
-          aria-label="Deconectare"
-          title="Deconectare"
-          className={`flex cursor-pointer items-center rounded-[var(--radius-md)] text-[12px] font-medium text-[var(--color-ink-muted)] transition-[color,gap,padding] duration-[180ms] hover:text-[var(--color-error)] ${
-            collapsed ? 'justify-center gap-0 px-0 py-1.5' : 'gap-2 px-1 py-1.5'
+          aria-label="Trimite feedback"
+          title={collapsed ? 'Trimite feedback' : undefined}
+          onClick={() => setFeedback((f) => ({ key: f.key + 1, open: true }))}
+          className={`mb-1.5 flex w-full cursor-pointer items-center gap-2.5 rounded-[var(--radius-md)] text-[13px] font-medium text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink ${
+            collapsed ? 'justify-center px-0 py-[9px]' : 'px-3 py-2'
           }`}
         >
-          <LogOut className="h-3.5 w-3.5 flex-shrink-0" />
-          <span
-            className={`overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-[220ms] ease-[var(--ease-out)] ${
-              collapsed ? 'max-w-0 opacity-0' : 'max-w-[100px] opacity-100'
-            }`}
-          >
-            Deconectare
-          </span>
+          <MessageSquare className="h-4 w-4 flex-shrink-0" />
+          {!collapsed && <span>Feedback</span>}
         </button>
+        <UserMenu collapsed={collapsed} mode={effectiveMode} canSwitch={showSwitcher} onMode={changeMode} />
       </div>
+      <FeedbackSheet key={feedback.key} open={feedback.open} onClose={() => setFeedback((f) => ({ ...f, open: false }))} />
     </aside>
   )
 }

@@ -31,6 +31,9 @@ import {
   Sun,
   Moon,
   Monitor,
+  Settings,
+  LogOut,
+  ChevronsUpDown,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -67,6 +70,9 @@ export const ICONS = {
   sun: Sun,
   moon: Moon,
   monitor: Monitor,
+  settings: Settings,
+  logout: LogOut,
+  chevronsUpDown: ChevronsUpDown,
 } satisfies Record<string, LucideIcon>
 
 export type IconName = keyof typeof ICONS

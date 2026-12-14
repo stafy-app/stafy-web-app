@@ -43,17 +43,20 @@ This folder is **phase 1: analysis only**. Nothing here is implemented. Code rul
 
 - **Styling**: Tailwind + DaisyUI only. Design values live as tokens in `App.css`; the app's own tokens are registered in `@theme` so they become plain utilities with short names (`bg-surface`, `text-muted`, `border-line`), not `bg-[var(--color-…)]`. No per-component CSS, no inline styles, no raw hex. Old code is converted page by page as it is refactored.
 - **Primitives** go in `src/components/ui/`; they coexist with the old components, which Admin keeps using until nothing needs them.
+- **Way of working**: step by step — each step is discussed and agreed (what and how) before any code is written.
+- **Architecture during the redesign**: the frontend moves to feature-based (`src/features/{feature}/`) as each feature is touched; the backend follows `stafy/activities` as the reference module and uses functions, with classes only where they are really needed.
 - **Frontend structure**: feature-owned code under `src/features/{feature}/` following `src/features/invitations/` (`components/`, `hooks/`, `pages/`, `queryKeys.ts`). **Backend**: function-based `Router → Service → Repository` with `errors.py` domain errors, following `stafy/activities` and `stafy/company_job_titles`.
 - `stafy/company_job_titles` stays in the backend for now (UI stops using it).
 
 ## Proposed stages (confirmed order)
 
 1. **Foundation (done)** — tokens in `App.css` (incl. `raised`), the `frosted` glass utility, motion rules, toast aligned to the prototype (desktop card, phone pill, action button), shared primitives in `src/components/ui/` (`Empty`, `StatusDot`, `SoftTag`, `DeltaTag`, `InfoTip`, `MonthPicker`, `Sheet`, `Tabs`, `Segmented`; list in `docs/ui-guidelines.md`). Manual test page: `/tests` (dev only). `MonthPicker` has no page swipe and no hover pill (swipe belongs to the Personal stage). No page changes beyond what the tokens restyle.
-2. **Shell** — sidebar, mode switch, user menu, top bar, mobile nav, command palette.
+2. **Shell (done)** — sidebar (228/72 px, solid surface as in the prototype JSX, width/padding 420 ms, nav pill sliding 520 ms, Companie/Personal switch with ring + hover), user menu (settings, workspace, Admin, theme, sign-out; 160 ms entrance; theme toggle left the desktop top bar), solid top bar (24/20 px title), glass bottom nav, offline pill (inverted when offline, success tint on return, 360 ms entrance), feedback (sheet + backend). Moved to later stages: phone headers and the `+` nav go with Personal (stage 4), the "Tur ghidat" menu entry with stage 5, the sun/moon `DayNightSwitch` in the user menu with stage 6 (until then a three-icon theme picker), the command palette, the sidebar search trigger and the PWA install sheet with stage 7 (decided: `manifest` + icons only, no service worker; the palette's "Instalează aplicația" is the sheet's entry point). `/admin/*` checked in both themes after this stage: nothing broken.
 3. **Company pages** — Acasă, Echipă + Invitații merge, Angajat, Rapoarte, Setări + Audit page.
 4. **Personal** — desktop + mobile restyle, then timer (needs backend).
 5. **Auth + onboarding + tour**.
 6. **Seasonal + effects preference** (needs backend for admin-driven config; see `backend-impact.md`).
+7. **Command palette + PWA install (last)** — built after every other stage so the command list is written once. Decided approach: each feature declares its pages and actions in `src/features/{feature}/commands.ts` (with a visibility predicate on role, workspace and plan); the palette in `src/components/layout/` imports and groups them; destinations are typed against the real routes so a removed route breaks the build; actions that open a dialog link to a route search param (e.g. `?invite=1`) that the feature's page reads, no store and no window events.
 
 Backend items are scheduled with the stage that needs them, not as one block.
 

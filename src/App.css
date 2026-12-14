@@ -237,6 +237,22 @@
   }
 }
 
+/* Account menu entrance (sidebar user menu). */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+/* Offline pill entrance; `translate` (not `transform`) because Tailwind's -translate-x-1/2 centres it with that property. */
+@keyframes offline-in {
+  from {
+    opacity: 0;
+    translate: -50% 16px;
+  }
+}
+
 /* Lock page scroll behind an open modal <dialog> (Sheet). */
 html:has(dialog[open]) {
   overflow: hidden;
