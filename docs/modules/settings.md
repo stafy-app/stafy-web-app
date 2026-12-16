@@ -2,8 +2,7 @@
 
 Company-space settings page for owner/manager: personal account, theme, workspace switch and
 session, company details, subscription, the company's activity list and account security. The
-audit log has its own page (`audit.md`); on a phone it is reached from a row at the bottom of this
-page.
+audit log has its own page (`audit.md`); on a phone it is reached from the Audit row of the Echipă group.
 
 ## Scope
 
@@ -71,11 +70,16 @@ N/A — edits already-final entities with no state machine.
 ## Information Architecture
 
 `/settings` → `features/settings/pages/SettingsPage.tsx`: one scrolling column (max 820 px) with a
-sticky `Tabs` strip (Cont, Companie, Abonament for owner/manager, Activități, Securitate; on a
-phone also Audit). Tabs scroll to the section (`scrollIntoView`); an `IntersectionObserver`
+sticky `Tabs` strip (Cont, Companie, Abonament for owner/manager, Activități, Securitate). Tabs scroll to the section (`scrollIntoView`); an `IntersectionObserver`
 updates the active tab while scrolling (locked 700 ms after a click). No section has its own URL.
 Explanations live in `InfoTip` next to titles, not under fields. Platform-admin surfaces are
 under `/admin/*` (`admin-dashboard.md`).
+
+Below 768 px the page is `components/PhoneSettings` instead (also `/me/profile`): avatar header, the
+workspace-switch card, then grouped rows (Companie, Echipă with Activități + Audit, Cont, Aspect as
+a `Segmented`, Efecte, Abonament card for owner/manager, Aplicație, Securitate). Editable rows open
+a `Sheet` with one field; Activități opens a tall sheet with `ActivitiesList`; the two erase rows open
+a sheet that requires typing ȘTERGE; Deconectează-te and the version close the page.
 
 ---
 

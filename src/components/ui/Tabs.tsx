@@ -41,7 +41,7 @@ export function Tabs<T extends string>({ value, onChange, tabs, label }: TabsPro
       role="tablist"
       aria-label={label}
       onKeyDown={onTablistKeyDown}
-      className="relative flex gap-5 overflow-x-auto border-b border-line-soft [--tab-w:0px] [--tab-x:0px]"
+      className="relative flex gap-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-line-soft [--tab-w:0px] [--tab-x:0px]"
     >
       {tabs.map((tab) => {
         const active = tab.value === value
@@ -72,7 +72,7 @@ export function Tabs<T extends string>({ value, onChange, tabs, label }: TabsPro
       })}
       <span
         aria-hidden="true"
-        className="absolute bottom-0 left-(--tab-x) h-0.5 w-(--tab-w) rounded-full bg-ink transition-[left,width] duration-300 ease-out motion-reduce:transition-none"
+        className="absolute bottom-0 left-(--tab-x) h-0.5 w-(--tab-w) rounded-full bg-ink transition-[left,width] duration-[280ms] ease-[var(--ease-out)] motion-reduce:transition-none"
       />
     </div>
   )

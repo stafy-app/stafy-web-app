@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { Empty } from '@stafy/components/ui/Empty'
 import { Panel } from '@stafy/components/ui/Card'
-import { prefersReducedMotion } from '@stafy/lib/motion'
 import { ICONS } from '@stafy/lib/icons'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { useDeleteTimeEntry } from '@stafy/hooks/useMyTime'
+import { HoursByDayCard } from '@stafy/features/dashboard/components/HoursByDayCard'
+import type { FilledDay } from '@stafy/features/dashboard/utils'
 import { EditEntryDialog } from '@stafy/features/employee-profile/components/EditEntryDialog'
 import { hoursFmt, money2 } from '@stafy/utils/format'
 import { daysInMonth, monthLabel } from '@stafy/utils/period'
@@ -28,20 +28,26 @@ export function EntriesTab({ entries, year, month }: EntriesTabProps) {
   const [editing, setEditing] = useState<TimeEntryOut | null>(null)
   const remove = useDeleteTimeEntry()
 
-  const { chart, activities } = useMemo(() => {
-    const names = new Map<number, string>()
-    const rows = Array.from({ length: daysInMonth(year, month) }, (_, i) => ({ day: i + 1 }) as Record<string, number>)
+  const days = useMemo<FilledDay[]>(() => {
+    const rows: FilledDay[] = Array.from({ length: daysInMonth(year, month) }, (_, i) => ({ day: i + 1, hours: 0, gross: 0, activities: [] }))
     for (const e of entries) {
-      names.set(e.activity.id, e.activity.activity_name)
       const row = rows[dayOf(e) - 1]
-      row[`a${e.activity.id}`] = (row[`a${e.activity.id}`] ?? 0) + hoursOf(e)
+      const h = hoursOf(e)
+      const g = h * parseFloat(e.rate_applied)
+      row.hours += h
+      row.gross += g
+      const slot = row.activities.find((a) => a.activity_id === e.activity.id)
+      if (slot) {
+        slot.hours += h
+        slot.gross = String(parseFloat(slot.gross) + g)
+      } else row.activities.push({ activity_id: e.activity.id, activity_name: e.activity.activity_name, hours: h, gross: String(g) })
     }
-    return { chart: rows, activities: [...names] }
+    return rows
   }, [entries, year, month])
   const byActivity: Record<number, number> = {}
   for (const e of entries) byActivity[e.activity.id] = (byActivity[e.activity.id] ?? 0) + hoursOf(e)
-  const totalHours = entries.reduce((t, e) => t + hoursOf(e), 0)
-  const daysWorked = new Set(entries.map(dayOf)).size
+  const now = new Date()
+  const isCurrentMonth = now.getFullYear() === year && now.getMonth() + 1 === month
   const monthName = monthLabel(year, month)
 
   if (entries.length === 0) return <Empty text="Niciun pontaj în luna aceasta" sub="Alege altă lună sau așteaptă primele pontaje." />
@@ -60,33 +66,7 @@ export function EntriesTab({ entries, year, month }: EntriesTabProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Panel title={`Ore pe zi · ${monthName}`} sub={`${hoursFmt.format(totalHours)}h în ${plural(daysWorked, 'zi', 'zile')}`}>
-        <div className="h-[150px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chart} margin={{ top: 4, right: 0, left: -24, bottom: 0 }}>
-              <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={11} interval="preserveStartEnd" />
-              <YAxis tickLine={false} axisLine={false} fontSize={11} unit="h" />
-              <Tooltip
-                cursor={{ fill: 'var(--color-surface-2)' }}
-                formatter={(value, name) => [`${hoursFmt.format(Number(value))}h`, String(name)]}
-                labelFormatter={(day) => `Ziua ${day}`}
-              />
-              {activities.map(([id, name]) => (
-                <Bar key={id} dataKey={`a${id}`} name={name} stackId="h" fill={getActivityColor(id)} radius={[2, 2, 0, 0]} isAnimationActive={!prefersReducedMotion()} />
-              ))}
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-          {activities.map(([id, name]) => (
-            <span key={id} className="inline-flex items-center gap-1.5 text-xs text-ink-soft">
-              <span className="size-2 rounded-full" style={{ background: getActivityColor(id) }} />
-              <b className="font-semibold text-ink">{name}</b>
-              {hoursFmt.format(byActivity[id] ?? 0)}h · {Math.round(((byActivity[id] ?? 0) / totalHours) * 100)}%
-            </span>
-          ))}
-        </div>
-      </Panel>
+      <HoursByDayCard days={days} year={year} month={month} isCurrent={isCurrentMonth} scope="" />
 
       <Panel title="Pontaje" sub={`${monthName} · ${plural(entries.length, 'pontaj', 'pontaje')}`} flush>
         <ul className="m-0 list-none p-0 md:hidden">
@@ -96,7 +76,7 @@ export function EntriesTab({ entries, year, month }: EntriesTabProps) {
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] font-semibold text-ink">{date.format(new Date(e.time_start))}</span>
                 <span className="block truncate text-xs text-ink-muted">
-                  {e.activity.activity_name} · {time.format(new Date(e.time_start))}–{time.format(new Date(e.time_end))}
+                  {e.activity.activity_name} · {time.format(new Date(e.time_start))}–{time.format(new Date(e.time_end))}{e.note && ` · ${e.note}`}
                 </span>
               </span>
               <span className="text-right text-[13px] tabular-nums text-ink">
@@ -116,6 +96,7 @@ export function EntriesTab({ entries, year, month }: EntriesTabProps) {
               <th className={`${TH} text-right`}>Durată</th>
               <th className={`${TH} text-right`}>Tarif brut</th>
               <th className={`${TH} text-right`}>Sumă brută</th>
+              <th className={TH}>Notă</th>
               <th className={TH} />
             </tr>
           </thead>
@@ -129,7 +110,7 @@ export function EntriesTab({ entries, year, month }: EntriesTabProps) {
                 <td className={TD}>
                   <span className="inline-flex items-center gap-2">
                     <span className="size-2 rounded-full" style={{ background: getActivityColor(e.activity.id) }} />
-                    {e.activity.activity_name}
+                    <span className="font-semibold">{e.activity.activity_name}</span>
                   </span>
                 </td>
                 <td className={`${TD} tabular-nums text-ink-soft`}>
@@ -138,6 +119,7 @@ export function EntriesTab({ entries, year, month }: EntriesTabProps) {
                 <td className={`${TD} text-right tabular-nums`}>{hoursFmt.format(hoursOf(e))}h</td>
                 <td className={`${TD} text-right tabular-nums text-ink-muted`}>{money2.format(parseFloat(e.rate_applied))} RON/h</td>
                 <td className={`${TD} text-right font-semibold tabular-nums`}>{money2.format(hoursOf(e) * parseFloat(e.rate_applied))} RON</td>
+                <td className={`${TD} max-w-[260px] truncate text-ink-soft`}>{e.note || <span className="text-ink-muted">—</span>}</td>
                 <td className={`${TD} w-24`}>{actions(e)}</td>
               </tr>
             ))}

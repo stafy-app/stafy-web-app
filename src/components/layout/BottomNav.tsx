@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { History, Home, Plus, Square, Tags, User, Users, Download, Settings, ShieldCheck } from 'lucide-react'
+import { History, Home, Plus, Square, Wallet, User, Users, Download, Settings, ShieldCheck } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useOpenEntryDialog } from '@stafy/features/personal-workspace/hooks/useOpenEntryDialog'
 import { useMyTimer, useStopTimer } from '@stafy/features/personal-workspace/hooks/useTimer'
@@ -25,7 +25,7 @@ const COMPANY_NAV_ITEMS: NavItem[] = [
 
 const PERSONAL_NAV_ITEMS: NavItem[] = [
   { to: '/me', label: 'Acasă', icon: Home },
-  { to: '/me/rates', label: 'Tarife', icon: Tags },
+  { to: '/me/rates', label: 'Tarife', icon: Wallet },
   { to: '/me/attendance', label: 'Pontaj nou', icon: Plus, entry: true },
   { to: '/me/history', label: 'Istoric', icon: History },
   { to: '/me/profile', label: 'Profil', icon: User },

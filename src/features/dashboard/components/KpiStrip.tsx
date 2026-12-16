@@ -44,7 +44,7 @@ export function KpiStrip({ dashboard, days, members, clocked, year, month, isCur
   const isClocked = (m: TeamMemberOut) => m.user.id != null && clocked.has(m.user.id)
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-2 gap-3">
       <PayKpi pay={parseFloat(dashboard.total_gross_salary)} daily={days.map((d) => d.gross)} today={today} isCurrent={isCurrent} year={year} month={month} onClick={() => void navigate({ to: '/reports' })} />
       <HoursKpi
         hours={dashboard.total_hours}

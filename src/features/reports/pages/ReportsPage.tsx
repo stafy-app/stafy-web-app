@@ -136,10 +136,10 @@ export default function ReportsPage() {
 
           <div className={SECTION}>
             <div className={TITLE}>Opțiuni</div>
-            <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[13px] font-medium text-ink">
-              <input type="checkbox" className="toggle toggle-primary toggle-sm" checked={includeEntries} disabled={!hasEmployee} onChange={(e) => setIncludeEntries(e.target.checked)} />
-              <span className="flex-1">Lista de pontaje</span>
+            <label className="flex min-h-8 cursor-pointer items-center gap-1.5 text-[13px] font-medium text-ink">
+              <span>Lista de pontaje</span>
               <InfoTip size={14} text="Adaugă în raport toate pontajele din lună, zi cu zi." />
+              <input type="checkbox" className="toggle toggle-primary toggle-sm ml-auto" checked={includeEntries} disabled={!hasEmployee} onChange={(e) => setIncludeEntries(e.target.checked)} />
             </label>
             {includeEntries && entriesQuery.isError && !entriesQuery.data && (
               <QueryFeedback kind="error" message={getErrorMessage(entriesQuery.error, 'Nu am putut încărca lista pontajelor.')} onRetry={() => void entriesQuery.refetch()} isRetrying={entriesQuery.isFetching} />

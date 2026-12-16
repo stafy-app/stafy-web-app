@@ -13,6 +13,8 @@ interface HoursByDayCardProps {
   year: number
   month: number
   isCurrent: boolean
+  /** Who the hours belong to, shown in the subtitle. */
+  scope?: string
 }
 
 type Mode = 'week' | 'month'
@@ -31,7 +33,7 @@ function weeksOf(year: number, month: number, last: number): (number | null)[][]
 }
 
 /** Stacked bars of hours per day by activity; the legend filters the bars on hover. */
-export function HoursByDayCard({ days, year, month, isCurrent }: HoursByDayCardProps) {
+export function HoursByDayCard({ days, year, month, isCurrent, scope = 'toată echipa' }: HoursByDayCardProps) {
   const weeks = useMemo(() => weeksOf(year, month, days.length), [year, month, days.length])
   const todayWeek = isCurrent ? weeks.findIndex((w) => w.includes(new Date().getDate())) : -1
   const firstWorked = days.find((d) => d.hours > 0)?.day
@@ -87,7 +89,7 @@ export function HoursByDayCard({ days, year, month, isCurrent }: HoursByDayCardP
         <div>
           <h2 className={CARD_TITLE}>Ore pe zi · {mode === 'month' ? monthLabel(year, month) : weekRange}</h2>
           <p className={CARD_SUB}>
-            {total ? `${hoursFmt.format(total)}h în ${workedDays} ${workedDays === 1 ? 'zi' : 'zile'}, toată echipa` : 'Nicio oră pontată în această perioadă'}
+            {total ? `${hoursFmt.format(total)}h în ${workedDays} ${workedDays === 1 ? 'zi' : 'zile'}${scope ? `, ${scope}` : ''}` : 'Nicio oră pontată în această perioadă'}
           </p>
         </div>
         <div className="flex items-center gap-2">

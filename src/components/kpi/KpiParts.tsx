@@ -58,7 +58,7 @@ export function KpiShell({ label, value, unit, decimals = 0, delta, foot, scrub,
           : 'border-line-soft bg-surface'
       } ${onClick && accent ? 'hover:border-primary/30' : ''} ${onClick && !accent ? 'hover:border-[color-mix(in_srgb,var(--color-ink)_14%,var(--color-line-soft))]' : ''} ${
         onClick
-          ? 'cursor-pointer transition-[transform,box-shadow,border-color] duration-200 ease-[var(--ease-out)] hover:-translate-y-px hover:shadow-hover motion-reduce:transition-none'
+          ? 'cursor-pointer transition-[transform,box-shadow,border-color] duration-[220ms] ease-[var(--ease-out)] hover:-translate-y-px hover:shadow-hover motion-reduce:transition-none'
           : ''
       }`}
     >

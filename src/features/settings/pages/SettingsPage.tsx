@@ -1,21 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link } from '@tanstack/react-router'
 import { InfoTip } from '@stafy/components/ui/InfoTip'
 import { Tabs } from '@stafy/components/ui/Tabs'
 import { SubscriptionSection } from '@stafy/components/settings/SubscriptionSection'
 import { useMediaQuery } from '@stafy/hooks/useMediaQuery'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { useTopBar } from '@stafy/hooks/useTopBar'
-import { ICONS } from '@stafy/lib/icons'
 import { isCompanyManager } from '@stafy/utils/companyRole'
-import { BTN_SOFT } from '@stafy/features/settings/components/buttons'
 import { AccountSettings } from '@stafy/features/settings/components/AccountSettings'
 import { ActivitiesList } from '@stafy/features/settings/components/ActivitiesList'
 import { CompanySettings } from '@stafy/features/settings/components/CompanySettings'
 import { SecuritySettings } from '@stafy/features/settings/components/SecuritySettings'
-import { startTour } from '@stafy/features/tour/tourStore'
-import { SettingsRow, SettingsRows } from '@stafy/features/settings/components/SettingsCard'
 import { CARD } from '@stafy/components/ui/Card'
+import { PhoneSettings } from '@stafy/features/settings/components/PhoneSettings'
 
 interface Section {
   id: string
@@ -27,8 +23,12 @@ interface Section {
 /** Settings: every section on one scrolling page; the sticky tabs follow the section in view and jump to the chosen one. */
 export default function SettingsPage({ personal = false }: { personal?: boolean }) {
   useTopBar({ title: personal ? 'Profil' : 'Setări' })
-  const { data: profile } = useProfile()
   const phone = useMediaQuery('(max-width: 767px)')
+  return phone ? <PhoneSettings personal={personal} /> : <DesktopSettings personal={personal} />
+}
+
+function DesktopSettings({ personal }: { personal: boolean }) {
+  const { data: profile } = useProfile()
 
   const sections = useMemo<Section[]>(
     () => [
@@ -48,51 +48,8 @@ export default function SettingsPage({ personal = false }: { personal?: boolean 
             },
           ]),
       { id: 'security', label: 'Securitate', node: <SecuritySettings /> },
-      ...(phone
-        ? [
-            {
-              id: 'help',
-              label: 'Ajutor',
-              node: (
-                <SettingsRows>
-                  <SettingsRow
-                    title="Tur ghidat"
-                    sub="Un tur scurt prin pagini"
-                    action={
-                      <button type="button" onClick={() => startTour(personal ? 'personal' : 'company')} className={BTN_SOFT}>
-                        Pornește
-                      </button>
-                    }
-                  />
-                </SettingsRows>
-              ),
-            },
-          ]
-        : []),
-      ...(phone && !personal
-        ? [
-            {
-              id: 'audit',
-              label: 'Audit',
-              node: (
-                <SettingsRows>
-                  <SettingsRow
-                    title="Jurnal de acțiuni"
-                    sub="Tarife, corecturi, invitații și ștergeri din companie"
-                    action={
-                      <Link to="/audit" className={`${BTN_SOFT} gap-1`}>
-                        Deschide
-                        <ICONS.chevronRight className="size-3.5" />
-                      </Link>
-                    }
-                  />
-                </SettingsRows>
-              ),
-            },
-          ]
-        : []),
     ],
-    [profile?.role, phone, personal],
+    [profile?.role, personal],
   )
 
   const [active, setActive] = useState(sections[0].id)

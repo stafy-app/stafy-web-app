@@ -94,9 +94,9 @@ export function Sheet({ open, onClose, title, titleExtra, children, footer, size
         // desktop: centred
         `md:m-auto md:max-h-[88vh] md:rounded-2xl ${SIZE[size]}`,
         // motion
-        'transition-[translate,opacity,scale] duration-300 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none',
-        'starting:max-md:translate-y-full starting:md:scale-95 starting:md:opacity-0',
-        'data-[closing]:max-md:translate-y-full data-[closing]:md:scale-95 data-[closing]:md:opacity-0',
+        'transition-[translate,opacity,scale] max-md:duration-[380ms] md:duration-[220ms] ease-[cubic-bezier(.32,.72,0,1)] md:ease-[var(--ease-out)] motion-reduce:transition-none',
+        'starting:max-md:translate-y-full starting:md:translate-y-2 starting:md:scale-[0.98] starting:md:opacity-0',
+        'data-[closing]:max-md:translate-y-full data-[closing]:max-md:duration-[280ms] data-[closing]:md:translate-y-2 data-[closing]:md:scale-[0.98] data-[closing]:md:opacity-0 data-[closing]:md:duration-[170ms] data-[closing]:md:ease-in',
         'data-[dragging]:transition-none',
         // backdrop
         'backdrop:animate-[fade-in_200ms_ease-out] backdrop:bg-scrim backdrop:backdrop-blur-[3px] backdrop:transition-opacity backdrop:duration-200 data-[closing]:backdrop:opacity-0',

@@ -22,7 +22,7 @@ const when = new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: '2-digit'
 
 /** Company audit log: who did what to whom, with search, action and date filters. */
 export default function AuditPage() {
-  useTopBar({ title: 'Audit' })
+  useTopBar({ title: 'Audit', backTo: '/settings' })
   const [search, setSearch] = useState('')
   const [action, setAction] = useState('')
   const [from, setFrom] = useState('')

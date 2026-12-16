@@ -50,9 +50,9 @@ export default function DashboardPage() {
             <MonthPicker value={period} onChange={setPeriod} max={getCurrentPeriod()} align="right" />
           </div>
         )}
-        <button type="button" onClick={() => setInviteOpen(true)} className="btn btn-primary btn-sm gap-1.5 max-md:btn-square" aria-label="Invită angajat">
+        <button type="button" onClick={() => setInviteOpen(true)} className="btn btn-primary btn-sm gap-1.5 max-md:hidden" aria-label="Invită angajat">
           <ICONS.plus className="size-3.5" />
-          <span className="max-md:hidden">Invită angajat</span>
+          Invită angajat
         </button>
       </div>
     ),

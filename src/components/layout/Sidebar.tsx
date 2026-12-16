@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { Building2, MessageSquare, History, Home, Users, Download, Settings, Tags, User, ChevronLeft, FileText, Search } from 'lucide-react'
+import { Building2, MessageSquare, History, Home, Users, Download, Settings, Wallet, User, ChevronLeft, FileText, Search } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import logoMark from '@stafy/assets/stafy-icon.png'
 import { useProfile } from '@stafy/hooks/useProfile'
@@ -27,7 +27,7 @@ const COMPANY_NAV_ITEMS: NavItem[] = [
 
 const PERSONAL_NAV_ITEMS: NavItem[] = [
   { to: '/me', label: 'Acasă', icon: Home },
-  { to: '/me/rates', label: 'Tarife', icon: Tags },
+  { to: '/me/rates', label: 'Tarife', icon: Wallet },
   { to: '/me/history', label: 'Istoric', icon: History },
   { to: '/me/profile', label: 'Setări', icon: User },
 ]

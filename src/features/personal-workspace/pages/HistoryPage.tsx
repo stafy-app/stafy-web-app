@@ -52,11 +52,7 @@ function History({ id }: { id: number }) {
   const entries = useMemo(() => entriesQuery.data?.data ?? [], [entriesQuery.data])
   const trend = useMemo(() => trendRows(historyQuery.data?.data), [historyQuery.data])
 
-  const action = useMemo(
-    () => (phone ? undefined : <MonthPicker value={period} onChange={changeMonth} max={getCurrentPeriod()} align="right" />),
-    [phone, period],
-  )
-  useTopBar({ title: 'Istoric', action })
+  useTopBar({ title: 'Istoric' })
 
   const activities = useMemo(() => [...new Map(entries.map((e) => [e.activity.id, e.activity.activity_name]))], [entries])
   const q = search.trim().toLowerCase()
@@ -80,7 +76,7 @@ function History({ id }: { id: number }) {
 
   return (
     <div ref={root} className={`fade-soft mx-auto flex max-w-[1200px] flex-col gap-4 transition-opacity ${switching ? 'opacity-60' : ''}`}>
-      {phone && <MonthPicker block showCurrent value={period} onChange={changeMonth} max={max} />}
+      {phone ? <MonthPicker block showCurrent value={period} onChange={changeMonth} max={max} /> : <div><MonthPicker value={period} onChange={changeMonth} max={max} /></div>}
 
       <MonthKpiCards
         summary={summaryQuery.data}

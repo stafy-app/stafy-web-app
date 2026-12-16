@@ -55,7 +55,7 @@ export function AppLayout() {
               <div className="flex min-w-0 flex-1 flex-col">
                 <Topbar />
                 <PlanStatusBanner />
-                <main className="flex-1 overflow-x-clip p-4 pb-24 sm:p-6 md:pb-6">
+                <main className="flex-1 overflow-x-clip p-4 pb-24 sm:p-6 md:px-8 md:pt-7 md:pb-12">
                   <IncomingInvitations />
                   {/* Re-keyed per page (the Team/Invitations tabs share one) so a page change fades in but a tab switch keeps its state. */}
                   <div key={pathname === '/invitations' ? '/team' : pathname} className="page-in">

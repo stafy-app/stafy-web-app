@@ -27,7 +27,7 @@ import { getFullName } from '@stafy/utils/initials'
 
 type TabKey = 'entries' | 'rates' | 'history'
 
-const joined = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' })
+const joined = new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 /** One employee: identity, the month's four figures, then Pontaje / Tarife / Istoric. */
 export default function EmployeePage() {

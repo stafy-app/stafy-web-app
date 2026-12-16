@@ -92,7 +92,7 @@ export function TeamCard({ members, breakdown, monthLabel }: TeamCardProps) {
             const zero = hours === 0
             return (
               <tr key={m.user.id} tabIndex={0} onClick={() => open(m)} onKeyDown={(e) => e.key === 'Enter' && open(m)} aria-label={`${nameOf(m)}. Deschide detaliile`} className="group row-hover border-t border-line-soft focus-visible:outline-none">
-                <td className={`${TD} h-14 pl-[18px] pr-7`}>
+                <td className={`${TD} h-14 whitespace-nowrap pl-[18px] pr-7`}>
                   <span className="flex items-center gap-2.5">
                     <Avatar firstName={m.user.first_name} lastName={m.user.last_name} size={28} lift />
                     <span>

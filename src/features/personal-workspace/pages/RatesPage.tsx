@@ -12,6 +12,7 @@ import { Sheet } from '@stafy/components/ui/Sheet'
 import { useEmployeeRates } from '@stafy/hooks/useEmployeeRates'
 import { useCreateMyActivity, useDeleteMyActivity, useUpdateMyHourlyRate } from '@stafy/hooks/useMyTime'
 import { useProfile } from '@stafy/hooks/useProfile'
+import { getActivityColor } from '@stafy/utils/activityColor'
 import { useTopBar } from '@stafy/hooks/useTopBar'
 import { getErrorMessage } from '@stafy/services/apiErrors'
 import { fmtH, fmtRon, money2 } from '@stafy/utils/format'
@@ -35,7 +36,7 @@ function Rates({ id, own }: { id: number; own: boolean }) {
   const action = useMemo(
     () =>
       own ? (
-        <button type="button" className="btn btn-primary btn-sm gap-1.5" onClick={() => setAdding(true)}>
+        <button type="button" className="btn btn-sm gap-1.5 border-0 bg-surface-2 text-ink hover:bg-line-soft max-md:hidden" onClick={() => setAdding(true)}>
           <Plus aria-hidden="true" className="size-4" />
           Adaugă tarif
         </button>
@@ -51,9 +52,9 @@ function Rates({ id, own }: { id: number; own: boolean }) {
   const rows = query.data.data.filter((r) => r.hourly_rate_gross)
 
   return (
-    <div className="mx-auto flex max-w-[1000px] flex-col gap-4">
+    <div className="mx-auto flex max-w-[960px] flex-col gap-4">
       <section className={`${CARD} overflow-hidden`}>
-        <h2 className={`m-0 px-4 py-3.5 md:px-5 ${CARD_TITLE}`}>Tarife pe activitate</h2>
+        <h2 className={`m-0 px-4 py-3.5 md:px-5 ${CARD_TITLE}`}>Tarifele tale</h2>
         {rows.length === 0 ? (
           <Empty text={own ? 'Adaugă prima activitate și tariful ei pe oră' : 'Managerul îți setează tarifele; le vezi aici când sunt gata'} />
         ) : (
@@ -63,17 +64,17 @@ function Rates({ id, own }: { id: number; own: boolean }) {
                 <th className="px-4 py-2 font-semibold md:px-5">Activitate</th>
                 <th className="px-3 py-2 text-right font-semibold">Tarif actual</th>
                 <th className="hidden px-3 py-2 font-semibold md:table-cell">Valabil din</th>
-                <th className="hidden px-3 py-2 font-semibold md:table-cell">Anterior</th>
+                <th className="hidden px-3 py-2 font-semibold md:table-cell">Tarife anterioare</th>
                 <th className="hidden px-4 py-2 text-right font-semibold md:table-cell md:px-5">Luna aceasta</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.activity_id} className="item-in row-hover cursor-pointer border-t border-line-soft" tabIndex={0} onClick={() => setOpen(r)} onKeyDown={(e) => e.key === 'Enter' && setOpen(r)}>
-                  <td className="px-4 py-3 font-semibold md:px-5">{r.activity_name}</td>
+                  <td className="px-4 py-3 font-semibold md:px-5"><span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: getActivityColor(r.activity_id) }} />{r.activity_name}</span></td>
                   <td className="px-3 py-3 text-right font-semibold tabular-nums">{rate(r.hourly_rate_gross!)}</td>
                   <td className="hidden px-3 py-3 text-ink-soft md:table-cell">{r.valid_since ? dateFmt.format(new Date(r.valid_since)) : '—'}</td>
-                  <td className="hidden px-3 py-3 tabular-nums text-ink-muted md:table-cell">{(r.previous_rates ?? []).length ? (r.previous_rates ?? []).map((p) => money2.format(Number(p))).join(' · ') : '—'}</td>
+                  <td className="hidden px-3 py-3 tabular-nums text-ink-muted md:table-cell">{(r.previous_rates ?? []).length ? (r.previous_rates ?? []).map((p) => `${money2.format(Number(p))} RON/h`).join(', ') : '—'}</td>
                   <td className="hidden px-4 py-3 text-right tabular-nums text-ink-soft md:table-cell md:px-5">
                     {fmtH(r.hours_this_month)} · {fmtRon(Number(r.estimated_amount))}
                   </td>
@@ -83,6 +84,12 @@ function Rates({ id, own }: { id: number; own: boolean }) {
           </table>
         )}
       </section>
+      {own && (
+        <button type="button" className="btn btn-block h-12 gap-2 rounded-2xl border-0 bg-surface-2 md:hidden" onClick={() => setAdding(true)}>
+          <Plus aria-hidden="true" className="size-4" />
+          Adaugă tarif
+        </button>
+      )}
       <p className="m-0 text-xs text-ink-muted">
         {own ? 'Un tarif nou se aplică de la data aleasă: pontajele din acea zi încoace se recalculează, cele dinainte rămân la tariful lor.' : 'Tarifele le stabilește managerul.'}
       </p>
