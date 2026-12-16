@@ -8,6 +8,7 @@ import { UserMenu } from '@stafy/components/layout/UserMenu'
 import { FeedbackSheet } from '@stafy/features/feedback/components/FeedbackSheet'
 import { getWorkspaceMode, setWorkspaceMode, type WorkspaceMode } from '@stafy/utils/workspaceMode'
 import { isCompanyManager } from '@stafy/utils/companyRole'
+import { SeasonHat } from '@stafy/features/seasonal/components/SeasonHat'
 
 interface NavItem {
   to: string
@@ -144,11 +145,14 @@ export function Sidebar() {
         }`}
       >
         <div
-          className={`flex items-center overflow-hidden transition-[gap] duration-[420ms] ease-[var(--ease-out)] ${
+          className={`flex items-center transition-[gap] duration-[420ms] ease-[var(--ease-out)] ${
             collapsed ? 'gap-0' : 'gap-2'
           }`}
         >
-          <img src={logoMark} alt="Stafy" className="h-7 w-7 flex-shrink-0 rounded-[7px]" />
+          <span className="relative flex-shrink-0">
+            <img src={logoMark} alt="Stafy" className="h-7 w-7 rounded-[7px]" />
+            <SeasonHat area={pathname === '/me' || pathname.startsWith('/me/') ? 'personal' : 'company'} size={28} />
+          </span>
           <span
             className={`overflow-hidden whitespace-nowrap text-[18px] font-bold text-ink transition-[max-width,opacity] duration-[300ms] ease-[var(--ease-out)] ${
               collapsed ? 'max-w-0 opacity-0' : 'max-w-[120px] opacity-100'

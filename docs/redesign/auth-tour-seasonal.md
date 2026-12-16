@@ -39,9 +39,6 @@ All of it is decoration, off with one switch:
 - `area`: company | personal | login (admin excluded from the user-facing side).
 - Per-user **"Efecte"** switch (user menu, Profil/Setări phone row, Profil desktop): off = nothing decorative or animated. Shown only while effects are actually on screen.
 
-**Config source is the open problem.** In the prototype the config (enabled, mode off/auto/on, dates, snow intensity, lights style, hat, messages per moment, audience, `allowOptOut`) is authored in **Admin › Sezoane** and stored in `localStorage` ("in the real version it would come from the API"). The admin console is **not being changed**, and production admin has no Sezoane page. So:
+**Config source:** the platform admin authors it (`GET /season`, `PUT /admin/season`; admin page `/admin/seasons`, an admin addition to the redesign). Two yearly windows: winter (snow, cloud, `DayNightSwitch`) 1 Dec - 28 Feb and holidays (lights, hat, greeting, messages) 1 Dec - 7 Jan. The prototype's `WINTER_MOMENTS` table stays in the web-app (`src/features/seasonal/moments.ts`); the config stores only overrides. The user's "Efecte" switch is in Setări (desktop and phone), stored in `localStorage` (`stafy-effects`), and honoured only while the admin allows opting out. Admin console shows the effects too.
 
-- Recommended: ship the season as **static config in the web-app** (the `SEASON_DEFAULT` object + `WINTER_MOMENTS` table, auto by calendar, `allowOptOut: true`), no API, no admin UI. Per-user opt-out in `localStorage` (`stafy-effects`), optionally synced later.
-- Not recommended now: API + admin authoring (touches admin and backend for a decoration).
-
-Cost/risk notes: canvas snow + garland run on every page, so they must respect `prefers-reduced-motion`, `prefers-reduced-transparency`, `saveData`, and be lazy-loaded outside the season window. Default to **not loaded** when the date is outside 1 Dec – 7 Jan so the bundle cost is paid only in season.
+Cost/risk notes: canvas snow + garland run on every page, so they must respect `prefers-reduced-motion`, `prefers-reduced-transparency`, `saveData`, and be lazy-loaded outside the season window. Default to **not loaded** when no window is active, so the bundle cost is paid only in season.

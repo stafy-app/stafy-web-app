@@ -1350,6 +1350,17 @@ export interface LegalAcceptanceOut {
   legal_accepted_at: string;
 }
 
+/**
+ * What the admin changed for one dated message; ids live in the web app's table.
+ */
+export interface MomentOverride {
+  title?: string | null;
+  text?: string | null;
+  start?: string | null;
+  end?: string | null;
+  off?: boolean;
+}
+
 export interface OnboardingIn {
   /**
      * Company/organization name.
@@ -1415,6 +1426,85 @@ export interface RootOut {
   api_version: string;
   /** Human-readable health-check status. */
   status: string;
+}
+
+export interface SeasonAudience {
+  company?: boolean;
+  personal?: boolean;
+  login?: boolean;
+}
+
+/**
+ * `auto` follows the two windows, `on` forces both layers, `off` none.
+ */
+export type SeasonConfigMode = typeof SeasonConfigMode[keyof typeof SeasonConfigMode];
+
+
+export const SeasonConfigMode = {
+  off: 'off',
+  auto: 'auto',
+  on: 'on',
+} as const;
+
+export type SeasonConfigIntensity = typeof SeasonConfigIntensity[keyof typeof SeasonConfigIntensity];
+
+
+export const SeasonConfigIntensity = {
+  usor: 'usor',
+  moderat: 'moderat',
+  viscol: 'viscol',
+} as const;
+
+export type SeasonConfigLightsStyle = typeof SeasonConfigLightsStyle[keyof typeof SeasonConfigLightsStyle];
+
+
+export const SeasonConfigLightsStyle = {
+  warm: 'warm',
+  color: 'color',
+} as const;
+
+export type SeasonConfigMessageMode = typeof SeasonConfigMessageMode[keyof typeof SeasonConfigMessageMode];
+
+
+export const SeasonConfigMessageMode = {
+  auto: 'auto',
+  fixed: 'fixed',
+} as const;
+
+export type SeasonConfigMoments = {[key: string]: MomentOverride};
+
+export interface SeasonWindow {
+  /** @pattern ^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$ */
+  start: string;
+  /** @pattern ^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$ */
+  end: string;
+}
+
+export interface SeasonConfig {
+  /** Master switch: off = nothing seasonal anywhere. */
+  enabled?: boolean;
+  /** `auto` follows the two windows, `on` forces both layers, `off` none. */
+  mode?: SeasonConfigMode;
+  winter?: SeasonWindow;
+  holidays?: SeasonWindow;
+  snow?: boolean;
+  intensity?: SeasonConfigIntensity;
+  interactive?: boolean;
+  cloud?: boolean;
+  lights?: boolean;
+  lights_style?: SeasonConfigLightsStyle;
+  hat?: boolean;
+  frost_switch?: boolean;
+  greeting?: boolean;
+  countdown?: boolean;
+  message_mode?: SeasonConfigMessageMode;
+  /** @maxLength 100 */
+  greeting_title?: string;
+  /** @maxLength 400 */
+  greeting_text?: string;
+  moments?: SeasonConfigMoments;
+  audience?: SeasonAudience;
+  allow_opt_out?: boolean;
 }
 
 export type SubscriptionChangeInPlanType = typeof SubscriptionChangeInPlanType[keyof typeof SubscriptionChangeInPlanType];

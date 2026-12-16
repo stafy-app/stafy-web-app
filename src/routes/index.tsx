@@ -19,6 +19,7 @@ import AdminCompaniesPage from '@stafy/pages/admin/AdminCompaniesPage'
 import AdminAuditPage from '@stafy/pages/admin/AdminAuditPage'
 import AdminInfraPage from '@stafy/pages/admin/AdminInfraPage'
 import AdminAnnouncementsPage from '@stafy/pages/admin/AdminAnnouncementsPage'
+import AdminSeasonsPage from '@stafy/features/seasonal/pages/AdminSeasonsPage'
 import AdminAccountPage from '@stafy/pages/admin/AdminAccountPage'
 import ForgotPasswordPage from '@stafy/pages/auth/ForgotPasswordPage'
 import LoginPage from '@stafy/pages/auth/LoginPage'
@@ -140,6 +141,12 @@ const adminAnnouncementsRoute = createRoute({
   component: AdminAnnouncementsPage,
 })
 
+const adminSeasonsRoute = createRoute({
+  path: '/admin/seasons',
+  getParentRoute: () => adminLayoutRoute,
+  component: AdminSeasonsPage,
+})
+
 const adminInfraRoute = createRoute({
   path: '/admin/infra',
   getParentRoute: () => adminLayoutRoute,
@@ -238,6 +245,7 @@ const routeTree = rootRoute.addChildren([
     adminOverviewRoute,
     adminCompaniesRoute,
     adminAnnouncementsRoute,
+    adminSeasonsRoute,
     adminInfraRoute,
     adminAuditRoute,
     adminAccountRoute,

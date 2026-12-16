@@ -22,6 +22,7 @@ import { RecentEntries } from '@stafy/features/personal-workspace/components/Rec
 import { useOpenEntryDialog } from '@stafy/features/personal-workspace/hooks/useOpenEntryDialog'
 import { TimerBar } from '@stafy/features/personal-workspace/components/TimerBar'
 import { TodayBanner } from '@stafy/features/personal-workspace/components/TodayBanner'
+import { HolidayGreeting } from '@stafy/features/seasonal/components/HolidayGreeting'
 
 /** Acasă of the personal shell: this month's balance, hours per day and per activity, the latest entries. */
 export default function HomePage() {
@@ -71,6 +72,7 @@ function Home({ id, isOwnCompany }: { id: number; isOwnCompany: boolean }) {
 
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-4">
+      <HolidayGreeting area="personal" />
       {noRates && (
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-primary-soft py-2.5 pl-4 pr-3">
           <Wallet aria-hidden="true" className="size-4 shrink-0 text-primary-text" />

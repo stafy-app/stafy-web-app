@@ -6,6 +6,7 @@ import { Topbar } from '@stafy/components/layout/Topbar'
 import { AnnouncementModal } from '@stafy/components/layout/AnnouncementModal'
 import { OfflineBanner } from '@stafy/components/layout/OfflineBanner'
 import { PlanStatusBanner } from '@stafy/components/layout/PlanStatusBanner'
+import { SeasonLayer } from '@stafy/features/seasonal/components/SeasonLayer'
 import { TourGate } from '@stafy/features/tour/components/TourGate'
 import { EntryDialogHost } from '@stafy/features/personal-workspace/components/EntryDialogHost'
 import { IncomingInvitations } from '@stafy/features/invitations/components/IncomingInvitations'
@@ -41,6 +42,7 @@ export function AppLayout() {
         return (
           <TopBarProvider>
             <AnnouncementModal />
+            <SeasonLayer area={pathname === '/me' || pathname.startsWith('/me/') ? 'personal' : 'company'} />
             <EntryDialogHost />
             <TourGate />
             <OfflineBanner />

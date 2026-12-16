@@ -17,7 +17,7 @@ Each item says what it unblocks and whether it can wait. `rate_applied` semantic
 | B9 | **Roster fields for "Necesită atenție" (done)** | Acasă attention list | `GET /teams/members` rows carry `rate_activities` (empty = no rate) and `joined_at`. Pending invitations come from `GET /invitations`. | n/a |
 | B10 | **Audit filters** | Audit page: search by person/details, action, date range | `GET /audit-logs` already filters by action and date range; adds free-text `q` over actor/target/details. | Yes (client-side filter over the loaded page is acceptable at current volumes). |
 | B12 | **Job titles removal** | Onboarding, employee profile, Settings | Design drops job titles. Today onboarding requires a job title and `/company-job-titles` + `users/{id}/job-title` exist. **Decided:** backend module `stafy/company_job_titles` stays for now (it is a reference module for the new backend standard); only the UI stops using it and the onboarding field is optional (done: `OnboardingIn.job_title` optional, web app no longer sends it; `address` is optional too). Dropping routes/columns is a later, separate migration. | Yes. |
-| B11 | **Season config** | Seasonal effects | **None recommended** (static config in the web-app, see `auth-tour-seasonal.md`). Only if admin authoring is wanted later: `GET /season`, admin write, `allow_opt_out`. | n/a |
+| B11 | **Season config** | Seasonal effects | **Done:** `GET /season` (public) and `PUT /admin/season`, one JSONB row (`stafy-backend/docs/modules/seasons.md`). | n/a |
 
 Not needed (checked): command palette (client-side over roster), offline banner (`navigator.onLine`), PWA install sheet (manifest only), month picker/swipe, glass, all chart interactions, CSV exports (already client-side).
 

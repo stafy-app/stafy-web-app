@@ -12,6 +12,7 @@ import { BTN_GHOST, BTN_PRIMARY, BTN_SOFT } from '@stafy/features/settings/compo
 import { Field, INPUT } from '@stafy/components/ui/Field'
 import { SettingsCard, SettingsRow, SettingsRows } from '@stafy/features/settings/components/SettingsCard'
 import { ThemeTiles } from '@stafy/features/settings/components/ThemeTiles'
+import { EffectsSetting } from '@stafy/features/seasonal/components/EffectsSetting'
 
 /** `personal`: shown from the personal shell, so the Spațiu row leads to the company instead. */
 export function AccountSettings({ personal = false }: { personal?: boolean }) {
@@ -89,6 +90,8 @@ function AccountCards({ profile, personal }: { profile: UserOut; personal: boole
       <SettingsCard title="Temă" tip="Cum arată Stafy pe acest dispozitiv. „Sistem” urmează setarea calculatorului.">
         <ThemeTiles />
       </SettingsCard>
+
+      <EffectsSetting />
 
       <SettingsRows>
         {canSwitch && (

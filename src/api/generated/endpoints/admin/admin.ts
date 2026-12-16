@@ -25,6 +25,7 @@ import type {
   GetAdminGrowthParams,
   ListAdminCompaniesParams,
   ListAdminCompanyMembersParams,
+  SeasonConfig,
   SubscriptionEventsListOut,
   SubscriptionOut
 } from '../index.schemas';
@@ -268,7 +269,20 @@ const deleteAdminAnnouncement = (
     },
       );
     }
-  return {getAdminOverview,getAdminGrowth,getAdminInvitationsFunnel,getAdminActivity,blockAdminUser,unblockAdminUser,listAdminCompanies,getAdminCompaniesSummary,getAdminCompany,listAdminCompanyMembers,setAdminCompanyNotes,setAdminCompanyRestriction,getAdminCompanySubscription,changeAdminCompanySubscription,listAdminCompanySubscriptionEvents,listAdminAnnouncements,createAdminAnnouncement,updateAdminAnnouncement,deleteAdminAnnouncement}};
+  /**
+ * @summary Replace the seasonal-effects config (platform admin only)
+ */
+const updateAdminSeason = (
+    seasonConfig: SeasonConfig,
+ ) => {
+      return api<SeasonConfig>(
+      {url: `/api/v1/admin/season`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: seasonConfig
+    },
+      );
+    }
+  return {getAdminOverview,getAdminGrowth,getAdminInvitationsFunnel,getAdminActivity,blockAdminUser,unblockAdminUser,listAdminCompanies,getAdminCompaniesSummary,getAdminCompany,listAdminCompanyMembers,setAdminCompanyNotes,setAdminCompanyRestriction,getAdminCompanySubscription,changeAdminCompanySubscription,listAdminCompanySubscriptionEvents,listAdminAnnouncements,createAdminAnnouncement,updateAdminAnnouncement,deleteAdminAnnouncement,updateAdminSeason}};
 export type GetAdminOverviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['getAdminOverview']>>>
 export type GetAdminGrowthResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['getAdminGrowth']>>>
 export type GetAdminInvitationsFunnelResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['getAdminInvitationsFunnel']>>>
@@ -288,3 +302,4 @@ export type ListAdminAnnouncementsResult = NonNullable<Awaited<ReturnType<Return
 export type CreateAdminAnnouncementResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['createAdminAnnouncement']>>>
 export type UpdateAdminAnnouncementResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['updateAdminAnnouncement']>>>
 export type DeleteAdminAnnouncementResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['deleteAdminAnnouncement']>>>
+export type UpdateAdminSeasonResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['updateAdminSeason']>>>

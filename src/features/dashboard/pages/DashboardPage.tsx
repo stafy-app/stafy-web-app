@@ -21,6 +21,7 @@ import { KpiStrip } from '@stafy/features/dashboard/components/KpiStrip'
 import { TeamCard } from '@stafy/features/dashboard/components/TeamCard'
 import { useCompanyBreakdown, useCompanyDashboard } from '@stafy/features/dashboard/hooks/useDashboard'
 import { fillDays } from '@stafy/features/dashboard/utils'
+import { HolidayGreeting } from '@stafy/features/seasonal/components/HolidayGreeting'
 
 /** Acasă (company): the month at a glance, with a month selector in the top bar. */
 export default function DashboardPage() {
@@ -71,6 +72,7 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto flex max-w-[1280px] flex-col gap-5">
+      <HolidayGreeting area="company" />
       {phone && (
         <div data-tour="month">
           <MonthPicker block showCurrent value={period} onChange={setPeriod} max={max} />

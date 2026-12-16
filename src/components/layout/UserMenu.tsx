@@ -1,19 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ICONS, type IconName } from '@stafy/lib/icons'
-import { useTheme } from '@stafy/hooks/useTheme'
+import { ICONS } from '@stafy/lib/icons'
 import { useAuth } from '@stafy/hooks/useAuth'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { getFullName, getInitials } from '@stafy/utils/initials'
-import type { ThemePreference } from '@stafy/lib/theme'
+import { DayNightSwitch } from '@stafy/features/seasonal/components/DayNightSwitch'
 import { startTour } from '@stafy/features/tour/tourStore'
 import type { WorkspaceMode } from '@stafy/utils/workspaceMode'
-
-const THEMES: { value: ThemePreference; label: string; icon: IconName }[] = [
-  { value: 'light', label: 'Luminos', icon: 'sun' },
-  { value: 'dark', label: 'Întunecat', icon: 'moon' },
-  { value: 'system', label: 'Sistem', icon: 'monitor' },
-]
 
 const ITEM =
   'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 text-[13px] font-medium text-ink no-underline transition-colors hover:bg-ink/[0.07]'
@@ -45,7 +38,6 @@ export function UserMenu({
   const ref = useRef<HTMLDivElement>(null)
   const { logout } = useAuth()
   const { data: profile } = useProfile()
-  const { preference, setPreference } = useTheme()
 
   useEffect(() => {
     if (!open) return
@@ -133,31 +125,9 @@ export function UserMenu({
             Tur ghidat
           </Item>
           <div aria-hidden className="mx-1.5 my-1 h-px bg-line-soft" />
-          <div role="radiogroup" aria-label="Temă" className="flex h-9 items-center gap-2 pl-2.5 pr-1.5">
+          <div className="flex h-9 items-center gap-2 pl-2.5 pr-2.5">
             <span className="flex-1 text-[13px] font-medium text-ink">Temă</span>
-            {THEMES.map((t) => {
-              const Icon = ICONS[t.icon]
-              const on = preference === t.value
-              return (
-                <button
-                  key={t.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  aria-label={t.label}
-                  title={t.label}
-                  onClick={(e) => {
-                    const r = e.currentTarget.getBoundingClientRect()
-                    setPreference(t.value, { x: r.left + r.width / 2, y: r.top + r.height / 2 })
-                  }}
-                  className={`flex h-6 w-7 cursor-pointer items-center justify-center rounded-md transition-colors ${
-                    on ? 'bg-ink/10 text-ink' : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </button>
-              )
-            })}
+            <DayNightSwitch area={mode === 'personal' ? 'personal' : 'company'} />
           </div>
           <Item icon={<LogOut className="h-4 w-4" />} onClick={() => logout()}>
             Deconectează-te

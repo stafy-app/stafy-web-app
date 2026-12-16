@@ -6,7 +6,7 @@ import { getInitials } from '@stafy/utils/initials'
 import { NewEntryButton } from '@stafy/features/personal-workspace/components/NewEntryButton'
 import { HeaderTimer } from '@stafy/features/personal-workspace/components/HeaderTimer'
 import { TodayPill } from '@stafy/features/personal-workspace/components/TodayPill'
-import { ThemeToggleButton } from '@stafy/components/layout/ThemeToggle'
+import { DayNightSwitch } from '@stafy/features/seasonal/components/DayNightSwitch'
 
 export function Topbar() {
   const { title, subtitle, breadcrumb, crumbHeading, action } = useTopBarState()
@@ -48,7 +48,7 @@ export function Topbar() {
       {isPersonal && !action && <NewEntryButton />}
       {/* Desktop: theme lives in the sidebar user menu. Phones have no sidebar yet. */}
       <div className="md:hidden">
-        <ThemeToggleButton />
+        <DayNightSwitch area={isPersonal ? 'personal' : 'company'} />
       </div>
       {isPersonal && (
         <button
