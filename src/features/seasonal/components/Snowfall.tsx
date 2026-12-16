@@ -57,7 +57,7 @@ export function Snowfall({ intensity, interactive, fromCloud, contained = false 
 
   useEffect(() => {
     const canvas = ref.current
-    const ctx = canvas?.getContext('2d', { alpha: true, desynchronized: true })
+    const ctx = canvas?.getContext('2d', { alpha: true })
     if (!canvas || !ctx) return
 
     const host = contained ? canvas.parentElement : null

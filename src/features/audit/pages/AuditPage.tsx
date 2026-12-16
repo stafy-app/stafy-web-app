@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Empty } from '@stafy/components/ui/Empty'
 import { ListToolbar } from '@stafy/components/ui/ListToolbar'
+import { ListSkeleton } from '@stafy/components/ui/Skeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { useAuditLogs } from '@stafy/hooks/useAuditLogs'
 import { useTopBar } from '@stafy/hooks/useTopBar'
@@ -93,7 +94,7 @@ export default function AuditPage() {
           }
         />
 
-        {query.isLoading && <QueryFeedback kind="loading" message="Se încarcă istoricul…" />}
+        {query.isLoading && <ListSkeleton label="Se încarcă istoricul…" rows={8} />}
         {query.isError && (
           <QueryFeedback
             kind={data ? 'warning' : 'error'}

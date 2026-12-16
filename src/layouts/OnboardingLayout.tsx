@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from '@tanstack/react-router'
-import { FullscreenSpinner } from '@stafy/components/layout/FullscreenSpinner'
+import { FullscreenLoader } from '@stafy/components/layout/FullscreenLoader'
 import { AuthShell } from '@stafy/components/auth/AuthShell'
 import { useAuth } from '@stafy/hooks/useAuth'
 import { useProfile } from '@stafy/hooks/useProfile'
@@ -17,7 +17,7 @@ export function OnboardingLayout() {
   const { data: profile, isLoading: isProfileLoading, error: profileError } = profileQuery
 
   if (!authResolved) {
-    return <FullscreenSpinner />
+    return <FullscreenLoader />
   }
 
   if (!firebaseUser) {
@@ -48,7 +48,7 @@ export function OnboardingLayout() {
   }
 
   if (isProfileLoading || !profile) {
-    return <FullscreenSpinner />
+    return <FullscreenLoader />
   }
 
   if (profile.onboarding_completed) {

@@ -61,18 +61,20 @@ export function SettingsRows({ children }: { children: ReactNode }) {
 
 interface DangerZoneProps {
   title: string
+  tip?: string
   description: string
   label: string
   onConfirm: () => void
 }
 
 /** Danger zone: delete is enabled only after typing ȘTERGE, as in the prototype. */
-export function DangerCard({ title, description, label, onConfirm }: DangerZoneProps) {
+export function DangerCard({ title, tip, description, label, onConfirm }: DangerZoneProps) {
   const [text, setText] = useState('')
   return (
     <SettingsCard
       danger
       title={title}
+      tip={tip}
       footer={
         <>
           <span className="mr-auto text-[13px] text-ink-muted">

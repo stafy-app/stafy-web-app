@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Empty } from '@stafy/components/ui/Empty'
 import { Panel } from '@stafy/components/ui/Card'
+import { HomeSkeleton } from '@stafy/features/personal-workspace/components/HomeSkeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { useEmployeeRates } from '@stafy/hooks/useEmployeeRates'
 import { useEmployeeSummary } from '@stafy/hooks/useEmployeeSummary'
@@ -68,10 +69,10 @@ function Home({ id, isOwnCompany }: { id: number; isOwnCompany: boolean }) {
       <QueryFeedback kind="error" message={getErrorMessage(entriesQuery.error, 'Nu am putut încărca pontajele.')} onRetry={() => void entriesQuery.refetch()} isRetrying={entriesQuery.isFetching} />
     )
   }
-  if (!entriesQuery.data || !ratesQuery.data) return <QueryFeedback kind="loading" message="Se încarcă pontajul tău…" />
+  if (!entriesQuery.data || !ratesQuery.data || prevSummary.isPending) return <HomeSkeleton />
 
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-4">
+    <div className="fade-soft mx-auto flex max-w-[1200px] flex-col gap-4">
       <HolidayGreeting area="personal" />
       {noRates && (
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-primary-soft py-2.5 pl-4 pr-3">

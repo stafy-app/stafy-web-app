@@ -36,8 +36,11 @@ const appLayoutRoute = createRoute({
   id: '_app',
   getParentRoute: () => rootRoute,
   component: AppLayout,
-  // `?entry=new` opens the new-entry dialog on any page (see EntryDialogHost).
-  validateSearch: (search: Record<string, unknown>): { entry?: 'new' } => (search.entry === 'new' ? { entry: 'new' } : {}),
+  // `?entry=new` opens the new-entry dialog on any page (see EntryDialogHost); `?install=1` the install sheet (InstallHost).
+  validateSearch: (search: Record<string, unknown>): { entry?: 'new'; install?: 1 } => ({
+    ...(search.entry === 'new' && { entry: 'new' as const }),
+    ...(Number(search.install) === 1 && { install: 1 as const }),
+  }),
 })
 
 const dashboardRoute = createRoute({
@@ -46,9 +49,13 @@ const dashboardRoute = createRoute({
   component: DashboardPage,
 })
 
+// `?invite=1` opens the invite dialog on the Echipă page (command palette).
+const inviteSearch = (search: Record<string, unknown>): { invite?: 1 } => (Number(search.invite) === 1 ? { invite: 1 } : {})
+
 const teamRoute = createRoute({
   path: '/team',
   getParentRoute: () => appLayoutRoute,
+  validateSearch: inviteSearch,
   component: TeamPeoplePage,
 })
 
@@ -61,6 +68,7 @@ const employeeProfileRoute = createRoute({
 const invitationsRoute = createRoute({
   path: '/invitations',
   getParentRoute: () => appLayoutRoute,
+  validateSearch: inviteSearch,
   component: TeamInvitationsPage,
 })
 

@@ -70,9 +70,7 @@ export function LoginAnnouncements() {
   const [closedIds, setClosedIds] = useState<number[]>([])
 
   const visible = (data?.data ?? []).filter((announcement) => !closedIds.includes(announcement.id))
-  if (announcementsQuery.isLoading) {
-    return <QueryFeedback kind="loading" message="Se verifică anunțurile…" />
-  }
+  if (announcementsQuery.isLoading) return null
   if (announcementsQuery.isError && !data) {
     return (
       <QueryFeedback

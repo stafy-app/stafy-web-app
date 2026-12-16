@@ -159,8 +159,8 @@
   --color-glass: rgba(15, 23, 42, 0.72);
   --color-hairline: rgba(226, 232, 240, 0.1);
 
-  --color-scrim: rgba(2, 6, 23, 0.6);
-  --color-scrim-soft: rgba(2, 6, 23, 0.5);
+  --color-scrim: rgba(2, 6, 23, 0.42);
+  --color-scrim-soft: rgba(2, 6, 23, 0.36);
   --color-scrim-tour: rgba(2, 6, 23, 0.62);
   --color-nav-shadow: rgba(0, 0, 0, 0.22);
 
@@ -371,6 +371,43 @@
     animation: item-in 320ms var(--ease-out) backwards;
   }
 }
+/* Loading placeholder: a flat surface block with a light sweep (static under reduced motion). Named `sk`, not
+   `skeleton`, which is a DaisyUI component with its own colours. */
+@keyframes sk-sweep {
+  to {
+    background-position: -150% 0;
+  }
+}
+@utility sk {
+  background-color: var(--color-surface-2);
+  border-radius: var(--radius-md);
+  @media (prefers-reduced-motion: no-preference) {
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--color-ink) 7%, transparent) 50%, transparent 70%);
+    background-size: 250% 100%;
+    background-position: 150% 0;
+    animation: sk-sweep 1.5s ease-in-out infinite;
+  }
+}
+/* A whole placeholder waits 150 ms, then fades in, so a fast load never flashes it. */
+@utility sk-wait {
+  animation: fade-in 220ms ease-out 150ms backwards;
+}
+@keyframes loader-pulse {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+}
+@utility loader-pulse {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: loader-pulse 1.6s ease-in-out infinite;
+  }
+}
+@utility loader-orbit {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spin 2.4s linear infinite;
+  }
+}
 @utility fade-soft {
   @media (prefers-reduced-motion: no-preference) {
     animation: fade-in 420ms ease-out backwards;
@@ -494,6 +531,67 @@
   from {
     opacity: 0;
     transform: translateY(-12px);
+  }
+}
+@keyframes install-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.04);
+  }
+}
+@keyframes install-glow {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+/* The install sheet's steps light up one after another when the button can't install directly. */
+@keyframes install-step {
+  30% {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+}
+@keyframes install-num {
+  35% {
+    transform: scale(1.18);
+  }
+}
+@keyframes cmd-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+}
+@utility cmd-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: cmd-in 200ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+@utility install-drop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: install-drop 620ms cubic-bezier(0.32, 0.72, 0, 1) 250ms both;
+  }
+}
+@utility install-glow {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: install-glow 2.8s ease-in-out 700ms infinite;
+  }
+}
+@utility install-step {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: install-step 1100ms both;
+  }
+}
+@utility install-num {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: install-num 600ms var(--ease-out) both;
   }
 }
 @utility nudge {

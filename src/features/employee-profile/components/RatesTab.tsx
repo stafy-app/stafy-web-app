@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { EmployeeActivityRateOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { Empty } from '@stafy/components/ui/Empty'
 import { RateFields } from '@stafy/components/ui/RateFields'
+import { RateHistory } from '@stafy/components/ui/RateHistory'
 import { isoDay } from '@stafy/utils/period'
 import { Sheet } from '@stafy/components/ui/Sheet'
 import { SoftTag } from '@stafy/components/ui/SoftTag'
@@ -109,13 +110,14 @@ export function RatesTab({ employeeId, rates, isSelf }: RatesTabProps) {
         }
       >
         <form
-          className="pt-1.5"
+          className="flex flex-col gap-4 pt-1.5"
           onSubmit={(e) => {
             e.preventDefault()
             save()
           }}
         >
           <RateFields value={value} onValue={setValue} from={from} onFrom={setFrom} current={editing?.hourly_rate_gross ? parseFloat(editing.hourly_rate_gross) : undefined} />
+          {editing?.hourly_rate_gross && editing.previous_rates?.length ? <RateHistory current={editing.hourly_rate_gross} previous={editing.previous_rates} /> : null}
         </form>
       </Sheet>
     </section>

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { Tabs } from '@stafy/components/ui/Tabs'
 import { Empty } from '@stafy/components/ui/Empty'
+import { ListSkeleton } from '@stafy/components/ui/Skeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { useTopBar } from '@stafy/hooks/useTopBar'
 import { ICONS } from '@stafy/lib/icons'
@@ -32,6 +33,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** Echipă: employees and invitations are two tabs of one page (two routes, same component). */
 function TeamPage({ tab }: { tab: Tab }) {
   const navigate = useNavigate()
+  // `?invite=1` (command palette) opens the invite dialog.
+  const { invite } = useSearch({ strict: false })
   const { year, month } = getCurrentPeriod()
   const membersQuery = useTeamMembers(year, month)
   const invitationsQuery = useInvitations()
@@ -162,7 +165,7 @@ function TeamPage({ tab }: { tab: Tab }) {
           }
         />
 
-        {active.isLoading && <QueryFeedback kind="loading" message={tab === 'people' ? 'Se încarcă echipa…' : 'Se încarcă invitațiile…'} />}
+        {active.isLoading && <ListSkeleton label={tab === 'people' ? 'Se încarcă echipa…' : 'Se încarcă invitațiile…'} rows={6} />}
         {active.isError && (
           <QueryFeedback
             kind={active.data ? 'warning' : 'error'}
@@ -196,8 +199,11 @@ function TeamPage({ tab }: { tab: Tab }) {
       </section>
 
       <InviteDialog
-        open={inviteOpen}
-        onClose={() => setInviteOpen(false)}
+        open={inviteOpen || invite === 1}
+        onClose={() => {
+          setInviteOpen(false)
+          if (invite) void navigate({ to: '.', search: (prev) => ({ ...prev, invite: undefined }), replace: true })
+        }}
         onSent={() => tab !== 'invites' && void navigate({ to: '/invitations' })}
       />
       <InvitationDetails

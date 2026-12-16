@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate } from '@tanstack/react-router'
-import { FullscreenSpinner } from '@stafy/components/layout/FullscreenSpinner'
+import { FullscreenLoader } from '@stafy/components/layout/FullscreenLoader'
 import { useAuth } from '@stafy/hooks/useAuth'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { AccessBlockedScreen } from '@stafy/components/layout/AccessBlockedScreen'
@@ -23,7 +23,7 @@ export function SessionGate({ children }: SessionGateProps) {
   const { data: profile, isLoading: isProfileLoading, error: profileError } = profileQuery
 
   if (!authResolved) {
-    return <FullscreenSpinner />
+    return <FullscreenLoader />
   }
 
   if (!firebaseUser) {
@@ -32,7 +32,7 @@ export function SessionGate({ children }: SessionGateProps) {
 
   // Signed into Firebase but the backend has no row for this account yet — an
   // interrupted registration. GET /profile 404s; recover via the
-  // complete-registration flow instead of spinning on FullscreenSpinner forever.
+  // complete-registration flow instead of spinning on FullscreenLoader forever.
   const profileStatus = (profileError as { response?: { status?: number } } | null)?.response?.status
   if (profileStatus === 404) {
     return <Navigate to="/complete-registration" />
@@ -60,7 +60,7 @@ export function SessionGate({ children }: SessionGateProps) {
   }
 
   if (isProfileLoading || !profile) {
-    return <FullscreenSpinner />
+    return <FullscreenLoader />
   }
 
   if (profile.needs_legal_acceptance) {

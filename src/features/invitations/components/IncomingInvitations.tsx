@@ -25,13 +25,8 @@ export function IncomingInvitations({ showQueryFeedback = true }: { showQueryFee
 
   const invitations = data?.data ?? []
   if (profile?.role === 'admin') return null
-  if (invitationsQuery.isLoading && showQueryFeedback) {
-    return (
-      <div className="mx-auto mb-4 max-w-[1280px]">
-        <QueryFeedback kind="loading" message="Se verifică invitațiile primite…" />
-      </div>
-    )
-  }
+  // Checking is silent: a banner that appears then vanishes would only push the page around.
+  if (invitationsQuery.isLoading) return null
   if (invitationsQuery.isError && !data && showQueryFeedback) {
     return (
       <div className="mx-auto mb-4 max-w-[1280px]">

@@ -14,12 +14,13 @@ import { useInvitations } from '@stafy/features/invitations/hooks/useInvitations
 import { InviteDialog } from '@stafy/features/invitations/components/InviteDialog'
 import { useTeamMembers } from '@stafy/features/team/hooks/useTeamMembers'
 import { AttentionCard } from '@stafy/features/dashboard/components/AttentionCard'
+import { DashboardSkeleton } from '@stafy/features/dashboard/components/DashboardSkeleton'
 import { EvolutionCard } from '@stafy/features/dashboard/components/EvolutionCard'
 import { HeatmapCard } from '@stafy/features/dashboard/components/HeatmapCard'
 import { HoursByDayCard } from '@stafy/features/dashboard/components/HoursByDayCard'
 import { KpiStrip } from '@stafy/features/dashboard/components/KpiStrip'
 import { TeamCard } from '@stafy/features/dashboard/components/TeamCard'
-import { useCompanyBreakdown, useCompanyDashboard } from '@stafy/features/dashboard/hooks/useDashboard'
+import { useCompanyBreakdown, useCompanyDashboard, useCompanyEvolution } from '@stafy/features/dashboard/hooks/useDashboard'
 import { fillDays } from '@stafy/features/dashboard/utils'
 import { HolidayGreeting } from '@stafy/features/seasonal/components/HolidayGreeting'
 
@@ -34,10 +35,12 @@ export default function DashboardPage() {
   const isCurrent = year === max.year && month === max.month
 
   const profile = useProfile().data
-  const dashboardQuery = useCompanyDashboard(year, month)
-  const breakdownQuery = useCompanyBreakdown(year, month)
-  const teamQuery = useTeamMembers(year, month)
+  const dashboardQuery = useCompanyDashboard(year, month, true)
+  const breakdownQuery = useCompanyBreakdown(year, month, true)
+  const teamQuery = useTeamMembers(year, month, true, true)
   const invitationsQuery = useInvitations()
+  // Same query as the Evoluție card's default range, so the card finds it warm and the page appears in one piece.
+  const evolutionQuery = useCompanyEvolution(year, month, 6)
 
   const action = useMemo(
     () => (
@@ -68,7 +71,8 @@ export default function DashboardPage() {
     .replace(/^./, (c) => c.toUpperCase())
 
   const failed = [dashboardQuery, breakdownQuery, teamQuery].find((q) => q.isError && !q.data)
-  const loading = !failed && (!dashboard || !breakdown || !teamQuery.data)
+  const loading = !failed && (!dashboard || !breakdown || !teamQuery.data || evolutionQuery.isPending || invitationsQuery.isPending)
+  const switching = dashboardQuery.isPlaceholderData || breakdownQuery.isPlaceholderData || teamQuery.isPlaceholderData
 
   return (
     <div className="mx-auto flex max-w-[1280px] flex-col gap-5">
@@ -87,10 +91,10 @@ export default function DashboardPage() {
           isRetrying={dashboardQuery.isFetching || breakdownQuery.isFetching || teamQuery.isFetching}
         />
       )}
-      {loading && <QueryFeedback kind="loading" message="Se încarcă datele…" />}
+      {loading && <DashboardSkeleton />}
 
-      {dashboard && breakdown && teamQuery.data && (
-        <>
+      {!loading && dashboard && breakdown && teamQuery.data && (
+        <div className={`fade-soft flex flex-col gap-5 transition-opacity ${switching ? 'opacity-60' : ''}`}>
           <div className="grid items-stretch gap-3 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <KpiStrip dashboard={dashboard} days={days} members={members} clocked={clocked} year={year} month={month} isCurrent={isCurrent} />
@@ -105,7 +109,7 @@ export default function DashboardPage() {
             <HeatmapCard grid={breakdown.heatmap} monthLabel={monthLabel} />
           </div>
           <TeamCard members={members} breakdown={byUser} monthLabel={monthLabel} />
-        </>
+        </div>
       )}
 
       <InviteDialog

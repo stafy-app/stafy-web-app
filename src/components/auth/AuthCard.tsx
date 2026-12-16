@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import logoMark from '@stafy/assets/stafy_logo.svg'
+import logoMark from '@stafy/assets/stafy-icon.png'
 
 interface AuthCardProps {
   /** Small line above the title (e.g. a step indicator). */

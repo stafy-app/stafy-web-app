@@ -133,7 +133,7 @@ step doesn't fit employees).
 
 ### Flow 4: Session hydration (cold start / page refresh)
 1. `AuthProvider` subscribes to `onAuthStateChanged` once, sets `authResolved: true` on the first callback (with `firebaseUser` or `null`).
-2. Every gate (`AppLayout`, `AuthLayout`, `OnboardingLayout`) renders a `FullscreenSpinner` until `authResolved` — this is the only thing preventing a flash of the wrong screen.
+2. Every gate (`AppLayout`, `AuthLayout`, `OnboardingLayout`) renders a `FullscreenLoader` until `authResolved` — this is the only thing preventing a flash of the wrong screen.
 
 ### Flow 5: Logout
 1. `logout()` (from `useAuth()`) → `signOut(auth)` → `firebaseUser` becomes `null` → `AppLayout`'s gate redirects to `/login`.
@@ -262,7 +262,7 @@ Login, Register and Onboarding stagger their entrance (the card header and each 
 stagger — a rare recovery-path form doesn't need it. The new tokens `--color-warm`, `--color-night`
 and `--color-night-deep` live in the theme block of `src/App.css`.
 
-`FullscreenSpinner` (`src/components/layout/FullscreenSpinner.tsx`) is the one shared loading
+`FullscreenLoader` (`src/components/layout/FullscreenLoader.tsx`) is the one shared loading
 state across all three gates — `bg-[var(--color-page)]` + a DaisyUI `loading loading-spinner`.
 
 **Mobile gutter.** `AuthShell` carries `px-4` on its centering container — without it, the card touches the viewport edge on any screen narrower than its max width (every phone).
@@ -300,7 +300,7 @@ cold-start hydration and out-of-band sign-outs while the ref is `false`.
 `beforeLoad` needs auth resolved before the first route load (a promise cached on the first
 `onAuthStateChanged` fire) plus `router.invalidate()` calls after every login/register/onboarding
 submit. Three per-layout gates (`AppLayout`, `AuthLayout`, `OnboardingLayout`), each reading
-`useAuth()` + `useProfile()` directly and rendering `<Navigate>`/`<FullscreenSpinner>`/`<Outlet>`,
+`useAuth()` + `useProfile()` directly and rendering `<Navigate>`/`<FullscreenLoader>`/`<Outlet>`,
 do the same job with less machinery — and the onboarding gate slotted in as a fourth branch in
 `AppLayout` with no new pattern needed.
 

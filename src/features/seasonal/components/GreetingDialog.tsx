@@ -32,6 +32,9 @@ export default function GreetingDialog({ config, date, from, onClose, onHide }: 
   const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const [leaving, setLeaving] = useState(false)
+  // The panel scrolls only once the entrance has finished: the content slides in from below (`item-in`), and while it
+  // does it briefly overflows the panel, which flashed a scrollbar.
+  const [settled, setSettled] = useState(() => prefersReducedMotion() || typeof Element.prototype.animate !== 'function')
 
   const flip = (reverse: boolean) => {
     const el = panelRef.current
@@ -49,7 +52,8 @@ export default function GreetingDialog({ config, date, from, onClose, onHide }: 
   }
 
   useLayoutEffect(() => {
-    flip(false)
+    const opening = flip(false)
+    if (opening) opening.onfinish = () => window.setTimeout(() => setSettled(true), 80)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, on open
   }, [])
 
@@ -92,7 +96,7 @@ export default function GreetingDialog({ config, date, from, onClose, onHide }: 
         role="dialog"
         aria-modal="true"
         aria-labelledby="greeting-title"
-        className="relative max-h-[calc(100vh-32px)] w-[min(460px,100%)] origin-top-left overflow-auto rounded-[20px] bg-surface text-ink shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6),inset_0_0_0_1px_var(--color-line-soft)]"
+        className={`relative max-h-[calc(100vh-32px)] w-[min(460px,100%)] origin-top-left ${settled && !leaving ? 'overflow-auto' : 'overflow-hidden'} rounded-[20px] bg-surface text-ink shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6),inset_0_0_0_1px_var(--color-line-soft)]`}
       >
         <div className="relative h-[190px] overflow-hidden bg-[linear-gradient(160deg,color-mix(in_srgb,var(--season-red)_30%,var(--color-surface)),color-mix(in_srgb,var(--season-red)_10%,var(--color-surface))_45%,color-mix(in_srgb,var(--season-green)_16%,var(--color-surface)))]">
           {config.snow && config.cloud && <SnowCloud contained />}

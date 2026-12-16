@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { CompanyOut } from '@stafy/api/generated/endpoints/index.schemas'
+import { FormSkeleton } from '@stafy/components/ui/Skeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { useCompany, useUpdateCompany } from '@stafy/hooks/useCompanySettings'
+import { useDeleteCompanyData } from '@stafy/features/settings/hooks/useDataErasure'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { showToast } from '@stafy/lib/toast'
 import { getCodedErrorMessage, getErrorMessage } from '@stafy/services/apiErrors'
@@ -12,9 +14,10 @@ import { DangerCard, SettingsCard } from '@stafy/features/settings/components/Se
 export function CompanySettings() {
   const { data: profile } = useProfile()
   const query = useCompany()
+  const deleteData = useDeleteCompanyData()
   const company = query.data
   if (!profile) return null
-  if (query.isLoading) return <QueryFeedback kind="loading" message="Se încarcă datele companiei…" />
+  if (query.isLoading) return <FormSkeleton label="Se încarcă datele companiei…" />
   if (query.isError && !company)
     return <QueryFeedback kind="error" message={getErrorMessage(query.error, 'Nu am putut încărca datele companiei.')} onRetry={() => void query.refetch()} isRetrying={query.isFetching} />
   if (!company) return null
@@ -24,10 +27,11 @@ export function CompanySettings() {
       <CompanyForm key={company.id} company={company} isOwn={isOwn} />
       {isOwn && (
         <DangerCard
-          title="Șterge compania"
-          description="Compania, echipa, tarifele și toate pontajele echipei se șterg definitiv. Acțiunea nu poate fi anulată."
-          label="Șterge compania"
-          onConfirm={() => showToast('Ștergerea companiei nu e disponibilă încă.', { tone: 'warning' })}
+          title="Șterge datele companiei"
+          tip="Se șterg datele din firmă, adică firma se golește: echipa e scoasă, iar activitățile, tarifele, pontajele făcute în firmă, bonusurile, istoricul și invitațiile dispar. Contul tău și numele companiei rămân. Pontajele membrilor din propriul lor spațiu nu se ating."
+          description="Echipa, tarifele și toate pontajele făcute în firmă se șterg definitiv. Acțiunea nu poate fi anulată."
+          label="Șterge datele companiei"
+          onConfirm={() => deleteData.mutate()}
         />
       )}
     </>

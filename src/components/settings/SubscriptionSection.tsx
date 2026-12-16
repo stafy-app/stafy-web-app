@@ -9,6 +9,7 @@ import {
   ownerPlanOptions,
   planLabel,
 } from '@stafy/utils/planLabels'
+import { FormSkeleton } from '@stafy/components/ui/Skeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { getErrorMessage } from '@stafy/services/apiErrors'
 
@@ -22,7 +23,7 @@ export function SubscriptionSection() {
   const [pending, setPending] = useState<PlanChoice | null>(null)
 
   if (subscriptionQuery.isLoading) {
-    return <QueryFeedback kind="loading" message="Se încarcă abonamentul…" />
+    return <FormSkeleton label="Se încarcă abonamentul…" fields={2} />
   }
   if (subscriptionQuery.isError && !subscription) {
     return (

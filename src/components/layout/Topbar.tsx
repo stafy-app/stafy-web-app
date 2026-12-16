@@ -1,11 +1,12 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
 import { useTopBarState } from '@stafy/hooks/useTopBar'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { getInitials } from '@stafy/utils/initials'
 import { NewEntryButton } from '@stafy/features/personal-workspace/components/NewEntryButton'
 import { HeaderTimer } from '@stafy/features/personal-workspace/components/HeaderTimer'
 import { TodayPill } from '@stafy/features/personal-workspace/components/TodayPill'
+import { openPalette } from '@stafy/components/layout/paletteStore'
 import { DayNightSwitch } from '@stafy/features/seasonal/components/DayNightSwitch'
 
 export function Topbar() {
@@ -47,6 +48,15 @@ export function Topbar() {
       {isPersonal && <TodayPill />}
       {isPersonal && !action && <NewEntryButton />}
       {/* Desktop: theme lives in the sidebar user menu. Phones have no sidebar yet. */}
+      <button
+        type="button"
+        onClick={openPalette}
+        aria-label="Caută"
+        title="Caută"
+        className="flex size-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface-2 text-ink-soft transition-colors hover:text-ink md:hidden"
+      >
+        <Search aria-hidden className="size-4" />
+      </button>
       <div className="md:hidden">
         <DayNightSwitch area={isPersonal ? 'personal' : 'company'} />
       </div>

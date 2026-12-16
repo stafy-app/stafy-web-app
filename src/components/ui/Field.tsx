@@ -8,15 +8,18 @@ interface FieldProps {
   label: string
   tip?: string
   full?: boolean
+  /** Small controls on the right of the label row (quick picks such as "Azi / Ieri"). */
+  extra?: ReactNode
   children: ReactNode
 }
 
-export function Field({ id, label, tip, full, children }: FieldProps) {
+export function Field({ id, label, tip, full, extra, children }: FieldProps) {
   return (
     <div className={full ? 'sm:col-span-2' : ''}>
       <label htmlFor={id} className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
         {label}
         {tip && <InfoTip size={13} text={tip} />}
+        {extra && <span className="ml-auto flex gap-2">{extra}</span>}
       </label>
       {children}
     </div>

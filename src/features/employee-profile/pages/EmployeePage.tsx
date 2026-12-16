@@ -5,6 +5,8 @@ import { MonthPicker } from '@stafy/components/ui/MonthPicker'
 import { SoftTag } from '@stafy/components/ui/SoftTag'
 import { StatusDot } from '@stafy/components/ui/StatusDot'
 import { Tabs } from '@stafy/components/ui/Tabs'
+import { ListSkeleton } from '@stafy/components/ui/Skeleton'
+import { EmployeeSkeleton } from '@stafy/features/employee-profile/components/EmployeeSkeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { useMediaQuery } from '@stafy/hooks/useMediaQuery'
 import { useTopBar } from '@stafy/hooks/useTopBar'
@@ -36,9 +38,9 @@ export default function EmployeePage() {
   const [period, setPeriod] = useState<Period>(getCurrentPeriod)
   const [tab, setTab] = useState<TabKey>('entries')
 
-  const summaryQuery = useEmployeeSummary(id, period.year, period.month)
-  const entriesQuery = useEmployeeTimeEntries(id, period.year, period.month)
-  const ratesQuery = useEmployeeRates(id, period.year, period.month)
+  const summaryQuery = useEmployeeSummary(id, period.year, period.month, true)
+  const entriesQuery = useEmployeeTimeEntries(id, period.year, period.month, undefined, true, true)
+  const ratesQuery = useEmployeeRates(id, period.year, period.month, true, true)
   const { data: profile } = useProfile()
   const suspend = useSuspendEmployee(id)
   const reactivate = useReactivateEmployee(id)
@@ -85,12 +87,15 @@ export default function EmployeePage() {
   )
   useTopBar({ title: name, crumbHeading: true, breadcrumb: [{ label: 'Echipă', to: '/team' }, { label: name }], action })
 
-  if (!summary || !user) {
+  // One skeleton until the figures, entries and rates are all here; month changes keep the old ones, dimmed.
+  const switching = summaryQuery.isPlaceholderData || entriesQuery.isPlaceholderData || ratesQuery.isPlaceholderData
+  if (!summary || !user || (!summaryQuery.isError && (!entriesQuery.data || !ratesQuery.data))) {
+    if (!summaryQuery.isError) return <EmployeeSkeleton />
     return (
       <QueryFeedback
-        kind={summaryQuery.isError ? 'error' : 'loading'}
-        message={summaryQuery.isError ? getErrorMessage(summaryQuery.error, 'Nu am putut încărca angajatul.') : 'Se încarcă angajatul…'}
-        onRetry={summaryQuery.isError ? () => void summaryQuery.refetch() : undefined}
+        kind="error"
+        message={getErrorMessage(summaryQuery.error, 'Nu am putut încărca angajatul.')}
+        onRetry={() => void summaryQuery.refetch()}
         isRetrying={summaryQuery.isFetching}
       />
     )
@@ -100,7 +105,7 @@ export default function EmployeePage() {
   const ratesSet = rates.filter((r) => r.hourly_rate_gross).length
 
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-4">
+    <div className={`fade-soft mx-auto flex max-w-[1200px] flex-col gap-4 transition-opacity ${switching ? 'opacity-60' : ''}`}>
       {phone && <MonthPicker block showCurrent value={period} onChange={setPeriod} max={max} />}
 
       <div className="flex items-center gap-3">
@@ -148,7 +153,7 @@ export default function EmployeePage() {
         ) : entriesQuery.data ? (
           <EntriesTab entries={entries} year={period.year} month={period.month} />
         ) : (
-          <QueryFeedback kind="loading" message="Se încarcă pontajele…" />
+          <ListSkeleton label="Se încarcă pontajele…" />
         ))}
       {tab === 'rates' &&
         (ratesQuery.isError && !ratesQuery.data ? (
@@ -156,7 +161,7 @@ export default function EmployeePage() {
         ) : ratesQuery.data ? (
           <RatesTab employeeId={id} rates={rates} isSelf={isSelf} />
         ) : (
-          <QueryFeedback kind="loading" message="Se încarcă tarifele…" />
+          <ListSkeleton label="Se încarcă tarifele…" rows={3} />
         ))}
       {tab === 'history' && (
         <HistoryTab

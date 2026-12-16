@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Empty } from '@stafy/components/ui/Empty'
+import { ListSkeleton } from '@stafy/components/ui/Skeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { useActivities, useCreateActivity, useDeleteActivity, useUpdateActivity } from '@stafy/hooks/useActivities'
 import { BTN_PRIMARY } from '@stafy/features/settings/components/buttons'
@@ -58,7 +59,7 @@ export function ActivitiesList() {
     }
   }
 
-  if (query.isLoading) return <QueryFeedback kind="loading" message="Se încarcă activitățile…" />
+  if (query.isLoading) return <ListSkeleton label="Se încarcă activitățile…" rows={3} />
   if (query.isError && !query.data)
     return <QueryFeedback kind="error" message={getErrorMessage(query.error, 'Nu am putut încărca activitățile.')} onRetry={() => void query.refetch()} isRetrying={query.isFetching} />
 

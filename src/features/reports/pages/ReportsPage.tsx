@@ -3,6 +3,7 @@ import { PDFViewer, pdf } from '@react-pdf/renderer'
 import { Empty } from '@stafy/components/ui/Empty'
 import { InfoTip } from '@stafy/components/ui/InfoTip'
 import { MonthPicker } from '@stafy/components/ui/MonthPicker'
+import { Skeleton, SkeletonView } from '@stafy/components/ui/Skeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { useEmployeeTimeEntries } from '@stafy/hooks/useEmployeeTimeEntries'
 import { useMediaQuery } from '@stafy/hooks/useMediaQuery'
@@ -117,7 +118,11 @@ export default function ReportsPage() {
         <section className={`${CARD} z-[2] lg:sticky lg:top-0`}>
           <div className={SECTION}>
             <div className={TITLE}>Angajat</div>
-            {teamQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă echipa…" />}
+            {teamQuery.isLoading && (
+              <SkeletonView label="Se încarcă echipa…">
+                <Skeleton className="h-10 w-full" />
+              </SkeletonView>
+            )}
             {teamQuery.isError && !teamQuery.data && (
               <QueryFeedback kind="error" message={getErrorMessage(teamQuery.error, 'Nu am putut încărca echipa.')} onRetry={() => void teamQuery.refetch()} isRetrying={teamQuery.isFetching} />
             )}
@@ -180,7 +185,14 @@ export default function ReportsPage() {
                   </div>
                 </>
               ) : (
-                <Empty compact text={hasEmployee ? 'Se încarcă raportul…' : 'Alege un angajat ca să vezi raportul'} />
+                hasEmployee && !reportQuery.isError ? (
+                  <SkeletonView label="Se încarcă raportul…" className="flex flex-col gap-2 p-4">
+                    <Skeleton className="h-3.5 w-40" />
+                    <Skeleton className="h-3 w-24" />
+                  </SkeletonView>
+                ) : (
+                  <Empty compact text={hasEmployee ? 'Raportul nu este disponibil.' : 'Alege un angajat ca să vezi raportul'} />
+                )
               )}
             </section>
           ) : (
@@ -196,7 +208,20 @@ export default function ReportsPage() {
                 </PDFViewer>
               ) : (
                 <div className="flex h-full items-center justify-center bg-surface text-[13px] text-ink-muted">
-                  {hasEmployee ? (reportQuery.isError ? 'Raportul nu este disponibil.' : 'Se încarcă raportul…') : 'Alege un angajat ca să vezi raportul.'}
+                  {hasEmployee && !reportQuery.isError ? (
+                    <SkeletonView label="Se încarcă raportul…" className="flex h-full w-full flex-col gap-3 p-[8%]">
+                      <Skeleton className="h-5 w-1/3" />
+                      <Skeleton className="h-3 w-1/4" />
+                      <Skeleton className="mt-4 h-3 w-full" />
+                      <Skeleton className="h-3 w-full" />
+                      <Skeleton className="h-3 w-5/6" />
+                      <Skeleton className="h-3 w-full" />
+                    </SkeletonView>
+                  ) : hasEmployee ? (
+                    'Raportul nu este disponibil.'
+                  ) : (
+                    'Alege un angajat ca să vezi raportul.'
+                  )}
                 </div>
               )}
             </div>

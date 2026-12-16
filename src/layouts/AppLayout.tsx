@@ -8,6 +8,8 @@ import { OfflineBanner } from '@stafy/components/layout/OfflineBanner'
 import { PlanStatusBanner } from '@stafy/components/layout/PlanStatusBanner'
 import { SeasonLayer } from '@stafy/features/seasonal/components/SeasonLayer'
 import { TourGate } from '@stafy/features/tour/components/TourGate'
+import { CommandPalette } from '@stafy/components/layout/CommandPalette'
+import { InstallHost } from '@stafy/features/pwa-install/components/InstallHost'
 import { EntryDialogHost } from '@stafy/features/personal-workspace/components/EntryDialogHost'
 import { IncomingInvitations } from '@stafy/features/invitations/components/IncomingInvitations'
 import { TopBarProvider } from '@stafy/context/TopBarProvider'
@@ -44,6 +46,8 @@ export function AppLayout() {
             <AnnouncementModal />
             <SeasonLayer area={pathname === '/me' || pathname.startsWith('/me/') ? 'personal' : 'company'} />
             <EntryDialogHost />
+            <InstallHost />
+            <CommandPalette />
             <TourGate />
             <OfflineBanner />
             <div className="flex min-h-screen">

@@ -99,7 +99,7 @@ export function Sheet({ open, onClose, title, titleExtra, children, footer, size
         'data-[closing]:max-md:translate-y-full data-[closing]:md:scale-95 data-[closing]:md:opacity-0',
         'data-[dragging]:transition-none',
         // backdrop
-        'backdrop:animate-[fade-in_200ms_ease-out] backdrop:bg-scrim backdrop:transition-opacity backdrop:duration-200 data-[closing]:backdrop:opacity-0',
+        'backdrop:animate-[fade-in_200ms_ease-out] backdrop:bg-scrim backdrop:backdrop-blur-[3px] backdrop:transition-opacity backdrop:duration-200 data-[closing]:backdrop:opacity-0',
       ].join(' ')}
     >
       <div

@@ -3,13 +3,16 @@ import { getUsers } from '@stafy/api/generated/endpoints/users/users'
 import { invalidateTimeEntryQueries } from '@stafy/hooks/useMyTime'
 import { getSettings } from '@stafy/api/generated/endpoints/settings/settings'
 import { employeeProfileQueryKeys } from '@stafy/features/employee-profile/queryKeys'
+import { keepWhileSame } from '@stafy/lib/keepWhileSame'
 import { personalWorkspaceQueryKeys } from '@stafy/features/personal-workspace/queryKeys'
 
-export function useEmployeeRates(employeeId: number, year: number, month: number, enabled = true) {
+export function useEmployeeRates(employeeId: number, year: number, month: number, enabled = true, keepPrevious = false) {
+  const queryKey = employeeProfileQueryKeys.rates.month(employeeId, year, month)
   return useQuery({
-    queryKey: employeeProfileQueryKeys.rates.month(employeeId, year, month),
+    queryKey,
     queryFn: () => getUsers().listEmployeeHourlyRates(employeeId, { year, month }),
     enabled,
+    placeholderData: keepPrevious ? keepWhileSame(queryKey, 2) : undefined,
   })
 }
 

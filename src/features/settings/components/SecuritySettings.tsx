@@ -2,12 +2,14 @@ import { ICONS } from '@stafy/lib/icons'
 import { showToast } from '@stafy/lib/toast'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { useSendPasswordResetEmail } from '@stafy/hooks/useSendPasswordResetEmail'
+import { useDeleteAccount } from '@stafy/features/settings/hooks/useDataErasure'
 import { BTN_SOFT } from '@stafy/features/settings/components/buttons'
 import { DangerCard, SettingsRow, SettingsRows } from '@stafy/features/settings/components/SettingsCard'
 
 export function SecuritySettings() {
   const { data: profile } = useProfile()
   const reset = useSendPasswordResetEmail()
+  const deleteAccount = useDeleteAccount()
   const canReset = profile?.auth_provider === 'email_password'
 
   async function send() {
@@ -39,9 +41,10 @@ export function SecuritySettings() {
       </SettingsRows>
       <DangerCard
         title="Șterge contul"
-        description="Contul tău și pontajele personale se șterg definitiv. Acțiunea nu poate fi anulată."
+        tip="Se șterg contul, pontajele, tarifele și bonusurile tale, din toate firmele. Dacă ai o echipă, golește întâi datele companiei."
+        description="Contul tău și toate datele tale se șterg definitiv. Acțiunea nu poate fi anulată."
         label="Șterge contul"
-        onConfirm={() => showToast('Ștergerea contului nu e disponibilă încă.', { tone: 'warning' })}
+        onConfirm={() => deleteAccount.mutate()}
       />
     </>
   )

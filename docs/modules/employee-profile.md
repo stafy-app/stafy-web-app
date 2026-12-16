@@ -62,7 +62,7 @@ N/A — no stateful entity. UI state only: selected month, active tab, open dial
 2. Click a KPI card → jumps to Pontaje or Tarife.
 3. Pontaje: pencil opens the correction dialog (PATCH, rate unchanged); trash deletes at once and the
    toast offers "Înapoi" (`POST /time-entries/{id}/restore`).
-4. Tarife: "Schimbă"/"Setează" opens the rate dialog; the rate dialog (`RateFields`) takes a start day (default today); a past day re-prices every entry of that activity from that day on, otherwise past
+4. Tarife: "Schimbă"/"Setează" opens the rate dialog; the rate dialog (`RateFields`) takes a start day (default today, never later; also "Azi" / "1 {lună}" shortcuts) and lists earlier rates below (`RateHistory`, from `previous_rates`); a past day re-prices every entry of that activity from that day on, otherwise past
    entries keep theirs. A manager viewing their own page goes through the self-service endpoint.
 5. Istoric: click a month → Pontaje for that month.
 6. "⋯": Tarife, CSV export, Suspendă temporar (toast with "Înapoi" = reactivate), Scoate din echipă

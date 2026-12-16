@@ -10,6 +10,7 @@ import { AUTH_SUBMIT } from '@stafy/components/auth/authStyles'
 import { useCompleteOnboarding } from '@stafy/hooks/useCompleteOnboarding'
 import { useMyInvitations } from '@stafy/features/invitations/hooks/useInvitations'
 import { IncomingInvitations } from '@stafy/features/invitations/components/IncomingInvitations'
+import { FormSkeleton } from '@stafy/components/ui/Skeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { getErrorMessage } from '@stafy/services/apiErrors'
 
@@ -52,9 +53,7 @@ export default function OnboardingPage() {
       {/* An invited person must be able to accept before being asked to create a company:
           accepting makes the inviting company their active one, which ends this onboarding. */}
       <IncomingInvitations showQueryFeedback={false} />
-      {invitationsQuery.isLoading && (
-        <QueryFeedback kind="loading" message="Se verifică invitațiile primite…" />
-      )}
+      {invitationsQuery.isLoading && <FormSkeleton label="Se verifică invitațiile primite…" />}
       {invitationsQuery.isError && (
         <QueryFeedback
           kind={invitationsData ? 'warning' : 'error'}

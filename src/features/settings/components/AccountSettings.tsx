@@ -7,11 +7,12 @@ import { useAuth } from '@stafy/hooks/useAuth'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { useUpdateAccount } from '@stafy/hooks/useAccountSettings'
 import { isCompanyManager } from '@stafy/utils/companyRole'
-import { setWorkspaceMode } from '@stafy/utils/workspaceMode'
 import { BTN_GHOST, BTN_PRIMARY, BTN_SOFT } from '@stafy/features/settings/components/buttons'
 import { Field, INPUT } from '@stafy/components/ui/Field'
 import { SettingsCard, SettingsRow, SettingsRows } from '@stafy/features/settings/components/SettingsCard'
 import { ThemeTiles } from '@stafy/features/settings/components/ThemeTiles'
+import { useInstall } from '@stafy/features/pwa-install/installEnv'
+import { useOpenInstallSheet } from '@stafy/features/pwa-install/hooks/useOpenInstallSheet'
 import { EffectsSetting } from '@stafy/features/seasonal/components/EffectsSetting'
 
 /** `personal`: shown from the personal shell, so the Spațiu row leads to the company instead. */
@@ -23,6 +24,8 @@ export function AccountSettings({ personal = false }: { personal?: boolean }) {
 
 function AccountCards({ profile, personal }: { profile: UserOut; personal: boolean }) {
   const navigate = useNavigate()
+  const { installed } = useInstall()
+  const openInstall = useOpenInstallSheet()
   const { logout } = useAuth()
   const update = useUpdateAccount()
   const [first, setFirst] = useState(profile.first_name ?? '')
@@ -104,7 +107,6 @@ function AccountCards({ profile, personal }: { profile: UserOut; personal: boole
                 type="button"
                 className={BTN_SOFT}
                 onClick={() => {
-                  setWorkspaceMode(personal ? 'company' : 'personal')
                   void navigate({ to: personal ? '/' : '/me' })
                 }}
               >
@@ -114,6 +116,19 @@ function AccountCards({ profile, personal }: { profile: UserOut; personal: boole
             }
           />
         )}
+        <SettingsRow
+          title="Aplicație"
+          tip="Stafy se poate instala pe ecranul principal sau în calculator și se deschide ca o aplicație, fără bara browserului."
+          sub={installed ? 'Instalată pe acest dispozitiv' : 'Pe ecranul principal sau în calculator'}
+          action={
+            !installed && (
+              <button type="button" className={BTN_SOFT} onClick={openInstall}>
+                <ICONS.download className="size-3.5" />
+                Instalează
+              </button>
+            )
+          }
+        />
         <SettingsRow
           title="Sesiune"
           sub={

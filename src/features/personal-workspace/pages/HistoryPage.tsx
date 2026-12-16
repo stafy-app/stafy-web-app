@@ -19,6 +19,7 @@ import { fmtH, fmtRon } from '@stafy/utils/format'
 import { getAdjacentPeriod, getCurrentPeriod, monthLabel, type Period } from '@stafy/utils/period'
 import { trendRows } from '@stafy/utils/monthlyTrend'
 import { hoursOf } from '@stafy/utils/timeEntries'
+import { HistorySkeleton } from '@stafy/features/personal-workspace/components/HistorySkeleton'
 import { EntryDetail } from '@stafy/features/personal-workspace/components/EntryDetail'
 import { EntryDialog } from '@stafy/features/personal-workspace/components/EntryDialog'
 import { useMonthSwipe } from '@stafy/features/personal-workspace/hooks/useMonthSwipe'
@@ -45,8 +46,8 @@ function History({ id }: { id: number }) {
     setActivity('')
   }
 
-  const entriesQuery = useEmployeeTimeEntries(id, period.year, period.month)
-  const summaryQuery = useEmployeeSummary(id, period.year, period.month)
+  const entriesQuery = useEmployeeTimeEntries(id, period.year, period.month, undefined, true, true)
+  const summaryQuery = useEmployeeSummary(id, period.year, period.month, true)
   const historyQuery = useEmployeeMonthlyHistory(id, 12)
   const entries = useMemo(() => entriesQuery.data?.data ?? [], [entriesQuery.data])
   const trend = useMemo(() => trendRows(historyQuery.data?.data), [historyQuery.data])
@@ -72,20 +73,23 @@ function History({ id }: { id: number }) {
     return <QueryFeedback kind="error" message={getErrorMessage(entriesQuery.error, 'Nu am putut încărca pontajele.')} onRetry={() => void entriesQuery.refetch()} isRetrying={entriesQuery.isFetching} />
   }
 
+  // First load: one skeleton for the whole page, so the cards, chart and list appear together. Later month
+  // changes keep the previous figures on screen (dimmed) until the new ones arrive.
+  if (!summaryQuery.data || !historyQuery.data || !entriesQuery.data) return <HistorySkeleton />
+  const switching = summaryQuery.isPlaceholderData || entriesQuery.isPlaceholderData
+
   return (
-    <div ref={root} className="mx-auto flex max-w-[1200px] flex-col gap-4">
+    <div ref={root} className={`fade-soft mx-auto flex max-w-[1200px] flex-col gap-4 transition-opacity ${switching ? 'opacity-60' : ''}`}>
       {phone && <MonthPicker block showCurrent value={period} onChange={changeMonth} max={max} />}
 
-      {summaryQuery.data && (
-        <MonthKpiCards
-          summary={summaryQuery.data}
-          entries={entries}
-          ratesCount={summaryQuery.data.rate_activities.length}
-          year={period.year}
-          month={period.month}
-          onOpen={(tab) => (tab === 'rates' ? void navigate({ to: '/me/rates' }) : document.getElementById('me-hist-entries')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
-        />
-      )}
+      <MonthKpiCards
+        summary={summaryQuery.data}
+        entries={entries}
+        ratesCount={summaryQuery.data.rate_activities.length}
+        year={period.year}
+        month={period.month}
+        onOpen={(tab) => (tab === 'rates' ? void navigate({ to: '/me/rates' }) : document.getElementById('me-hist-entries')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
+      />
 
       {trend.length > 0 && <MonthlyTrendCard rows={trend} selected={period} onSelect={(p) => (p.year * 12 + p.month <= max.year * 12 + max.month ? changeMonth(p) : undefined)} />}
 
@@ -94,9 +98,7 @@ function History({ id }: { id: number }) {
           <h2 className={`m-0 ${CARD_TITLE}`}>Pontaje · {monthLabel(period.year, period.month)}</h2>
           <span className={CARD_SUB}>{entries.length} {entries.length === 1 ? 'pontaj' : 'pontaje'}</span>
         </div>
-        {!entriesQuery.data ? (
-          <QueryFeedback kind="loading" message="Se încarcă pontajele…" />
-        ) : entries.length === 0 ? (
+        {entries.length === 0 ? (
           <Empty text="Nu ai pontaje în luna asta" />
         ) : (
           <>

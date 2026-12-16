@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Empty } from '@stafy/components/ui/Empty'
 import { MonthlyTrendCard } from '@stafy/components/kpi/MonthlyTrendCard'
+import { ListSkeleton } from '@stafy/components/ui/Skeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { getErrorMessage } from '@stafy/services/apiErrors'
 import { useEmployeeMonthlyHistory } from '@stafy/hooks/useEmployeeMonthlyHistory'
@@ -21,7 +22,7 @@ export function HistoryTab({ employeeId, onOpenMonth }: HistoryTabProps) {
   const query = useEmployeeMonthlyHistory(employeeId, 12)
   const rows = useMemo(() => trendRows(query.data?.data), [query.data])
 
-  if (query.isLoading) return <QueryFeedback kind="loading" message="Se încarcă istoricul…" />
+  if (query.isLoading) return <ListSkeleton label="Se încarcă istoricul…" rows={6} />
   if (query.isError && !query.data)
     return <QueryFeedback kind="error" message={getErrorMessage(query.error, 'Nu am putut încărca istoricul.')} onRetry={() => void query.refetch()} isRetrying={query.isFetching} />
   if (rows.every((r) => r.total_hours === 0)) return <Empty text="Nicio lună lucrată încă" />

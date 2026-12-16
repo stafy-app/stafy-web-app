@@ -6,6 +6,8 @@ import { useProfile } from '@stafy/hooks/useProfile'
 import { getFullName, getInitials } from '@stafy/utils/initials'
 import { DayNightSwitch } from '@stafy/features/seasonal/components/DayNightSwitch'
 import { startTour } from '@stafy/features/tour/tourStore'
+import { useInstall } from '@stafy/features/pwa-install/installEnv'
+import { useOpenInstallSheet } from '@stafy/features/pwa-install/hooks/useOpenInstallSheet'
 import type { WorkspaceMode } from '@stafy/utils/workspaceMode'
 
 const ITEM =
@@ -38,6 +40,8 @@ export function UserMenu({
   const ref = useRef<HTMLDivElement>(null)
   const { logout } = useAuth()
   const { data: profile } = useProfile()
+  const { installed } = useInstall()
+  const openInstall = useOpenInstallSheet()
 
   useEffect(() => {
     if (!open) return
@@ -124,6 +128,17 @@ export function UserMenu({
           >
             Tur ghidat
           </Item>
+          {!installed && (
+            <Item
+              icon={<ICONS.download className="h-4 w-4" />}
+              onClick={() => {
+                setOpen(false)
+                openInstall()
+              }}
+            >
+              Instalează aplicația
+            </Item>
+          )}
           <div aria-hidden className="mx-1.5 my-1 h-px bg-line-soft" />
           <div className="flex h-9 items-center gap-2 pl-2.5 pr-2.5">
             <span className="flex-1 text-[13px] font-medium text-ink">Temă</span>

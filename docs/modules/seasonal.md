@@ -81,6 +81,8 @@ Admin page: `AdminPageHeader`, one `AdminSheet` with sections Stare, Perioade, E
 
 **Config is platform-wide, the switch is per browser.** The admin decides what exists; each person can still turn it off, unless the admin disables opting out. The choice is not synced to the server because it is decoration, not account data.
 
+**The snow canvas must not be `desynchronized`.** That context flag lets some Windows GPU/browser combinations (seen in Brave) composite the canvas as an opaque black layer over the whole page, leaving only the flakes and the garland visible. `Snowfall` uses a plain `alpha: true` 2D context.
+
 **Seasons are two layers, not one.** Winter (snow, cloud, day/night switch) and holidays (lights, hat, greeting) have separate windows so Christmas cheer can end earlier than the snow.
 
 ---

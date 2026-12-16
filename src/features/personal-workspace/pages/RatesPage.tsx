@@ -1,11 +1,13 @@
 import { Plus } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import type { EmployeeActivityRateOut } from '@stafy/api/generated/endpoints/index.schemas'
+import { ListSkeleton } from '@stafy/components/ui/Skeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { CARD, CARD_TITLE } from '@stafy/components/ui/Card'
 import { Empty } from '@stafy/components/ui/Empty'
 import { Field, INPUT } from '@stafy/components/ui/Field'
 import { RateFields } from '@stafy/components/ui/RateFields'
+import { RateHistory } from '@stafy/components/ui/RateHistory'
 import { Sheet } from '@stafy/components/ui/Sheet'
 import { useEmployeeRates } from '@stafy/hooks/useEmployeeRates'
 import { useCreateMyActivity, useDeleteMyActivity, useUpdateMyHourlyRate } from '@stafy/hooks/useMyTime'
@@ -45,7 +47,7 @@ function Rates({ id, own }: { id: number; own: boolean }) {
   if (query.isError && !query.data) {
     return <QueryFeedback kind="error" message={getErrorMessage(query.error, 'Nu am putut încărca tarifele.')} onRetry={() => void query.refetch()} isRetrying={query.isFetching} />
   }
-  if (!query.data) return <QueryFeedback kind="loading" message="Se încarcă tarifele…" />
+  if (!query.data) return <ListSkeleton label="Se încarcă tarifele…" rows={4} />
   const rows = query.data.data.filter((r) => r.hourly_rate_gross)
 
   return (
@@ -107,7 +109,6 @@ function RateSheet({ rate: r, own, onClose }: { rate: EmployeeActivityRateOut | 
   const cur = last
   const v = Number(value)
   const changed = cur && v > 0 && (v !== Number(cur.hourly_rate_gross) || from !== today)
-  const history = cur ? [cur.hourly_rate_gross!, ...(cur.previous_rates ?? [])] : []
 
   return (
     <Sheet
@@ -134,17 +135,7 @@ function RateSheet({ rate: r, own, onClose }: { rate: EmployeeActivityRateOut | 
       {cur && (
         <div className="flex flex-col gap-4">
           {own && <RateFields value={value} onValue={setValue} from={from} onFrom={setFrom} current={Number(cur.hourly_rate_gross)} />}
-          <div>
-            <div className="mb-1 text-xs font-semibold text-ink-soft">Tarife anterioare</div>
-            <ul className="m-0 list-none p-0 text-sm">
-              {history.map((h, i) => (
-                <li key={i} className="flex justify-between border-t border-line-soft py-2 first:border-t-0">
-                  <span className="text-ink-soft">{i === 0 ? 'Actual' : `Înainte (${i})`}</span>
-                  <span className="font-semibold tabular-nums">{rate(h)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <RateHistory current={cur.hourly_rate_gross!} previous={cur.previous_rates} />
         </div>
       )}
     </Sheet>

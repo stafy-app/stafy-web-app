@@ -14,7 +14,7 @@ company); subscription (owner/manager, see `subscription.md`); company activitie
 usage, inline rename, add, delete when unused); password-reset email.
 
 **Out of scope:** email editing; profile photo; per-activity colour picker (colour is derived from
-the id); "Instalează aplicația" (PWA) row (deferred to the end of the redesign, not rendered);
+the id); "Instalează aplicația" lives in the Aplicație row of Cont (see `pwa-install.md`);
 job titles management (the Job titles
 section is gone).
 
@@ -63,8 +63,8 @@ N/A — edits already-final entities with no state machine.
 3. **Edit company** — name/city/address, same save bar. Non-owners see disabled fields and no footer.
 4. **Manage activities** — pencil renames in place (Enter/blur saves, Escape cancels); the add row at the bottom creates one; the trash button is disabled while `usage_count > 0`, otherwise deletes (audited). Duplicate names toast "Există deja o activitate cu acest nume."
 5. **Reset password** — "Resetează parola" fires Firebase `sendPasswordResetEmail`; for a non-`email_password` provider the row explains the password is managed externally.
-6. **Danger zones** — "Șterge compania" (owner only, under Date companie) and "Șterge contul" (under Securitate) are `DangerCard`s whose buttons only show a "nu e disponibilă încă" toast; no endpoint exists yet.
-7. **Switch workspace / log out** — "Treci la Personal" sets the workspace mode and goes to `/me`; "Deconectează-te" logs out.
+6. **Danger zones** — "Șterge datele companiei" (owner only, under Date companie; an `InfoTip` explains the company is emptied, not removed) and "Șterge contul" (under Securitate) are `DangerCard`s armed by typing `ȘTERGE`, backed by `hooks/useDataErasure.ts` (`DELETE /company/data`, `DELETE /account`; the account one signs out on success). An owner with active members gets `owner_has_team` on the account delete. See `stafy-backend/docs/modules/data-erasure.md`.
+7. **Switch workspace / log out** — "Treci la Personal" goes to `/me` (the shell follows the route); "Deconectează-te" logs out.
 
 ---
 
@@ -119,6 +119,5 @@ invalidate the catalog and rate lists. Backend: `stafy-backend/docs/modules/sett
 | Item | Trigger |
 |---|---|
 | Working "Șterge compania" / "Șterge contul" (confirmation + backend cascade) | End of the redesign |
-| "Instalează aplicația" (PWA) row | End of the redesign |
 | Email editing | Firebase `updateEmail` + re-verification flow designed |
 | Profile photo | A storage decision exists |

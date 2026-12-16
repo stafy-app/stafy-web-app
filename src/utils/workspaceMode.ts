@@ -1,13 +1,6 @@
 export type WorkspaceMode = 'company' | 'personal'
 
-const STORAGE_KEY = 'stafy.workspace.mode'
-
-export function getWorkspaceMode(): WorkspaceMode {
-  return localStorage.getItem(STORAGE_KEY) === 'personal' ? 'personal' : 'company'
+/** The shell is decided by the route: `/me*` is the personal workspace, everything else the company's. */
+export function workspaceOf(pathname: string): WorkspaceMode {
+  return pathname === '/me' || pathname.startsWith('/me/') ? 'personal' : 'company'
 }
-
-export function setWorkspaceMode(mode: WorkspaceMode) {
-  localStorage.setItem(STORAGE_KEY, mode)
-}
-
-

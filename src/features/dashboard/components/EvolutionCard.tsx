@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { InfoTip } from '@stafy/components/ui/InfoTip'
 import { Segmented } from '@stafy/components/ui/Segmented'
+import { Skeleton, SkeletonView } from '@stafy/components/ui/Skeleton'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { getErrorMessage } from '@stafy/services/apiErrors'
 import { monthLabel, monthShort, type Period } from '@stafy/utils/period'
@@ -95,7 +96,11 @@ export function EvolutionCard({ period, onSelect }: EvolutionCardProps) {
         </div>
       </div>
       <div className="px-5 pb-4 pt-4">
-        {query.isLoading && <QueryFeedback kind="loading" message="Se încarcă evoluția…" />}
+        {query.isLoading && (
+          <SkeletonView label="Se încarcă evoluția…">
+            <Skeleton className="h-[200px] w-full" />
+          </SkeletonView>
+        )}
         {query.isError && !query.data && (
           <QueryFeedback kind="error" message={getErrorMessage(query.error, 'Nu am putut încărca evoluția.')} onRetry={() => void query.refetch()} isRetrying={query.isFetching} />
         )}

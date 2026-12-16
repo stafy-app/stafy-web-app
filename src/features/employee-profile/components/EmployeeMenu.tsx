@@ -46,7 +46,13 @@ export function EmployeeMenu(props: EmployeeMenuProps) {
         {props.canSuspend && (
           <li>
             {props.isActive ? (
-              <button type="button" disabled={props.busy} onClick={run(props.onSuspend)} className={ITEM}>
+              <button
+                type="button"
+                disabled={props.busy}
+                onClick={run(props.onSuspend)}
+                className={ITEM}
+                title="Blochează accesul în firmă și eliberează un loc. Datele rămân; îl poți reactiva oricând."
+              >
                 <ICONS.userX className="size-3.5" />
                 Suspendă temporar
               </button>
@@ -81,7 +87,13 @@ export function EmployeeMenu(props: EmployeeMenuProps) {
                 </span>
               </div>
             ) : (
-              <button type="button" disabled={props.busy} onClick={() => setConfirming(true)} className={`${ITEM} text-error`}>
+              <button
+                type="button"
+                disabled={props.busy}
+                onClick={() => setConfirming(true)}
+                className={`${ITEM} text-error`}
+                title="Persoana revine în spațiul ei personal. Pontajele făcute în firmă rămân în firmă."
+              >
                 <ICONS.userX className="size-3.5" />
                 Scoate din echipă
               </button>

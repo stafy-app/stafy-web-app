@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { Building2, MessageSquare, History, Home, Users, Download, Settings, Tags, User, ChevronLeft, FileText } from 'lucide-react'
+import { Building2, MessageSquare, History, Home, Users, Download, Settings, Tags, User, ChevronLeft, FileText, Search } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import logoMark from '@stafy/assets/stafy_logo.svg'
+import logoMark from '@stafy/assets/stafy-icon.png'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { UserMenu } from '@stafy/components/layout/UserMenu'
 import { FeedbackSheet } from '@stafy/features/feedback/components/FeedbackSheet'
-import { getWorkspaceMode, setWorkspaceMode, type WorkspaceMode } from '@stafy/utils/workspaceMode'
+import { workspaceOf, type WorkspaceMode } from '@stafy/utils/workspaceMode'
+import { openPalette, PALETTE_KEY } from '@stafy/components/layout/paletteStore'
 import { isCompanyManager } from '@stafy/utils/companyRole'
 import { SeasonHat } from '@stafy/features/seasonal/components/SeasonHat'
 
@@ -77,7 +78,6 @@ function isActivePath(itemTo: string, pathname: string) {
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(STORAGE_KEY) === '1')
-  const [mode, setMode] = useState<WorkspaceMode>(getWorkspaceMode)
   // A new key per opening remounts the sheet, so the form always starts empty.
   const [feedback, setFeedback] = useState({ key: 0, open: false })
   const pathname = useRouterState({ select: (s) => s.location.pathname })
@@ -96,8 +96,7 @@ export function Sidebar() {
   // Employees have no company shell: always the personal nav, no switcher.
   // (AppLayout already redirects them off any company route, so pathname here
   // is always /me* for employees; the switcher stays manager-only.)
-  const effectiveMode: WorkspaceMode =
-    isEmployee ? 'personal' : showSwitcher && pathname !== '/settings' ? mode : 'company'
+  const effectiveMode: WorkspaceMode = isEmployee ? 'personal' : showSwitcher ? workspaceOf(pathname) : 'company'
   const navItems = effectiveMode === 'personal' ? PERSONAL_NAV_ITEMS : COMPANY_NAV_ITEMS
 
   const activeTo = navItems.find((item) => isActivePath(item.to, pathname))?.to
@@ -124,8 +123,6 @@ export function Sidebar() {
   }, [activeTo, collapsed, effectiveMode])
 
   function changeMode(next: WorkspaceMode) {
-    setWorkspaceMode(next)
-    setMode(next)
     navigate({ to: next === 'personal' ? '/me' : '/' })
   }
 
@@ -189,6 +186,23 @@ export function Sidebar() {
       </button>
 
       {showSwitcher && !collapsed && <WorkspaceSwitcher mode={effectiveMode} onChange={changeMode} />}
+      <button
+        type="button"
+        onClick={openPalette}
+        aria-label={`Caută (${PALETTE_KEY})`}
+        title={collapsed ? `Caută (${PALETTE_KEY})` : undefined}
+        className={`mb-3 flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[10px] bg-surface-2 text-[13px] text-ink-muted transition-[color,box-shadow] hover:text-ink-soft hover:shadow-[inset_0_0_0_1px_var(--color-line)] ${
+          collapsed ? 'justify-center px-0' : 'pl-[11px] pr-2'
+        }`}
+      >
+        <Search className="size-4 shrink-0" />
+        {!collapsed && (
+          <>
+            <span className="flex-1 text-left">Caută…</span>
+            <kbd className="rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-semibold shadow-[inset_0_0_0_1px_var(--color-line)]">{PALETTE_KEY}</kbd>
+          </>
+        )}
+      </button>
       <nav ref={navRef} className="relative flex flex-col gap-0.5">
         <span
           ref={pillRef}
