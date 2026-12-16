@@ -5,8 +5,12 @@
  * OpenAPI spec version: 0.1.0
  */
 import type {
+  CompanyBreakdownOut,
   CompanyDashboardOut,
+  CompanyEvolutionOut,
+  GetCompanyBreakdownParams,
   GetCompanyDashboardParams,
+  GetCompanyEvolutionParams,
   UserDashboardOut
 } from '../index.schemas';
 
@@ -50,7 +54,33 @@ const getCompanyDashboard = (
     },
       );
     }
-  return {getMyDashboard,getEmployeeDashboard,getCompanyDashboard}};
+  /**
+ * @summary Per-day, weekday x hour and per-employee breakdown of a month
+ */
+const getCompanyBreakdown = (
+    params: GetCompanyBreakdownParams,
+ ) => {
+      return api<CompanyBreakdownOut>(
+      {url: `/api/v1/dashboard/company/breakdown`, method: 'GET',
+        params
+    },
+      );
+    }
+  /**
+ * @summary Company hours and gross for the last N months ending at a month
+ */
+const getCompanyEvolution = (
+    params: GetCompanyEvolutionParams,
+ ) => {
+      return api<CompanyEvolutionOut>(
+      {url: `/api/v1/dashboard/company/evolution`, method: 'GET',
+        params
+    },
+      );
+    }
+  return {getMyDashboard,getEmployeeDashboard,getCompanyDashboard,getCompanyBreakdown,getCompanyEvolution}};
 export type GetMyDashboardResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getDashboard>['getMyDashboard']>>>
 export type GetEmployeeDashboardResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getDashboard>['getEmployeeDashboard']>>>
 export type GetCompanyDashboardResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getDashboard>['getCompanyDashboard']>>>
+export type GetCompanyBreakdownResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getDashboard>['getCompanyBreakdown']>>>
+export type GetCompanyEvolutionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getDashboard>['getCompanyEvolution']>>>

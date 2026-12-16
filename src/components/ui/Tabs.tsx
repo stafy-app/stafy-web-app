@@ -53,14 +53,14 @@ export function Tabs<T extends string>({ value, onChange, tabs, label }: TabsPro
             aria-selected={active}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(tab.value)}
-            className={`inline-flex h-10 shrink-0 items-center gap-2 text-sm font-semibold whitespace-nowrap transition-colors duration-200 hover:text-ink ${
+            className={`inline-flex h-10 shrink-0 items-center gap-2 text-sm font-semibold whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none hover:text-ink ${
               active ? 'text-ink' : 'text-ink-muted'
             }`}
           >
             {tab.label}
             {tab.count != null && (
               <span
-                className={`rounded-full px-[7px] py-px text-xs font-semibold tabular-nums transition-colors duration-200 ${
+                className={`rounded-full px-[7px] py-px text-xs font-semibold tabular-nums transition-colors duration-200 motion-reduce:transition-none ${
                   active ? 'bg-ink/9 text-ink-soft' : 'bg-surface-2 text-ink-muted'
                 }`}
               >

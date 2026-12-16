@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { AuthCard } from '@stafy/components/auth/AuthCard'
+import { AuthHeading } from '@stafy/components/auth/AuthHeading'
 import { AuthError } from '@stafy/components/auth/AuthError'
 import { AuthField } from '@stafy/components/auth/AuthField'
+import { AuthPassword } from '@stafy/components/auth/AuthPassword'
 import { LoginAnnouncements } from '@stafy/components/auth/LoginAnnouncements'
 import { AUTH_LINK, AUTH_SUBMIT } from '@stafy/components/auth/authStyles'
 import { useAuth } from '@stafy/hooks/useAuth'
@@ -35,11 +36,12 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthCard title="Bine ai revenit" subtitle="Intră în contul tău Stafy.">
+    <>
+      <AuthHeading title="Bine ai revenit" subtitle="Intră în contul tău Stafy." />
       <LoginAnnouncements />
       {error && <AuthError message={error} />}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <AuthField
           label="Email"
           type="email"
@@ -50,9 +52,13 @@ export default function LoginPage() {
           placeholder="nume@companie.ro"
           delay={60}
         />
-        <AuthField
+        <AuthPassword
           label="Parolă"
-          type="password"
+          labelRight={
+            <Link to="/forgot-password" className={`${AUTH_LINK} text-[12.5px]`}>
+              Ai uitat parola?
+            </Link>
+          }
           required
           autoComplete="current-password"
           value={password}
@@ -66,16 +72,16 @@ export default function LoginPage() {
           className={`${AUTH_SUBMIT} animate-fade-slide-in`}
           style={{ animationDelay: '160ms' }}
         >
-          {isSubmitting ? <span className="loading loading-spinner loading-sm" /> : 'Autentificare'}
+          {isSubmitting ? <span className="loading loading-spinner loading-sm" /> : 'Intră în cont'}
         </button>
       </form>
 
-      <p className="text-center text-sm text-[var(--color-ink-muted)]">
+      <p className="mt-4 text-center text-sm text-ink-muted">
         Nu ai cont?{' '}
         <Link to="/register" className={AUTH_LINK}>
-          Creează un cont
+          Creează unul
         </Link>
       </p>
-    </AuthCard>
+    </>
   )
 }

@@ -9,6 +9,9 @@ import {
   Download,
   Plus,
   ChevronRight,
+  ChevronLeft,
+  Eye,
+  EyeOff,
   MoreVertical,
   Pencil,
   UserX,
@@ -34,6 +37,8 @@ import {
   Settings,
   LogOut,
   ChevronsUpDown,
+  Send,
+  Compass,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -48,6 +53,10 @@ export const ICONS = {
   download: Download,
   plus: Plus,
   chevronRight: ChevronRight,
+  chevronLeft: ChevronLeft,
+  compass: Compass,
+  eye: Eye,
+  eyeOff: EyeOff,
   moreVertical: MoreVertical,
   pencil: Pencil,
   userX: UserX,
@@ -73,6 +82,7 @@ export const ICONS = {
   settings: Settings,
   logout: LogOut,
   chevronsUpDown: ChevronsUpDown,
+  send: Send,
 } satisfies Record<string, LucideIcon>
 
 export type IconName = keyof typeof ICONS

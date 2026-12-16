@@ -6,6 +6,8 @@ import { Topbar } from '@stafy/components/layout/Topbar'
 import { AnnouncementModal } from '@stafy/components/layout/AnnouncementModal'
 import { OfflineBanner } from '@stafy/components/layout/OfflineBanner'
 import { PlanStatusBanner } from '@stafy/components/layout/PlanStatusBanner'
+import { TourGate } from '@stafy/features/tour/components/TourGate'
+import { EntryDialogHost } from '@stafy/features/personal-workspace/components/EntryDialogHost'
 import { IncomingInvitations } from '@stafy/features/invitations/components/IncomingInvitations'
 import { TopBarProvider } from '@stafy/context/TopBarProvider'
 import { setBlockedMessage } from '@stafy/utils/authBlockedMessage'
@@ -39,15 +41,20 @@ export function AppLayout() {
         return (
           <TopBarProvider>
             <AnnouncementModal />
+            <EntryDialogHost />
+            <TourGate />
             <OfflineBanner />
             <div className="flex min-h-screen">
               <Sidebar />
               <div className="flex min-w-0 flex-1 flex-col">
                 <Topbar />
                 <PlanStatusBanner />
-                <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 pb-24 sm:p-6 md:pb-6">
+                <main className="flex-1 overflow-x-clip p-4 pb-24 sm:p-6 md:pb-6">
                   <IncomingInvitations />
-                  <Outlet />
+                  {/* Re-keyed per page (the Team/Invitations tabs share one) so a page change fades in but a tab switch keeps its state. */}
+                  <div key={pathname === '/invitations' ? '/team' : pathname} className="page-in">
+                    <Outlet />
+                  </div>
                 </main>
                 <BottomNav />
               </div>

@@ -1,17 +1,16 @@
 # Reports
 
-Manager-only monthly payroll report generator. Route `/reports` (`src/pages/reports/ReportsPage.tsx`).
+Manager-only monthly payroll report generator. Route `/reports` (`src/features/reports/pages/ReportsPage.tsx`).
 Two-column "editor + live preview" layout: a narrow control panel on the left, an A4 document
 preview on the right that updates instantly as the manager changes period, employee, options, or
 bonus. Reached from the sidebar's Reports item.
 
 ## Scope
 
-**In scope:** period picker (month/year jump, via `PeriodBar`'s `onJumpToMonth` — prev/next arrows
-and the current-month pill are hidden here since the jump picker alone covers navigation, see UI /
-Layout); a compact
-employee picker (avatar + name, one selected at a time); a checkbox to include the detailed
-time-entry list; a bonus field (amount + optional reason, three quick-amount buttons, a clear-bonus
+**In scope:** page-level month picker and "Descarcă PDF" in the top bar; a single control panel
+(Angajat, Opțiuni, Bonus sections); a compact employee picker (name + month hours and pay, prev/next
+arrows, "N din M angajați", searchable list); a switch to include the detailed time-entry list
+; a bonus field (amount + optional reason, three quick-amount buttons, a clear-bonus
 link when a bonus is already set for the selected employee/month); a PDF-download action (fully
 functional); a live A4 preview of the exact document that gets downloaded, rendered via
 `@react-pdf/renderer`'s `<PDFViewer>` — not a separate DOM mockup kept visually in sync by hand.
@@ -87,11 +86,11 @@ currently generating (drives the pulse/spinner, see UI / Layout).
 
 1. Manager opens Reports → defaults to the current month and the first employee in the roster;
    preview renders immediately.
-2. Manager steps the period (arrows) or opens the jump-to-month picker → the report re-fetches for
+2. Manager changes the month in the top bar → the report re-fetches for
    the new month, same employee.
-3. Manager picks a different employee from the left-panel list → the report re-fetches for the new
+3. Manager picks a different employee (picker list, search, or the up/down arrows) → the report re-fetches for the new
    employee, same period.
-4. Manager toggles the "include time entries" checkbox → the time-entries table appears/disappears
+4. Manager toggles the "Lista de pontaje" switch → the time-entries table appears/disappears
    in the preview instantly; if this is the first time it's been checked for this employee/month,
    the underlying time-entries request fires lazily (not fetched up front, since most report
    generations won't need it — see Special Aspects).
@@ -119,26 +118,19 @@ not a dialog.
 
 ## UI / Layout
 
-### Left panel (sticky, fixed-width, doesn't scroll with the page)
+### Top bar and left panel
 
-- **Period card** — extends the existing `PeriodBar` (already shared by Dashboard and Employee
-  Profile) with a second interaction: a jump-to-month link that opens a month/year picker,
-  alongside the existing prev/next arrows. `PeriodBar`'s other two consumers are unaffected.
-- **Employee card** — new, page-scoped `ReportEmployeePicker` component: a compact vertical list
-  (avatar via `getInitials`, name), one row selected at a time with a pale-orange background + check
-  mark. Sourced from `useTeamMembers`, not a new endpoint.
-- **Options card** — a single checkbox (include the time-entries list) with a short muted line
-  under it.
-- **Bonus card** (`BonusCard` component) — a right-aligned numeric input styled like a money amount,
-  an optional single-line reason field, three quick-amount buttons (+100/+250/+500 RON) that set the
-  amount field, a save-bonus button, and a clear-bonus link rendered only when
-  `EmployeeReportOut.bonus` is non-null for the current selection. Keyed by
-  `${employeeId}-${year}-${month}` from the parent so React remounts it (fresh local draft state)
-  whenever employee or period changes, instead of an effect that writes state — see Special Aspects.
-- **Final actions card** — one full-width PDF-download button (`btn-primary`).
-
-All left-panel text stays small/muted/uppercase-label, so the document preview stays the visual
-focus.
+- **Top bar** — title "Rapoarte", the shared `MonthPicker` and the "Descarcă PDF" button (icon only on
+  phones, where the month picker moves into the page). The action node is memoised and clicks go
+  through a ref to the latest download handler.
+- **Left panel** (one sticky card, 300 px, three sections): **Angajat** — `EmployeePicker`
+  (`features/reports/components`): compact field with name and "Xh · Y RON" for the month, up/down
+  arrows to step through people, "N din M angajați", and a searchable listbox (arrow keys, Enter,
+  Escape). Sourced from `useTeamMembers`. **Opțiuni** — "Lista de pontaje" switch with an `InfoTip`.
+  **Bonus** — `BonusSection`: right-aligned money input, +100/+250/+500 quick buttons that fill the
+  field, reason, an explicit "Salvează bonus" button (payroll data, never saved on keystroke) and
+  "Șterge" when a bonus exists. Keyed by employee + month + saved amount so it remounts with fresh
+  draft state instead of syncing through an effect.
 
 ### Right column — document preview
 
@@ -287,15 +279,15 @@ until saved; the report's summary numbers always come from the last successful f
 whatever is currently typed in the bonus field. This avoids showing a total that implies a bonus was
 saved when it wasn't yet (or wasn't accepted).
 
-**`BonusCard`'s draft state resets via a `key`, not an effect.** The natural-seeming approach —
+**`BonusSection`'s draft state resets via a `key`, not an effect.** The natural-seeming approach —
 initialize local `amount`/`reason` state from `report?.bonus`, then a `useEffect` that re-syncs them
 whenever the employee, period, or bonus changes — is exactly the "adjusting state when a prop
 changes" anti-pattern the project's lint config (`react-hooks/set-state-in-effect`) flags: it causes
 an extra render on every sync and fights React's own data flow. `ReportsPage` instead gives
-`BonusCard` a `key={`${employeeId}-${year}-${month}`}` — changing the key remounts the component
+`BonusSection` a `key` of employee, year, month and saved amount — changing the key remounts the component
 from scratch, so its `useState` initializers just read the *new* `report?.bonus` on first render,
 with no effect and no synchronizing setState at all. The employee auto-select default
-(`pickedEmployeeId ?? members[0]?.user.id ?? null`) follows the same "derive at render time, don't
+(`pickedId ?? members[0]?.user.id ?? null`) follows the same "derive at render time, don't
 effect it" rule for the same reason.
 
 **Footer carries a confidentiality note and a per-generation reference code, since this document

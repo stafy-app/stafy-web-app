@@ -1,109 +1,113 @@
+import { ChevronRight } from 'lucide-react'
 import type { InvitationOut } from '@stafy/api/generated/endpoints/index.schemas'
-import { useCancelInvitation, useResendInvitation } from '@stafy/features/invitations/hooks/useInvitations'
-import { InvitationStatusBadge } from './InvitationStatusBadge'
-import { getInvitationRoleLabel } from '@stafy/utils/invitationRole'
 import { ICONS } from '@stafy/lib/icons'
-
-const dateFormatter = new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' })
-
-const ACTIONABLE_STATUSES = new Set(['pending', 'expired'])
+import { getInvitationRoleLabel } from '@stafy/utils/invitationRole'
+import { InvitationStatus } from '@stafy/features/invitations/components/InvitationStatus'
+import { formatInvitationDate, isOpenInvitation } from '@stafy/features/invitations/utils'
+import { MOBILE_ROW, ROW_ARROW } from '@stafy/components/ui/rows'
 
 interface InvitationsTableProps {
   invitations: InvitationOut[]
+  onOpen: (invitation: InvitationOut) => void
+  onResend: (invitation: InvitationOut) => void
+  onCancel: (invitation: InvitationOut) => void
 }
 
-export function InvitationsTable({ invitations }: InvitationsTableProps) {
-  const resendInvitation = useResendInvitation()
-  const cancelInvitation = useCancelInvitation()
+const TH = 'h-9 px-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted'
+const TD = 'h-12 px-3 text-[13px]'
 
-  if (invitations.length === 0) {
-    return (
-      <div className="rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-10 text-center shadow-[var(--shadow-sm)]">
-        <div className="text-[13px] text-[var(--color-ink-muted)]">Nicio invitație trimisă încă.</div>
-      </div>
-    )
-  }
-
+/** Dense table on desktop (actions appear on hover), tappable rows on phones. */
+export function InvitationsTable({ invitations, onOpen, onResend, onCancel }: InvitationsTableProps) {
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-lg)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)]">
-      <table className="table">
+    <>
+      <ul className="m-0 list-none p-0 md:hidden">
+        {invitations.map((invitation, index) => (
+          <li key={invitation.id} className={index ? 'border-t border-line-soft' : ''}>
+            <button
+              type="button"
+              onClick={() => onOpen(invitation)}
+              aria-label={`Invitația pentru ${invitation.invited_email}. Deschide detaliile`}
+              className={MOBILE_ROW}
+            >
+              <span aria-hidden="true" className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-soft">
+                <ICONS.mail className="size-[17px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-semibold">{invitation.invited_email}</span>
+                <span className="mt-0.5 flex items-center gap-2 whitespace-nowrap text-[13px] text-ink-muted">
+                  <InvitationStatus status={invitation.status} />
+                  <span aria-hidden="true">·</span>
+                  <span className="truncate">{getInvitationRoleLabel(invitation.invited_role)}</span>
+                </span>
+              </span>
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <table className="hidden w-full border-collapse md:table">
         <thead>
-          <tr className="text-[12px] uppercase tracking-[0.06em] text-[var(--color-ink-muted)]">
-            <th>Email</th>
-            <th>Rol</th>
-            <th>Funcție</th>
-            <th>Stare</th>
-            <th>Trimisă</th>
-            <th>Expiră / Răspuns</th>
-            <th className="text-right">Acțiuni</th>
+          <tr>
+            <th className={`${TH} pl-[18px]`}>Email</th>
+            <th className={TH}>Rol</th>
+            <th className={TH}>Stare</th>
+            <th className={TH}>Trimisă</th>
+            <th className={TH}>Răspuns</th>
+            <th className="w-px p-0" />
           </tr>
         </thead>
         <tbody>
-          {invitations.map((invitation) => {
-            const isActionable = ACTIONABLE_STATUSES.has(invitation.status)
-            const isMutating =
-              (resendInvitation.isPending && resendInvitation.variables?.invitationId === invitation.id) ||
-              (cancelInvitation.isPending && cancelInvitation.variables?.invitationId === invitation.id)
-
-            return (
-              <tr key={invitation.id}>
-                <td className="text-[13px] text-[var(--color-ink)]">{invitation.invited_email}</td>
-                <td className="text-[13px] text-[var(--color-ink-soft)]">
-                  {getInvitationRoleLabel(invitation.invited_role)}
-                </td>
-                <td className="text-[13px] text-[var(--color-ink-soft)]">
-                  {invitation.job_title_label ?? '—'}
-                </td>
-                <td>
-                  <InvitationStatusBadge status={invitation.status} />
-                </td>
-                <td className="text-[13px] text-[var(--color-ink-muted)]">
-                  {dateFormatter.format(new Date(invitation.created_at))}
-                </td>
-                <td className="text-[13px] text-[var(--color-ink-muted)]">
-                  {invitation.responded_at
-                    ? dateFormatter.format(new Date(invitation.responded_at))
-                    : dateFormatter.format(new Date(invitation.expires_at))}
-                </td>
-                <td>
-                  {isActionable && (
-                    <div className="flex justify-end gap-1">
-                      <button
-                        type="button"
-                        title="Retrimite"
-                        disabled={isMutating}
-                        onClick={() =>
-                          resendInvitation.mutate({
-                            invitationId: invitation.id,
-                            wasExpired: invitation.status === 'expired',
-                          })
-                        }
-                        className="btn btn-ghost btn-square btn-sm text-[var(--color-ink-soft)] disabled:opacity-50"
-                      >
-                        <ICONS.refresh className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        title="Anulează"
-                        disabled={isMutating}
-                        onClick={() =>
-                          cancelInvitation.mutate({
-                            invitationId: invitation.id,
-                            wasPending: invitation.status === 'pending',
-                          })
-                        }
-                        className="btn btn-ghost btn-square btn-sm text-[var(--color-error)] disabled:opacity-50"
-                      >
-                        <ICONS.trash className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  )}
-                </td>
-              </tr>
-            )
-          })}
+          {invitations.map((invitation) => (
+            <tr
+              key={invitation.id}
+              tabIndex={0}
+              onClick={() => onOpen(invitation)}
+              onKeyDown={(event) => event.target === event.currentTarget && event.key === 'Enter' && onOpen(invitation)}
+              aria-label={`Invitația pentru ${invitation.invited_email}. Deschide detaliile`}
+              className="group row-hover border-t border-line-soft focus-visible:outline-none"
+            >
+              <td className={`${TD} w-[32%] pl-[18px] font-semibold`}>{invitation.invited_email}</td>
+              <td className={`${TD} text-ink-soft`}>{getInvitationRoleLabel(invitation.invited_role)}</td>
+              <td className={TD}>
+                <InvitationStatus status={invitation.status} />
+              </td>
+              <td className={`${TD} tabular-nums text-ink-muted`}>{formatInvitationDate(invitation.resent_at ?? invitation.created_at)}</td>
+              <td className={`${TD} tabular-nums text-ink-muted`}>
+                {invitation.responded_at ? formatInvitationDate(invitation.responded_at) : '—'}
+              </td>
+              <td className="h-12 pr-2 text-right" onClick={(event) => event.stopPropagation()}>
+                {isOpenInvitation(invitation) ? (
+                  <span className="inline-flex gap-0.5 hover-reveal group-hover:opacity-100 group-focus-within:opacity-100">
+                    <button
+                      type="button"
+                      title="Retrimite"
+                      aria-label={`Retrimite invitația către ${invitation.invited_email}`}
+                      onClick={() => onResend(invitation)}
+                      className="btn btn-ghost btn-square btn-xs"
+                    >
+                      <ICONS.refresh className="size-[15px]" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Anulează invitația"
+                      aria-label={`Anulează invitația pentru ${invitation.invited_email}`}
+                      onClick={() => onCancel(invitation)}
+                      className="btn btn-ghost btn-square btn-xs hover:text-error"
+                    >
+                      <ICONS.close className="size-[15px]" />
+                    </button>
+                  </span>
+                ) : (
+                  <span className="inline-flex px-1 text-ink-muted">
+                    <ChevronRight aria-hidden="true" className={`size-4 ${ROW_ARROW}`} />
+                  </span>
+                )}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
-    </div>
+    </>
   )
 }

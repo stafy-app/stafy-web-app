@@ -29,7 +29,7 @@ export function ThemeToggleButton() {
       onClick={(event) => setPreference(isDark ? 'light' : 'dark', originOf(event.currentTarget))}
       aria-label={label}
       title={label}
-      className="relative flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full text-[var(--color-ink-soft)] transition-[background-color,color,scale] duration-200 hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)] active:scale-90 motion-reduce:transition-none"
+      className="relative flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full text-ink-soft transition-[background-color,color,scale] duration-200 hover:bg-surface-2 hover:text-ink active:scale-90 motion-reduce:transition-none"
     >
       <Sun
         aria-hidden

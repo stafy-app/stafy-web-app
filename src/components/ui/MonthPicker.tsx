@@ -1,7 +1,8 @@
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useMediaQuery } from '@stafy/hooks/useMediaQuery'
-import { getAdjacentPeriod } from '@stafy/utils/period'
+import { fmtH } from '@stafy/utils/format'
+import { getAdjacentPeriod, monthLabel } from '@stafy/utils/period'
 import type { Period } from '@stafy/utils/period'
 import { Sheet } from './Sheet'
 
@@ -22,13 +23,10 @@ interface MonthPickerProps {
 
 const monthKey = (p: Period) => `${p.year}-${String(p.month).padStart(2, '0')}`
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-const LONG = new Intl.DateTimeFormat('ro-RO', { month: 'long', year: 'numeric' })
 const SHORT = new Intl.DateTimeFormat('ro-RO', { month: 'short' })
-const monthLabel = (p: Period) => cap(LONG.format(new Date(p.year, p.month - 1, 1)))
-const fmtHours = (h: number) => `${Math.round(h * 10) / 10}h`
 
 const ROUND_BTN =
-  'flex shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-soft transition-opacity hover:bg-line-soft disabled:pointer-events-none disabled:opacity-35'
+  'flex shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-soft transition-opacity motion-reduce:transition-none hover:bg-line-soft disabled:pointer-events-none disabled:opacity-35'
 
 /** The one month selector: ‹ Month › with arrows; tapping the name opens a year grid (panel on desktop, Sheet on phone). */
 export function MonthPicker({ value, onChange, max, hours, block, showCurrent, align = 'left' }: MonthPickerProps) {
@@ -52,7 +50,16 @@ export function MonthPicker({ value, onChange, max, hours, block, showCurrent, a
     }
   }, [open, phone])
 
+  // Hover pill that glides from month to month (mouse only).
+  const [hl, setHl] = useState<{ x: number; y: number; w: number; h: number; on: boolean } | null>(null)
+  const hlTo = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return
+    const t = e.currentTarget
+    setHl({ x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight, on: true })
+  }
+
   const toggle = () => {
+    setHl(null)
     setYear(value.year)
     setOpen((o) => !o)
   }
@@ -74,7 +81,14 @@ export function MonthPicker({ value, onChange, max, hours, block, showCurrent, a
           <ChevronRight aria-hidden="true" className="size-4" />
         </button>
       </div>
-      <div className={`grid grid-cols-3 ${phone ? 'gap-2' : 'gap-1'}`}>
+      <div onPointerLeave={() => setHl((h) => (h ? { ...h, on: false } : h))} className={`relative grid grid-cols-3 ${phone ? 'gap-2' : 'gap-1'}`}>
+        {hl && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-ink/[0.05] transition-[transform,width,height,opacity] duration-[240ms] ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-[opacity]"
+            style={{ width: hl.w, height: hl.h, transform: `translate(${hl.x}px, ${hl.y}px)`, opacity: hl.on ? 1 : 0 }}
+          />
+        )}
         {Array.from({ length: 12 }, (_, i) => {
           const p = { year, month: i + 1 }
           const k = monthKey(p)
@@ -86,19 +100,20 @@ export function MonthPicker({ value, onChange, max, hours, block, showCurrent, a
               key={k}
               type="button"
               disabled={future}
+              onPointerEnter={future ? undefined : hlTo}
               aria-current={selected ? 'true' : undefined}
               onClick={() => {
                 onChange(p)
                 setOpen(false)
               }}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-semibold transition-colors disabled:pointer-events-none disabled:text-line ${
+              className={`relative z-[1] flex flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-semibold transition-[background-color,scale] duration-150 motion-reduce:transition-none disabled:pointer-events-none disabled:text-line ${
                 phone ? 'h-15' : 'h-13'
-              } ${selected ? 'bg-primary-soft text-primary-text' : `text-ink hover:bg-surface-2 ${phone ? 'bg-surface-2' : ''}`}`}
+              } ${selected ? 'bg-primary-soft text-primary-text hover:bg-primary-soft-strong' : `text-ink active:bg-ink/15 ${phone ? 'bg-surface-2' : ''}`}`}
             >
               {cap(SHORT.format(new Date(year, i, 1)))}
               {hours && !future && (
                 <span className={`text-[11px] font-normal tabular-nums ${selected ? 'text-primary-text' : 'text-ink-muted'}`}>
-                  {total ? fmtHours(total) : '—'}
+                  {total ? fmtH(total) : '—'}
                 </span>
               )}
             </button>
@@ -122,7 +137,7 @@ export function MonthPicker({ value, onChange, max, hours, block, showCurrent, a
           onClick={toggle}
           className={`inline-flex items-center justify-center gap-1.5 rounded-[10px] px-2.5 hover:bg-surface-2 ${size.replace('size', 'h')} ${open ? 'bg-surface-2' : ''}`}
         >
-          <span className={`whitespace-nowrap font-bold tracking-tight ${block ? 'text-base' : 'text-lg'}`}>{monthLabel(value)}</span>
+          <span className={`whitespace-nowrap font-semibold tracking-tight ${block ? 'text-base' : 'text-[15px]'}`}>{monthLabel(value.year, value.month)}</span>
           <ChevronDown aria-hidden="true" className="size-3.5 text-ink-muted" />
         </button>
         {block && showCurrent && (

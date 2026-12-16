@@ -8,6 +8,8 @@ export interface ToastOptions {
   duration?: number
   /** Button on the toast (e.g. "Anulează"). Clicking it runs `onClick` and dismisses the toast. */
   action?: ToastAction
+  /** Several buttons (e.g. "Anulează" + "Editează"); `action` is the one-button shorthand. */
+  actions?: ToastAction[]
 }
 
 export interface ToastAction {
@@ -21,7 +23,7 @@ export interface ToastItem {
   tone: ToastTone
   icon: IconName
   duration: number
-  action?: ToastAction
+  actions: ToastAction[]
   leaving: boolean
 }
 
@@ -59,7 +61,8 @@ export function getSnapshot(): ToastItem[] {
 export function showToast(message: string, options: ToastOptions = {}): string {
   const tone = options.tone ?? 'success'
   const id = crypto.randomUUID()
-  const duration = options.duration ?? (options.action ? ACTION_DURATION : DEFAULT_DURATION)
+  const actions = options.actions ?? (options.action ? [options.action] : [])
+  const duration = options.duration ?? (actions.length ? ACTION_DURATION : DEFAULT_DURATION)
 
   toasts = [
     ...toasts,
@@ -69,7 +72,7 @@ export function showToast(message: string, options: ToastOptions = {}): string {
       tone,
       icon: options.icon ?? DEFAULT_ICON[tone],
       duration,
-      action: options.action,
+      actions,
       leaving: false,
     },
   ]

@@ -5,7 +5,6 @@
  * OpenAPI spec version: 0.1.0
  */
 import type {
-  CompanyTopEmployeeOut,
   EmployeeActivityRatesListOut,
   EmployeeHourlyRateSetIn,
   EmployeeJobTitleUpdateIn,
@@ -19,6 +18,7 @@ import type {
   ListEmployeeHourlyRatesParams,
   ListEmployeeTimeEntriesParams,
   OnboardingIn,
+  TeamMemberOut,
   UserOut,
   UsersListOut
 } from '../index.schemas';
@@ -66,13 +66,24 @@ const acceptLegalTerms = (
       );
     }
   /**
+ * @summary Mark a guided tour as finished or dismissed
+ */
+const markTourSeen = (
+    kind: 'company' | 'personal',
+ ) => {
+      return api<void>(
+      {url: `/api/v1/users/me/tours/${kind}/seen`, method: 'POST'
+    },
+      );
+    }
+  /**
  * @summary Get an employee's aggregated stats for a given month
  */
 const getEmployeeSummary = (
     employeeId: number,
     params: GetEmployeeSummaryParams,
  ) => {
-      return api<CompanyTopEmployeeOut>(
+      return api<TeamMemberOut>(
       {url: `/api/v1/users/${employeeId}/summary`, method: 'GET',
         params
     },
@@ -190,10 +201,11 @@ const getProfile = (
     },
       );
     }
-  return {listUsers,completeOnboarding,acceptLegalTerms,getEmployeeSummary,listEmployeeTimeEntries,listEmployeeHourlyRates,setEmployeeHourlyRate,getEmployeeMonthlyHistory,updateEmployeeJobTitle,suspendEmployee,reactivateEmployee,removeMember,getProfile}};
+  return {listUsers,completeOnboarding,acceptLegalTerms,markTourSeen,getEmployeeSummary,listEmployeeTimeEntries,listEmployeeHourlyRates,setEmployeeHourlyRate,getEmployeeMonthlyHistory,updateEmployeeJobTitle,suspendEmployee,reactivateEmployee,removeMember,getProfile}};
 export type ListUsersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['listUsers']>>>
 export type CompleteOnboardingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['completeOnboarding']>>>
 export type AcceptLegalTermsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['acceptLegalTerms']>>>
+export type MarkTourSeenResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['markTourSeen']>>>
 export type GetEmployeeSummaryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['getEmployeeSummary']>>>
 export type ListEmployeeTimeEntriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['listEmployeeTimeEntries']>>>
 export type ListEmployeeHourlyRatesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['listEmployeeHourlyRates']>>>

@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getUsers } from '@stafy/api/generated/endpoints/users/users'
+import { invalidateTimeEntryQueries } from '@stafy/hooks/useMyTime'
 import { getSettings } from '@stafy/api/generated/endpoints/settings/settings'
 import { employeeProfileQueryKeys } from '@stafy/features/employee-profile/queryKeys'
 import { personalWorkspaceQueryKeys } from '@stafy/features/personal-workspace/queryKeys'
 
-export function useEmployeeRates(employeeId: number, year: number, month: number) {
+export function useEmployeeRates(employeeId: number, year: number, month: number, enabled = true) {
   return useQuery({
     queryKey: employeeProfileQueryKeys.rates.month(employeeId, year, month),
     queryFn: () => getUsers().listEmployeeHourlyRates(employeeId, { year, month }),
+    enabled,
   })
 }
 
@@ -15,10 +17,12 @@ export function useSetEmployeeRate(employeeId: number) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ activityId, hourlyRateGross }: { activityId: number; hourlyRateGross: string }) =>
-      getUsers().setEmployeeHourlyRate(employeeId, activityId, { hourly_rate_gross: hourlyRateGross }),
+    mutationFn: ({ activityId, hourlyRateGross, validFrom }: { activityId: number; hourlyRateGross: string; validFrom?: string }) =>
+      getUsers().setEmployeeHourlyRate(employeeId, activityId, { hourly_rate_gross: hourlyRateGross, valid_from: validFrom }),
     onSuccess: () => {
+      invalidateTimeEntryQueries(queryClient)
       void queryClient.invalidateQueries({ queryKey: employeeProfileQueryKeys.rates.employee(employeeId) })
+      void queryClient.invalidateQueries({ queryKey: employeeProfileQueryKeys.summary.employee(employeeId) })
     },
   })
 }
@@ -33,12 +37,13 @@ export function useActivateOwnRateInEmployeeView(employeeId: number) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ activityId, hourlyRateGross }: { activityId: number; hourlyRateGross: string }) =>
-      getSettings().activateMyHourlyRate({ activity_id: activityId, hourly_rate_gross: hourlyRateGross }),
+    mutationFn: ({ activityId, hourlyRateGross, validFrom }: { activityId: number; hourlyRateGross: string; validFrom?: string }) =>
+      getSettings().activateMyHourlyRate({ activity_id: activityId, hourly_rate_gross: hourlyRateGross, valid_from: validFrom }),
     onSuccess: () => {
+      invalidateTimeEntryQueries(queryClient)
       void queryClient.invalidateQueries({ queryKey: employeeProfileQueryKeys.rates.employee(employeeId) })
+      void queryClient.invalidateQueries({ queryKey: employeeProfileQueryKeys.summary.employee(employeeId) })
       void queryClient.invalidateQueries({ queryKey: personalWorkspaceQueryKeys.hourlyRates })
-      void queryClient.invalidateQueries({ queryKey: personalWorkspaceQueryKeys.dashboard })
     },
   })
 }

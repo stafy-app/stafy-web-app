@@ -53,6 +53,17 @@ const resendInvitation = (
       );
     }
   /**
+ * @summary Undo a cancelled invitation
+ */
+const restoreInvitation = (
+    invitationId: string,
+ ) => {
+      return api<InvitationOut>(
+      {url: `/api/v1/invitations/${invitationId}/restore`, method: 'POST'
+    },
+      );
+    }
+  /**
  * @summary Cancel a pending or expired invitation
  */
 const cancelInvitation = (
@@ -96,10 +107,11 @@ const rejectInvitation = (
     },
       );
     }
-  return {listInvitations,createInvitation,resendInvitation,cancelInvitation,listMyInvitations,acceptInvitation,rejectInvitation}};
+  return {listInvitations,createInvitation,resendInvitation,restoreInvitation,cancelInvitation,listMyInvitations,acceptInvitation,rejectInvitation}};
 export type ListInvitationsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getInvitations>['listInvitations']>>>
 export type CreateInvitationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getInvitations>['createInvitation']>>>
 export type ResendInvitationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getInvitations>['resendInvitation']>>>
+export type RestoreInvitationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getInvitations>['restoreInvitation']>>>
 export type CancelInvitationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getInvitations>['cancelInvitation']>>>
 export type ListMyInvitationsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getInvitations>['listMyInvitations']>>>
 export type AcceptInvitationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getInvitations>['acceptInvitation']>>>

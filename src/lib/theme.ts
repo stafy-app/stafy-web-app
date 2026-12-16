@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from '@stafy/lib/motion'
 // Light/dark theme store. The DaisyUI themes are "stafy" and "stafy-dark" (src/App.css); the active one is
 // the data-theme attribute on <html>. The same resolve logic runs inline in index.html before first paint
 // (no flash) — keep the storage key and theme names in sync with it.
@@ -83,7 +84,7 @@ export function setThemePreference(next: ThemePreference, origin?: ThemeOrigin) 
     applyTheme()
     notify()
   }
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reduceMotion = prefersReducedMotion()
   if (reduceMotion || getResolvedTheme() === before) change()
   else if (origin && typeof document.startViewTransition === 'function') revealTheme(origin, change)
   else fadeTheme(change)

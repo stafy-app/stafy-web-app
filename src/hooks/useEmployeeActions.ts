@@ -33,22 +33,6 @@ function invalidateEmployeeRemoval(queryClient: QueryClient, employeeId: number)
   void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.company.all })
 }
 
-export function useUpdateEmployeeJobTitle(employeeId: number) {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (jobTitle: string) =>
-      getUsers().updateEmployeeJobTitle(employeeId, { job_title: jobTitle }),
-    onSuccess: () => {
-      invalidateEmployeeRoster(queryClient, employeeId)
-      showToast('Funcție actualizată.')
-    },
-    onError: (error) => {
-      showToast(getCodedErrorMessage(error, 'Nu am putut schimba funcția.'), { tone: 'danger' })
-    },
-  })
-}
-
 export function useSuspendEmployee(employeeId: number) {
   const queryClient = useQueryClient()
 
@@ -56,7 +40,17 @@ export function useSuspendEmployee(employeeId: number) {
     mutationFn: () => getUsers().suspendEmployee(employeeId),
     onSuccess: () => {
       invalidateEmployeeStatus(queryClient, employeeId)
-      showToast('Angajat suspendat.')
+      showToast('Angajat suspendat.', {
+        action: {
+          label: 'Înapoi',
+          onClick: () => {
+            getUsers()
+              .reactivateEmployee(employeeId)
+              .then(() => invalidateEmployeeStatus(queryClient, employeeId))
+              .catch((error) => showToast(getCodedErrorMessage(error, 'Nu am putut reactiva angajatul.'), { tone: 'danger' }))
+          },
+        },
+      })
     },
     onError: (error) => {
       showToast(getCodedErrorMessage(error, 'Nu am putut suspenda angajatul.'), { tone: 'danger' })

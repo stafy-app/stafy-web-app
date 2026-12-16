@@ -7,7 +7,7 @@ Prototype: `Login.jsx`, `Tour.jsx`, `Seasonal.jsx`. Current app: `docs/modules/a
 Screens in one component: `login | signup | forgot | sent | onboarding`. Form left; on desktop a calm **app preview** on the right (`AuthShowcase`: two floating cards from the app on a warm background); phone shows the form only. Shared kit `AuthField`, `AuthPassword` (show/hide), `AuthSubmit` (loading state), `GoogleButton`, `AuthDivider`.
 
 Delta vs app (`AuthShell` + dark `AuthAside` panel):
-- Right panel changes from a dark aside to the light/app-preview showcase. Same `AuthShell` structure, new `AuthAside` content.
+- Decided: the prototype's two-card app preview is not built (it says nothing and the two halves don't match). Login/register/forgot use one canvas: `AuthPitch` (headline + benefits) on the left, the form in a white card on the right.
 - **Google sign-in: not built** (decided). Drop `GoogleButton` and `AuthDivider` from login and signup.
 - Password strength meter on signup (`pwScore`, 0–4 from length/digit/symbol/uppercase). Pure UI.
 - Forgot password: `forgot` → `sent` screens (app already has `sendPasswordResetEmail`, today only from Settings → Security; add to the login page).

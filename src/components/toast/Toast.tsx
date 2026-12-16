@@ -49,18 +49,19 @@ export function Toast({ item, onDismiss }: ToastProps) {
 
       <div className="min-w-0 flex-1 max-md:truncate">{item.message}</div>
 
-      {item.action && (
+      {item.actions.map((action) => (
         <button
+          key={action.label}
           type="button"
           className="shrink-0 rounded-md px-1 py-1.5 text-[13px] font-bold text-primary-text max-md:ml-0.5 max-md:rounded-none max-md:border-l max-md:border-line max-md:py-1 max-md:pr-0.5 max-md:pl-2.5"
           onClick={() => {
-            item.action?.onClick()
+            action.onClick()
             onDismiss(item.id)
           }}
         >
-          {item.action.label}
+          {action.label}
         </button>
-      )}
+      ))}
 
       <button
         type="button"

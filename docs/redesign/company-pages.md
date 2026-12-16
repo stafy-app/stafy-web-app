@@ -33,7 +33,7 @@ One page, two `CoTabs`: **Angajați | Invitații**. Replaces `TeamPage` card gri
 
 ## Angajat (`CoPerson`, route `/team/$employeeId`)
 
-Same page as `EmployeeProfilePage`, restructured:
+Employee page (`features/employee-profile`), built as below:
 
 - Header: breadcrumb "Echipă › Nume" **in the top bar** with `MonthPicker` and `⋯` on its right (period is **page-level**, shared by all tabs); below, a compact identity line (avatar, name, "email · în firmă din {date}") with **no card**. `⋯` menu (`PersonMenu`): Editează profil, Tarife (jumps to tab), Exportă pontajele (CSV), Suspendă temporar (toast with Undo), Scoate din echipă (owner only — toast otherwise explains). Existing endpoints: suspend / reactivate / remove-from-company ✅ (job title no longer shown). "Trimite mesaj (email)" in `Functionalitati-Manager.md` is **not** in the JSX menu; ignore it.
 - Key figures (4 cards): De plată, Ore lucrate, Zile lucrate (day squares), Tarif mediu; each card links to a tab ("Vezi pontajele" / "Vezi tarifele" / "Vezi evoluția").
@@ -58,8 +58,9 @@ Same two-column editor + live A4 preview, restyled:
 - Phone (screenshot): profile header (avatar, name, email), "Treci la Personal" card, groups **Companie** (name, oraș, adresă), **Echipă** (Activități with count, Audit "Jurnal de acțiuni"), **Cont**, **Aspect** (segmented Luminos/Întunecat/Sistem), **Aplicație** (install), **Securitate** (reset-link, red "Șterge contul", red "Șterge compania"), red Deconectează-te, version line; editing a row opens a `Sheet`. Bottom nav: Acasă · Echipă · Rapoarte · Setări (no "+").
 - Confirmations: "Șterge compania/contul" = dialog. Unsaved-changes indicator from the old spec is not in the JSX.
 
-## Decisions needed
+## Decisions
 
 1. **Decided:** Subscription stays in Setări (owner/manager), restyled in the new card language, placed after Companie. In the personal shell Abonament also stays in Setări/Profil for a user not allocated to any company (own-company user with no team). Job titles section is removed.
-2. Activity deletion "only if unused": does the backend already refuse deleting a used activity (delete_my_activity exists)? Verify before showing a usage count.
-3. "Șterge compania" / "Șterge contul": backend support unknown (users have `deleted_at`; no company delete route seen). See `backend-impact.md`.
+2. **Decided:** an activity is "used" when it has at least one time entry or at least one rate; the count is the distinct people with an entry or a rate. Delete is allowed only at zero and is audited (needs `usage_count` on `ActivityOut` and a company `DELETE /activities/{id}`).
+3. **Decided:** Audit search runs in the browser over the loaded rows (page size 200 while searching); the backend has no text search because details are formatted client-side.
+4. **Deferred to the very end of the redesign (decided, not built):** "Șterge compania" and "Șterge contul" (retention of payroll data, GDPR erasure, Firebase accounts are never deleted by the backend; see `backend-impact.md` B6) and the "Instalează aplicația" row (PWA install, stage 7). Until then the danger zones and the install row are not shown.

@@ -54,16 +54,18 @@ export interface ActiveAnnouncementsOut {
   data: ActiveAnnouncementOut[];
 }
 
-export interface ActivityOut {
+export interface ActivityWithUsageOut {
   /** Activity ID. */
   id: number;
   /** Activity name. */
   activity_name: string;
+  /** Distinct people with a time entry or a rate for this activity. 0 means the activity can be deleted. */
+  usage_count: number;
 }
 
 export interface ActivitiesListOut {
   /** Activities defined for the caller's company. */
-  data: ActivityOut[];
+  data: ActivityWithUsageOut[];
 }
 
 export interface ActivityCreateIn {
@@ -80,6 +82,13 @@ export interface ActivityDistributionOut {
   activity_name: string;
   /** Total hours logged company-wide for this activity. */
   hours: number;
+}
+
+export interface ActivityOut {
+  /** Activity ID. */
+  id: number;
+  /** Activity name. */
+  activity_name: string;
 }
 
 export interface ActivityUpdateIn {
@@ -590,6 +599,66 @@ export interface AuditLogsListOut {
   has_more: boolean;
 }
 
+export interface CompanyDayActivityOut {
+  /** Activity ID. */
+  activity_id: number;
+  /** Activity name. */
+  activity_name: string;
+  /** Hours logged for this activity that day. */
+  hours: number;
+  /**
+     * Gross pay from those hours (rate_applied).
+     * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+     */
+  gross: string;
+}
+
+export interface CompanyDayOut {
+  /** Calendar day in the company's timezone. */
+  day: string;
+  /** Company-wide hours starting that day. */
+  hours: number;
+  /**
+     * Company-wide gross from those hours, no bonus.
+     * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+     */
+  gross: string;
+  /** Per-activity split of the day, largest first. */
+  activities: CompanyDayActivityOut[];
+}
+
+export interface CompanyMemberActivityOut {
+  /** Activity ID. */
+  activity_id: number;
+  /** Activity name. */
+  activity_name: string;
+  /** Hours logged for this activity this month. */
+  hours: number;
+}
+
+export interface CompanyMemberOut {
+  /** Employee user ID. */
+  user_id: number;
+  /** Hours this month. */
+  total_hours: number;
+  /**
+     * Gross this month, including any bonus.
+     * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+     */
+  gross: string;
+  /** Per-activity hours this month, largest first. */
+  activities: CompanyMemberActivityOut[];
+}
+
+export interface CompanyBreakdownOut {
+  /** Only days that have entries, ascending. */
+  days: CompanyDayOut[];
+  /** 7 rows (Monday first) x 24 columns (hour of day) of hours worked, entries split across the hours they overlap, in the company's timezone. */
+  heatmap: number[][];
+  /** Everyone with hours or a bonus this month, most hours first. */
+  members: CompanyMemberOut[];
+}
+
 export interface UserOut {
   /** Internal user ID. */
   id?: number | null;
@@ -621,6 +690,10 @@ export interface UserOut {
   created_at?: string | null;
   /** Whether the account is active. */
   is_active?: boolean | null;
+  /** When the caller finished or dismissed the company guided tour; null = not seen yet. */
+  company_tour_seen_at?: string | null;
+  /** When the caller finished or dismissed the personal guided tour; null = not seen yet. */
+  personal_tour_seen_at?: string | null;
   /** True when the user has not accepted the current Terms and Privacy notice versions (stafy/core/legal.py); the client then asks for acceptance via POST /users/me/legal-acceptance. Only populated by GET /profile. */
   needs_legal_acceptance?: boolean | null;
 }
@@ -657,6 +730,25 @@ export interface CompanyDashboardOut {
   activity_distribution: ActivityDistributionOut[];
   /** Top 5 employees by total hours this month, descending. */
   top_employees: CompanyTopEmployeeOut[];
+}
+
+export interface CompanyEvolutionPointOut {
+  /** Calendar year. */
+  year: number;
+  /** Calendar month, 1-12. */
+  month: number;
+  /** Company-wide hours that month. */
+  total_hours: number;
+  /**
+     * Company-wide gross that month, including bonuses.
+     * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+     */
+  gross: string;
+}
+
+export interface CompanyEvolutionOut {
+  /** One point per month, oldest first, ending at the requested month. */
+  data: CompanyEvolutionPointOut[];
 }
 
 export interface CompanyJobTitleCreateIn {
@@ -713,12 +805,8 @@ export interface CompanyUpdateIn {
      * @maxLength 255
      */
   city: string;
-  /**
-     * Company address.
-     * @minLength 2
-     * @maxLength 500
-     */
-  address: string;
+  /** Company address, optional. */
+  address?: string | null;
 }
 
 /**
@@ -822,6 +910,15 @@ export interface EmployeeActivityRateOut {
      * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
      */
   estimated_amount: string;
+  /** When the current rate was set, UTC. Null if no rate, or none logged. */
+  valid_since?: string | null;
+  /** The rate before the current one. Null if the rate never changed. */
+  previous_rate?: string | null;
+  /**
+     * Earlier rates, newest first (at most 4); previous_rate is the first.
+     * @items.pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+     */
+  previous_rates?: string[];
 }
 
 export interface EmployeeActivityRatesListOut {
@@ -832,6 +929,8 @@ export interface EmployeeActivityRatesListOut {
 export interface EmployeeHourlyRateSetIn {
   /** New gross hourly rate. */
   hourly_rate_gross: number | string;
+  /** Calendar day (company time zone) the new rate starts from; every entry of this activity starting on or after that day is re-priced to it. Not in the future. Omit for 'from now': saved entries keep their rate. */
+  valid_from?: string | null;
 }
 
 export interface EmployeeJobTitleUpdateIn {
@@ -860,6 +959,8 @@ export interface EmployeeMonthlyHistoryEntryOut {
      * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
      */
   bonus_amount?: string;
+  /** Distinct calendar days (company timezone) with at least one entry that month. */
+  days_worked?: number;
 }
 
 export interface EmployeeMonthlyHistoryOut {
@@ -961,6 +1062,8 @@ export interface TimeEntryOut {
   rate_applied: string;
   /** Shallow embed of the activity. */
   activity: TimeEntryActivityOut;
+  /** Optional note of the entry's user. */
+  note?: string | null;
   /** Set only when a manager/owner corrected this entry — null on a normal self-logged entry, never set by the entry's own user. */
   edited_by_user_id?: number | null;
   /** When edited_by_user_id last changed, ISO 8601 UTC. */
@@ -1047,6 +1150,8 @@ export interface HourlyRateUpdate {
   activity_id: number;
   /** New gross hourly rate. */
   hourly_rate_gross: number | string;
+  /** Calendar day (company time zone) the new rate starts from; every entry of this activity starting on or after that day is re-priced to it. Not in the future. Omit for 'from now': saved entries keep their rate. */
+  valid_from?: string | null;
 }
 
 export interface HourlyRatesListOut {
@@ -1168,8 +1273,6 @@ export interface InvitationIn {
   invited_email: string;
   /** Role the invited person will have once they join: 'employee' or 'manager' (a second manager, not a duplicate owner — see docs/modules/invitations.md). Only the company's owner may set 'manager'; a non-owner manager sending an invitation must set 'employee'. */
   invited_role: InvitationInInvitedRole;
-  /** A CompanyJobTitle id belonging to the caller's own company. */
-  invited_job_title_id: number;
 }
 
 export interface InvitationIncomingOut {
@@ -1179,14 +1282,18 @@ export interface InvitationIncomingOut {
   invited_email: string;
   /** One of manager, employee. */
   invited_role: string;
-  /** Snapshot label of the invited job title, flattened. Null if the referenced job title has since been deleted. */
-  job_title_label?: string | null;
+  /** Full name of the manager who sent the invitation. */
+  sent_by_name: string;
   /** One of pending, accepted, rejected, expired. Cancelled invitations are never serialized — they're excluded from every response. */
   status: string;
   /** Invitation creation timestamp, UTC. */
   created_at: string;
+  /** When the invitation was last resent, if ever. Resending resets expires_at to now + 7 days. */
+  resent_at?: string | null;
   /** Expiry timestamp, UTC. */
   expires_at: string;
+  /** The invited person's user ID once they accepted; null before. */
+  invited_user_id?: number | null;
   /** When the invitation was accepted/rejected, if at all. */
   responded_at?: string | null;
   /** Full name of the inviting manager, flattened. */
@@ -1202,14 +1309,18 @@ export interface InvitationOut {
   invited_email: string;
   /** One of manager, employee. */
   invited_role: string;
-  /** Snapshot label of the invited job title, flattened. Null if the referenced job title has since been deleted. */
-  job_title_label?: string | null;
+  /** Full name of the manager who sent the invitation. */
+  sent_by_name: string;
   /** One of pending, accepted, rejected, expired. Cancelled invitations are never serialized — they're excluded from every response. */
   status: string;
   /** Invitation creation timestamp, UTC. */
   created_at: string;
+  /** When the invitation was last resent, if ever. Resending resets expires_at to now + 7 days. */
+  resent_at?: string | null;
   /** Expiry timestamp, UTC. */
   expires_at: string;
+  /** The invited person's user ID once they accepted; null before. */
+  invited_user_id?: number | null;
   /** When the invitation was accepted/rejected, if at all. */
   responded_at?: string | null;
 }
@@ -1252,18 +1363,10 @@ export interface OnboardingIn {
      * @maxLength 255
      */
   city: string;
-  /**
-     * Company address.
-     * @minLength 2
-     * @maxLength 500
-     */
-  address: string;
-  /**
-     * Manager's job title — client offers a picklist + custom 'other' option.
-     * @minLength 2
-     * @maxLength 150
-     */
-  job_title: string;
+  /** Company address, optional. */
+  address?: string | null;
+  /** Deprecated, optional: the web app no longer asks for it. */
+  job_title?: string | null;
 }
 
 export interface PayrollBonusSetIn {
@@ -1412,9 +1515,29 @@ export interface SubscriptionOut {
   restriction?: SubscriptionOutRestriction;
 }
 
+export interface TeamMemberOut {
+  /** The employee. */
+  user: UserOut;
+  /** Total hours worked this month. */
+  total_hours: number;
+  /** Hours difference vs. the previous calendar month. */
+  delta_vs_previous_month: number;
+  /** Distinct activity names worked this month. */
+  activities: string[];
+  /**
+     * Estimated gross salary this month.
+     * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+     */
+  estimated_gross: string;
+  /** When the member joined this company (membership start), UTC. */
+  joined_at: string;
+  /** Names of the activities this member has an hourly rate for, sorted. Empty means the member can't clock any time yet. */
+  rate_activities: string[];
+}
+
 export interface TeamMembersOut {
   /** One row per employee in the caller's company, including employees with zero hours this month. */
-  data: CompanyTopEmployeeOut[];
+  data: TeamMemberOut[];
 }
 
 export interface TimeEntryIn {
@@ -1424,17 +1547,48 @@ export interface TimeEntryIn {
   time_end: string;
   /** Activity this entry is logged against. */
   activity_id: number;
+  /** Optional note, up to 140 characters. */
+  note?: string | null;
 }
 
 /**
- * Manager/owner correction of an employee's entry — start/stop only, never
+ * Correction of an entry — start/stop (and the note, by its owner only), never
  * activity_id or rate_applied (see stafy/time_entries/repository.py:update_entry).
+ * Omit `note` to leave it as is; send null or blank to clear it.
  */
 export interface TimeEntryUpdateIn {
   /** Corrected entry start, ISO 8601 with UTC offset. */
   time_start: string;
   /** Corrected entry end, ISO 8601 with UTC offset. */
   time_end: string;
+  /** New note; only the entry's own user may set it. */
+  note?: string | null;
+}
+
+export interface TimerOut {
+  /** Activity being timed. */
+  activity: TimeEntryActivityOut;
+  /** When the timer started, UTC. */
+  started_at: string;
+  /** Set when stopping failed (overlap, too long): the timer is frozen at this moment until it is saved or discarded. Null while running. */
+  stopped_at: string | null;
+}
+
+export interface TimerStartIn {
+  /** Activity to time. */
+  activity_id: number;
+  /** Resume a timer from an earlier start (undoing a stop). Not in the future, at most 72 hours ago. Omit to start now. */
+  started_at?: string | null;
+}
+
+export interface TimerStopIn {
+  /** Optional note for the saved entry. */
+  note?: string | null;
+}
+
+export interface TimerSwitchIn {
+  /** Activity to time. */
+  activity_id: number;
 }
 
 export interface UserActivityCreate {
@@ -1612,6 +1766,42 @@ year: number;
  * @maximum 12
  */
 month: number;
+};
+
+export type GetCompanyBreakdownParams = {
+/**
+ * Calendar year, e.g. 2026.
+ * @minimum 2000
+ * @maximum 2100
+ */
+year: number;
+/**
+ * Calendar month, 1-12.
+ * @minimum 1
+ * @maximum 12
+ */
+month: number;
+};
+
+export type GetCompanyEvolutionParams = {
+/**
+ * Last month, calendar year.
+ * @minimum 2000
+ * @maximum 2100
+ */
+year: number;
+/**
+ * Last month, 1-12.
+ * @minimum 1
+ * @maximum 12
+ */
+month: number;
+/**
+ * How many months to return.
+ * @minimum 2
+ * @maximum 12
+ */
+months?: number;
 };
 
 export type ListTeamMembersParams = {

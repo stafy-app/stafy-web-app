@@ -4,8 +4,9 @@ import { ICONS, type IconName } from '@stafy/lib/icons'
 import { useTheme } from '@stafy/hooks/useTheme'
 import { useAuth } from '@stafy/hooks/useAuth'
 import { useProfile } from '@stafy/hooks/useProfile'
-import { getInitials } from '@stafy/utils/initials'
+import { getFullName, getInitials } from '@stafy/utils/initials'
 import type { ThemePreference } from '@stafy/lib/theme'
+import { startTour } from '@stafy/features/tour/tourStore'
 import type { WorkspaceMode } from '@stafy/utils/workspaceMode'
 
 const THEMES: { value: ThemePreference; label: string; icon: IconName }[] = [
@@ -60,7 +61,7 @@ export function UserMenu({
     }
   }, [open])
 
-  const fullName = profile ? [profile.first_name, profile.last_name].filter(Boolean).join(' ') : 'Se încarcă...'
+  const fullName = profile ? getFullName(profile) : 'Se încarcă...'
   const roleLabel = profile?.role === 'employee' ? 'Angajat' : profile?.role === 'admin' ? 'Admin platformă' : 'Manager'
   const settingsTo = mode === 'personal' ? '/me/profile' : '/settings'
 
@@ -122,6 +123,15 @@ export function UserMenu({
               Admin
             </Link>
           )}
+          <Item
+            icon={<ICONS.compass className="h-4 w-4" />}
+            onClick={() => {
+              setOpen(false)
+              startTour(mode === 'personal' ? 'personal' : 'company')
+            }}
+          >
+            Tur ghidat
+          </Item>
           <div aria-hidden className="mx-1.5 my-1 h-px bg-line-soft" />
           <div role="radiogroup" aria-label="Temă" className="flex h-9 items-center gap-2 pl-2.5 pr-1.5">
             <span className="flex-1 text-[13px] font-medium text-ink">Temă</span>

@@ -58,8 +58,11 @@ export function InfoTip({ text, size = 14, label }: InfoTipProps) {
           <span
             id={id}
             role="tooltip"
+            // Popover = top layer: it stays above a modal <dialog>, which no z-index can beat.
+            popover="manual"
+            ref={(el) => el?.showPopover()}
             style={{ left: placement.x, top: placement.y }}
-            className={`pointer-events-none fixed z-[1000] w-max max-w-60 rounded-lg bg-surface-2 px-2.5 py-2 text-left text-xs font-medium normal-case leading-snug tracking-normal whitespace-normal text-ink shadow-float ring-1 ring-line-soft transition-opacity duration-100 starting:opacity-0 ${
+            className={`pointer-events-none fixed inset-auto m-0 w-max overflow-visible border-0 max-w-60 rounded-lg bg-surface-2 px-2.5 py-2 text-left text-xs font-medium normal-case leading-snug tracking-normal whitespace-normal text-ink shadow-float ring-1 ring-line-soft transition-opacity duration-100 motion-reduce:transition-none starting:opacity-0 ${
               placement.below ? '-translate-x-1/2' : '-translate-x-1/2 -translate-y-full'
             }`}
           >

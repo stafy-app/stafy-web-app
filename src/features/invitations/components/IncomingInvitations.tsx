@@ -71,20 +71,17 @@ export function IncomingInvitations({ showQueryFeedback = true }: { showQueryFee
       {invitations.map((invitation) => (
         <div
           key={invitation.id}
-          className="animate-fade-slide-in rounded-[var(--radius-lg)] border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 p-4 shadow-[var(--shadow-sm)] sm:p-5"
+          className="animate-fade-slide-in rounded-lg border border-primary/30 bg-primary/5 p-4 shadow-[var(--shadow-sm)] sm:p-5"
         >
-          <div className="text-[14px] font-semibold text-[var(--color-ink)]">
+          <div className="text-[14px] font-semibold text-ink">
             Invitație de la {invitation.manager_name} · {invitation.company_name}
           </div>
-          <div className="mt-1 text-[13px] text-[var(--color-ink-soft)]">
+          <div className="mt-1 text-[13px] text-ink-soft">
             Dacă accepți, intri în echipa {invitation.company_name} și îți vezi imediat pontajele și tarifele de acolo.
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-[var(--color-ink-muted)]">
-            <span className="rounded-full bg-[var(--color-surface-2)] px-2 py-0.5">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-muted">
+            <span className="rounded-full bg-surface-2 px-2 py-0.5">
               Rol: {getInvitationRoleLabel(invitation.invited_role)}
-            </span>
-            <span className="rounded-full bg-[var(--color-surface-2)] px-2 py-0.5">
-              Funcție: {invitation.job_title_label ?? '—'}
             </span>
           </div>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">

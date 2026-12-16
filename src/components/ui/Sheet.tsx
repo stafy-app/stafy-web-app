@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
+import { prefersReducedMotion } from '@stafy/lib/motion'
 
 const SIZE = { sm: 'md:max-w-sm', md: 'md:max-w-lg', lg: 'md:max-w-2xl' } as const
 const EXIT_MS = { phone: 280, desktop: 170 }
@@ -9,6 +10,8 @@ interface SheetProps {
   open: boolean
   onClose: () => void
   title: string
+  /** Small node next to the title, usually an InfoTip. */
+  titleExtra?: ReactNode
   children: ReactNode
   footer?: ReactNode
   size?: keyof typeof SIZE
@@ -17,14 +20,13 @@ interface SheetProps {
 }
 
 const isPhone = () => window.matchMedia('(max-width: 767px)').matches
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * Bottom sheet on phones, centred dialog from `md` up. Built on the native `<dialog>`: focus is trapped, the rest of
  * the page is inert, Escape closes. On a phone the sheet can be dragged down by its handle or title to dismiss.
  * Keep passing `title`/`children` while `open` is false: the sheet stays mounted for its exit animation.
  */
-export function Sheet({ open, onClose, title, children, footer, size = 'md', tall }: SheetProps) {
+export function Sheet({ open, onClose, title, titleExtra, children, footer, size = 'md', tall }: SheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const drag = useRef<{ y: number; t: number; h: number } | null>(null)
 
@@ -84,7 +86,7 @@ export function Sheet({ open, onClose, title, children, footer, size = 'md', tal
       // A click that lands on the <dialog> itself (not its content) is a click on the backdrop.
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className={[
-        'frosted m-0 w-full max-w-full overflow-hidden border border-line p-0 text-ink',
+        'm-0 w-full max-w-full overflow-hidden border border-line bg-surface p-0 text-ink shadow-float-lg',
         'open:flex open:flex-col',
         // phone: pinned to the bottom, rounded on top
         'max-md:mt-auto max-md:max-h-[90dvh] max-md:translate-y-(--dy) max-md:rounded-t-[20px] max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)]',
@@ -109,7 +111,9 @@ export function Sheet({ open, onClose, title, children, footer, size = 'md', tal
       >
         <div aria-hidden="true" className="mx-auto mt-2 h-1 w-9 rounded-full bg-line md:hidden" />
         <div className="flex items-center gap-3 px-5 pb-1.5 pt-2.5">
-          <h2 className="flex-1 text-lg font-bold">{title}</h2>
+          <h2 className="text-lg font-bold">{title}</h2>
+          {titleExtra}
+          <span className="flex-1" />
           <button type="button" aria-label="Închide" onClick={onClose} className="btn btn-circle btn-ghost btn-sm">
             <X aria-hidden="true" className="size-4" />
           </button>

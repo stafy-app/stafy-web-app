@@ -18,7 +18,6 @@ const RENAMED_ACTIVITY_AFFECTED_QUERY_KEYS = [
   dashboardQueryKeys.company.all,
   employeeProfileQueryKeys.summary.all,
   employeeProfileQueryKeys.timeEntries.all,
-  personalWorkspaceQueryKeys.dashboard,
   personalWorkspaceQueryKeys.hourlyRates,
   reportQueryKeys.employee.all,
   teamQueryKeys.members.all,
@@ -48,6 +47,17 @@ export function useCreateActivity() {
 
   return useMutation({
     mutationFn: (data: ActivityCreateIn) => getActivities().createActivity(data),
+    onSuccess: () => {
+      invalidateActivityCatalogQueries(queryClient)
+    },
+  })
+}
+
+export function useDeleteActivity() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (activityId: number) => getActivities().deleteActivity(activityId),
     onSuccess: () => {
       invalidateActivityCatalogQueries(queryClient)
     },

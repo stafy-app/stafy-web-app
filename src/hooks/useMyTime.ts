@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { getDashboard } from '@stafy/api/generated/endpoints/dashboard/dashboard'
 import { getTimeEntries } from '@stafy/api/generated/endpoints/time-entries/time-entries'
 import { getSettings } from '@stafy/api/generated/endpoints/settings/settings'
 import type {
@@ -18,7 +17,6 @@ import { reportQueryKeys } from '@stafy/features/reports/queryKeys'
 import { teamQueryKeys } from '@stafy/features/team/queryKeys'
 
 const TIME_ENTRY_AFFECTED_QUERY_KEYS = [
-  personalWorkspaceQueryKeys.dashboard,
   employeeProfileQueryKeys.timeEntries.all,
   employeeProfileQueryKeys.rates.all,
   employeeProfileQueryKeys.monthlyHistory.all,
@@ -28,18 +26,10 @@ const TIME_ENTRY_AFFECTED_QUERY_KEYS = [
   dashboardQueryKeys.company.all,
 ] as const
 
-function invalidateTimeEntryQueries(queryClient: QueryClient) {
+export function invalidateTimeEntryQueries(queryClient: QueryClient) {
   for (const queryKey of TIME_ENTRY_AFFECTED_QUERY_KEYS) {
     void queryClient.invalidateQueries({ queryKey })
   }
-}
-
-export function useMyDashboard(enabled = true) {
-  return useQuery({
-    queryKey: personalWorkspaceQueryKeys.dashboard,
-    queryFn: () => getDashboard().getMyDashboard(),
-    enabled,
-  })
 }
 
 export function useCreateTimeEntry() {
@@ -51,8 +41,12 @@ export function useCreateTimeEntry() {
       invalidateTimeEntryQueries(queryClient)
       showToast('Pontaj salvat.')
     },
-    onError: () => {
-      showToast('Nu am putut salva pontajul.', { tone: 'danger' })
+    onError: (error) => {
+      const message =
+        getApiError(error)?.code === 'time_entry_overlap'
+          ? 'Intervalul se suprapune cu un alt pontaj al tău. Alege alt interval.'
+          : getCodedErrorMessage(error, 'Nu am putut salva pontajul.')
+      showToast(message, { tone: 'danger' })
     },
   })
 }
@@ -82,9 +76,28 @@ export function useDeleteTimeEntry() {
 
   return useMutation({
     mutationFn: (entryId: number) => getTimeEntries().deleteTimeEntry(entryId),
-    onSuccess: () => {
+    onSuccess: (_data, entryId) => {
       invalidateTimeEntryQueries(queryClient)
-      showToast('Pontaj șters.')
+      showToast('Pontaj șters.', {
+        action: {
+          label: 'Înapoi',
+          onClick: () => {
+            getTimeEntries()
+              .restoreTimeEntry(entryId)
+              .then(() => {
+                invalidateTimeEntryQueries(queryClient)
+                showToast('Pontaj restaurat.')
+              })
+              .catch((error) => {
+                const message =
+                  getApiError(error)?.code === 'time_entry_overlap'
+                    ? 'Între timp s-a făcut alt pontaj în acest interval, așa că nu l-am putut restaura.'
+                    : getCodedErrorMessage(error, 'Nu am putut restaura pontajul.')
+                showToast(message, { tone: 'danger' })
+              })
+          },
+        },
+      })
     },
     onError: () => {
       showToast('Nu am putut șterge pontajul.', { tone: 'danger' })
@@ -101,7 +114,6 @@ export function useMyHourlyRates() {
 
 function invalidateMyRatesAndDashboard(queryClient: QueryClient, employeeId?: number | null) {
   void queryClient.invalidateQueries({ queryKey: personalWorkspaceQueryKeys.hourlyRates })
-  void queryClient.invalidateQueries({ queryKey: personalWorkspaceQueryKeys.dashboard })
   if (employeeId !== undefined && employeeId !== null) {
     void queryClient.invalidateQueries({ queryKey: employeeProfileQueryKeys.rates.employee(employeeId) })
   }
@@ -117,14 +129,21 @@ export function useUpdateMyHourlyRate() {
   const { data: profile } = useProfile()
 
   return useMutation({
-    mutationFn: ({ activityId, hourlyRateGross }: { activityId: number; hourlyRateGross: string }) =>
-      getSettings().updateMyHourlyRate({ activity_id: activityId, hourly_rate_gross: hourlyRateGross }),
+    mutationFn: ({ activityId, hourlyRateGross, validFrom }: { activityId: number; hourlyRateGross: string; validFrom?: string }) =>
+      getSettings().updateMyHourlyRate({ activity_id: activityId, hourly_rate_gross: hourlyRateGross, valid_from: validFrom }),
     onSuccess: () => {
       invalidateMyRatesAndDashboard(queryClient, profile?.id)
+      invalidateTimeEntryQueries(queryClient)
       showToast('Tarif actualizat.')
     },
-    onError: () => {
-      showToast('Nu am putut actualiza tariful.', { tone: 'danger' })
+    onError: (error) => {
+      const code = getApiError(error)?.code
+      showToast(
+        code === 'rate_valid_from_in_future'
+            ? 'Data nu poate fi în viitor.'
+            : getCodedErrorMessage(error, 'Nu am putut actualiza tariful.'),
+        { tone: 'danger' },
+      )
     },
   })
 }

@@ -21,7 +21,7 @@ Admin shares the theme and inherits value changes; after each stage check `/admi
 
 ## Glass (`.stafy-glass`)
 
-Implemented as the `frosted` utility in `App.css` (DaisyUI already owns `.glass`). `--color-raised` (white light / `#1a2539` dark, `bg-raised`) is the selected-item surface in `Segmented`. The spotlight is not implemented.
+Implemented as the `frosted` utility in `App.css` (DaisyUI already owns `.glass`). `--color-raised` (white light / `#1a2539` dark, `bg-raised`) is the selected-item surface in `Segmented`. The cursor spotlight is built for glass (`--gx/--gy` from `src/lib/glassSpotlight.ts`, inside the `frosted` utility) and for KPI cards (`spotlight` utility).
 
 Everything that floats (command palette, menus, month picker, sheets, dialogs, tooltips, toasts, bottom nav): 68% surface colour + `backdrop-blur 24px saturate(180%)`, a faint top highlight gradient, 1 px inset hairline, long soft shadow, and a cursor-following spotlight (`--gx/--gy` set by one global `pointermove` listener on `.stafy-glass`). Fallbacks: `@supports not backdrop-filter` and `prefers-reduced-transparency` → opaque `--color-surface`.
 
@@ -46,7 +46,7 @@ Plan: one utility class in `App.css` (`@utility glass` or a plain class in the t
 | `KpiCards` | Card per figure with a mini chart under it (`KpiArea` cumulative curve with dashed projection, `KpiBars` per day, `KpiDays` day squares, `KpiMix` activity bar, `KpiPeople` overlapping avatars). Scrubbing: big number follows the pointer, returns to the month total on leave. |
 | Charts | Hand-rolled SVG in the prototype (`CoStackChart`, `CoHeatmap`, `CoLineChart`, `BarChart`, `EvoLineChart`): scrub/hover dims others and shows a floating card (`ChTip`/`BarTip`); draw-in animation; all off under reduced motion. App has `recharts` (HistoryTab only) + hand-rolled donut: decide per chart whether to keep Recharts or go hand-rolled (prototype behaviour, e.g. scrub-to-dim, is easier hand-rolled). |
 | Toast | Prototype toast supports **one or more actions** (e.g. "Anulează" = undo). App's `showToast` has no actions. Extend `lib/toast.ts` (undo pattern is used for cancel-invitation, suspend, delete entry, delete activity). Position/anatomy per `Toast-Spec.md`; glass look from `index.html`. |
-| Motion helpers | `AnimateIn`, `Stagger`, `CountUp`, `DrawPath`. CSS-first (keyframes + `animation-delay`); `CountUp` only where numbers are the hero. Everything gated by `prefers-reduced-motion`. |
+| Motion helpers | Built as CSS utilities (`page-in`, `item-in`, `fade-soft`, `grow-y`, `grow-x`, `draw`, `pop`, `chart-tip`, `hover-reveal`, `spotlight`) plus `useCountUp`; no `AnimateIn`/`Stagger`/`DrawPath` components. Originally: `AnimateIn`, `Stagger`, `CountUp`, `DrawPath`. CSS-first (keyframes + `animation-delay`); `CountUp` only where numbers are the hero. Everything gated by `prefers-reduced-motion`. |
 
 ## Cross-cutting UI rules (from README + JSX comments)
 

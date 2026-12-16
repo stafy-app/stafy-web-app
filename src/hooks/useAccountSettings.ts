@@ -6,7 +6,6 @@ import { auditQueryKeys } from '@stafy/features/audit/queryKeys'
 import { authQueryKeys } from '@stafy/features/auth/queryKeys'
 import { dashboardQueryKeys } from '@stafy/features/dashboard/queryKeys'
 import { employeeProfileQueryKeys } from '@stafy/features/employee-profile/queryKeys'
-import { personalWorkspaceQueryKeys } from '@stafy/features/personal-workspace/queryKeys'
 import { reportQueryKeys } from '@stafy/features/reports/queryKeys'
 import { teamQueryKeys } from '@stafy/features/team/queryKeys'
 import { useProfile } from '@stafy/hooks/useProfile'
@@ -21,7 +20,6 @@ export function useUpdateAccount() {
       void queryClient.invalidateQueries({ queryKey: authQueryKeys.profile })
       void queryClient.invalidateQueries({ queryKey: auditQueryKeys.all })
       void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.company.all })
-      void queryClient.invalidateQueries({ queryKey: personalWorkspaceQueryKeys.dashboard })
       void queryClient.invalidateQueries({ queryKey: reportQueryKeys.employee.all })
       void queryClient.invalidateQueries({ queryKey: teamQueryKeys.roster })
       void queryClient.invalidateQueries({ queryKey: teamQueryKeys.members.all })

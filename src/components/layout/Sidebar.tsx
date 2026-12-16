@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { Building2, Clock, MessageSquare, History, Home, Users, Mail, Download, Settings, Tags, User, ChevronLeft } from 'lucide-react'
+import { Building2, MessageSquare, History, Home, Users, Download, Settings, Tags, User, ChevronLeft, FileText } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import logoMark from '@stafy/assets/stafy_logo.svg'
 import { useProfile } from '@stafy/hooks/useProfile'
@@ -18,16 +18,15 @@ interface NavItem {
 const COMPANY_NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Acasă', icon: Home },
   { to: '/team', label: 'Echipă', icon: Users },
-  { to: '/invitations', label: 'Invitații', icon: Mail },
   { to: '/reports', label: 'Rapoarte', icon: Download },
+  { to: '/audit', label: 'Audit', icon: FileText },
   { to: '/settings', label: 'Setări', icon: Settings },
 ]
 
 const PERSONAL_NAV_ITEMS: NavItem[] = [
   { to: '/me', label: 'Acasă', icon: Home },
-  { to: '/me/attendance', label: 'Pontaj', icon: Clock },
-  { to: '/me/history', label: 'Istoric', icon: History },
   { to: '/me/rates', label: 'Tarife', icon: Tags },
+  { to: '/me/history', label: 'Istoric', icon: History },
   { to: '/me/profile', label: 'Setări', icon: User },
 ]
 
@@ -42,7 +41,7 @@ function WorkspaceSwitcher({ mode, onChange }: { mode: WorkspaceMode; onChange: 
     { value: 'personal', label: 'Personal', icon: User },
   ] as const
   return (
-    <div role="tablist" aria-label="Spațiu de lucru" className="relative mb-3.5 grid grid-cols-2 rounded-[10px] bg-ink/[0.06] p-[3px]">
+    <div data-tour="workspace" role="tablist" aria-label="Spațiu de lucru" className="relative mb-3.5 grid grid-cols-2 rounded-[10px] bg-ink/[0.06] p-[3px]">
       <span
         aria-hidden
         className={`absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-[7px] bg-raised shadow-seg ring-1 ring-ink/8 transition-transform duration-[260ms] ease-[var(--ease-out)] ${
@@ -70,6 +69,8 @@ function WorkspaceSwitcher({ mode, onChange }: { mode: WorkspaceMode; onChange: 
 
 function isActivePath(itemTo: string, pathname: string) {
   if (itemTo === '/' || itemTo === '/me') return pathname === itemTo
+  // Invitații is a tab of Echipă, not a nav item of its own.
+  if (itemTo === '/team' && pathname === '/invitations') return true
   return pathname === itemTo || pathname.startsWith(`${itemTo}/`)
 }
 
@@ -133,7 +134,7 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`sticky top-0 z-20 hidden h-screen flex-shrink-0 flex-col border-r border-[var(--color-line)] bg-[var(--color-surface)] py-5 transition-[width,padding] duration-[420ms] ease-[var(--ease-out)] md:flex ${
+      className={`sticky top-0 z-20 hidden h-screen flex-shrink-0 flex-col border-r border-line bg-surface py-5 transition-[width,padding] duration-[420ms] ease-[var(--ease-out)] md:flex ${
         collapsed ? 'w-[72px] px-[10px]' : 'w-[228px] px-[14px]'
       }`}
     >
@@ -149,7 +150,7 @@ export function Sidebar() {
         >
           <img src={logoMark} alt="Stafy" className="h-7 w-7 flex-shrink-0 rounded-[7px]" />
           <span
-            className={`overflow-hidden whitespace-nowrap text-[18px] font-bold text-[var(--color-ink)] transition-[max-width,opacity] duration-[300ms] ease-[var(--ease-out)] ${
+            className={`overflow-hidden whitespace-nowrap text-[18px] font-bold text-ink transition-[max-width,opacity] duration-[300ms] ease-[var(--ease-out)] ${
               collapsed ? 'max-w-0 opacity-0' : 'max-w-[120px] opacity-100'
             }`}
           >
@@ -161,10 +162,10 @@ export function Sidebar() {
           aria-label="Restrânge meniul"
           title="Restrânge meniul"
           onClick={() => setCollapsed(true)}
-          className={`flex flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[var(--radius-md)] border text-[var(--color-ink-soft)] transition-[opacity,background-color,color,width,height,border-width] duration-[220ms] ease-[var(--ease-out)] hover:bg-primary-soft hover:text-primary ${
+          className={`flex flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border text-ink-soft transition-[opacity,background-color,color,width,height,border-width] duration-[220ms] ease-[var(--ease-out)] hover:bg-primary-soft hover:text-primary ${
             collapsed
               ? 'pointer-events-none h-0 w-0 border-0 opacity-0'
-              : 'h-7 w-7 border-[var(--color-line)] bg-surface opacity-100'
+              : 'h-7 w-7 border-line bg-surface opacity-100'
           }`}
         >
           <ChevronLeft className="h-3.5 w-3.5" />
@@ -176,7 +177,7 @@ export function Sidebar() {
         aria-label="Extinde meniul"
         title="Extinde meniul"
         onClick={() => setCollapsed(false)}
-        className={`absolute -right-3 top-5 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-soft)] shadow-[var(--shadow-sm)] transition-[opacity,background-color,color] duration-[180ms] hover:bg-primary-soft hover:text-primary ${
+        className={`absolute -right-3 top-5 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink-soft shadow-[var(--shadow-sm)] transition-[opacity,background-color,color] duration-[180ms] hover:bg-primary-soft hover:text-primary ${
           collapsed ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
@@ -188,7 +189,7 @@ export function Sidebar() {
         <span
           ref={pillRef}
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 rounded-[var(--radius-md)] bg-ink/10 opacity-0 transition-[top,height,opacity] [transition-duration:520ms,520ms,300ms] ease-[var(--ease-out)] motion-reduce:transition-none"
+          className="pointer-events-none absolute inset-x-0 rounded-md bg-ink/10 opacity-0 transition-[top,height,opacity] [transition-duration:520ms,520ms,300ms] ease-[var(--ease-out)] motion-reduce:transition-none"
         />
         {navItems.map((item) => {
           const active = isActivePath(item.to, pathname)
@@ -200,12 +201,12 @@ export function Sidebar() {
               data-nav-to={item.to}
               aria-label={item.label}
               title={item.label}
-              className={`relative z-10 flex items-center rounded-[var(--radius-md)] text-[14px] font-medium no-underline transition-[color,background-color,padding,gap] [transition-duration:300ms,300ms,420ms,420ms] ease-[var(--ease-out)] ${
+              className={`relative z-10 flex items-center rounded-md text-[14px] font-medium no-underline transition-[color,background-color,padding,gap] [transition-duration:300ms,300ms,420ms,420ms] ease-[var(--ease-out)] ${
                 collapsed ? 'justify-center gap-0 px-0 py-[11px]' : 'gap-2.5 px-3 py-2.5'
               } ${
                 active
                   ? 'font-semibold text-ink'
-                  : 'text-[var(--color-ink-soft)] hover:bg-[var(--color-surface-2)]'
+                  : 'text-ink-soft hover:bg-surface-2'
               }`}
             >
               <Icon
@@ -229,7 +230,7 @@ export function Sidebar() {
           aria-label="Trimite feedback"
           title={collapsed ? 'Trimite feedback' : undefined}
           onClick={() => setFeedback((f) => ({ key: f.key + 1, open: true }))}
-          className={`mb-1.5 flex w-full cursor-pointer items-center gap-2.5 rounded-[var(--radius-md)] text-[13px] font-medium text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink ${
+          className={`mb-1.5 flex w-full cursor-pointer items-center gap-2.5 rounded-md text-[13px] font-medium text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink ${
             collapsed ? 'justify-center px-0 py-[9px]' : 'px-3 py-2'
           }`}
         >

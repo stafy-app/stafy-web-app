@@ -2,21 +2,19 @@ import { useState, type FormEvent } from 'react'
 import { AuthCard } from '@stafy/components/auth/AuthCard'
 import { AuthError } from '@stafy/components/auth/AuthError'
 import { AuthField } from '@stafy/components/auth/AuthField'
-import { AUTH_LEGEND, AUTH_SELECT, AUTH_SUBMIT } from '@stafy/components/auth/authStyles'
+import { AUTH_LINK } from '@stafy/components/auth/authStyles'
+import { useProfile } from '@stafy/hooks/useProfile'
+import { ICONS } from '@stafy/lib/icons'
+import { getFullName } from '@stafy/utils/initials'
+import { AUTH_SUBMIT } from '@stafy/components/auth/authStyles'
 import { useCompleteOnboarding } from '@stafy/hooks/useCompleteOnboarding'
-import { useCompanyJobTitles } from '@stafy/hooks/useCompanyJobTitles'
 import { useMyInvitations } from '@stafy/features/invitations/hooks/useInvitations'
 import { IncomingInvitations } from '@stafy/features/invitations/components/IncomingInvitations'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { getErrorMessage } from '@stafy/services/apiErrors'
 
-const OTHER_VALUE = '__other__'
-
 export default function OnboardingPage() {
   const { mutateAsync, isPending } = useCompleteOnboarding()
-  const jobTitlesQuery = useCompanyJobTitles()
-  const { data: jobTitlesData } = jobTitlesQuery
-  const jobTitles = jobTitlesData?.data ?? []
   const invitationsQuery = useMyInvitations()
   const { data: invitationsData } = invitationsQuery
   const hasInvitations = (invitationsData?.data ?? []).length > 0
@@ -28,31 +26,21 @@ export default function OnboardingPage() {
   const [organizationName, setOrganizationName] = useState('')
   const [city, setCity] = useState('')
   const [address, setAddress] = useState('')
-  // '' means "no explicit choice yet" — falls back to the first fetched option
-  // below rather than being synced via an effect.
-  const [jobTitleSelection, setJobTitleSelection] = useState('')
-  const [customJobTitle, setCustomJobTitle] = useState('')
+  const { data: profile } = useProfile()
+  const firstName = profile?.first_name?.trim()
+  const myName = profile ? `Spațiu - ${getFullName(profile)}` : ''
+  const canSubmit = organizationName.trim().length > 1 && city.trim().length > 1
   const [error, setError] = useState<string | null>(null)
-
-  const selectedJobTitle = jobTitleSelection || jobTitles[0]?.label || ''
-  const isOtherJobTitle = selectedJobTitle === OTHER_VALUE
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
 
-    const jobTitle = isOtherJobTitle ? customJobTitle.trim() : selectedJobTitle
-    if (!jobTitle) {
-      setError('Scrie ce funcție ai în organizație.')
-      return
-    }
-
     try {
       await mutateAsync({
-        organization_name: organizationName,
-        city,
-        address,
-        job_title: jobTitle,
+        organization_name: organizationName.trim(),
+        city: city.trim(),
+        address: address.trim() || undefined,
       })
     } catch {
       setError('Nu am putut salva datele. Încearcă din nou.')
@@ -77,19 +65,6 @@ export default function OnboardingPage() {
           isRetrying={invitationsQuery.isFetching}
         />
       )}
-      {jobTitlesQuery.isLoading && (
-        <QueryFeedback kind="loading" message="Se încarcă lista funcțiilor…" />
-      )}
-      {jobTitlesQuery.isError && (
-        <QueryFeedback
-          kind={jobTitlesData ? 'warning' : 'error'}
-          message={jobTitlesData
-            ? 'Nu am putut actualiza funcțiile. Sunt afișate ultimele date încărcate.'
-            : getErrorMessage(jobTitlesQuery.error, 'Nu am putut încărca funcțiile. Poți alege „Altceva”.')}
-          onRetry={() => void jobTitlesQuery.refetch()}
-          isRetrying={jobTitlesQuery.isFetching}
-        />
-      )}
       {hasInvitations && !wantsOwnCompany && (
         <p className="text-center text-[13px] text-[var(--color-ink-muted)]">
           Acceptă invitația de mai sus ca să intri direct în echipă.{' '}
@@ -103,80 +78,90 @@ export default function OnboardingPage() {
         </p>
       )}
       {showForm && <AuthCard
-        title="Completează profilul companiei"
-        subtitle="Spune-ne câteva lucruri despre organizația ta."
+        eyebrow={
+          <div className="animate-fade-slide-in mb-3 flex items-center gap-2 text-xs font-semibold text-ink-muted">
+            <span className="inline-flex items-center gap-1.5 text-success">
+              <ICONS.check size={13} aria-hidden="true" />
+              Cont creat
+            </span>
+            <span className="h-px w-[18px] bg-line" />
+            <span className="text-ink">Spațiul tău</span>
+          </div>
+        }
+        title={`Salut${firstName ? `, ${firstName}` : ''}! Cum se numește spațiul tău?`}
+        subtitle="Aici îți inviți echipa și ții pontajele. Tu ești administratorul lui."
         widthClass="max-w-[480px]"
       >
         {error && <AuthError message={error} />}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <AuthField
-            label="Numele organizației"
+            label="Nume companie sau spațiu de lucru"
             type="text"
             required
+            autoFocus
+            autoComplete="organization"
             value={organizationName}
             onChange={(event) => setOrganizationName(event.target.value)}
-            placeholder="Numele organizației"
+            placeholder="ex. Atelierul Popescu"
             delay={60}
           />
 
-          <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+          {/* No company? A name is enough; nothing is verified. */}
+          <div
+            className="animate-fade-slide-in -mt-1.5 flex items-start gap-2.5 rounded-xl bg-surface-2 px-3 py-2.5 text-xs leading-normal text-ink-soft"
+            style={{ animationDelay: '90ms' }}
+          >
+            <ICONS.info size={14} aria-hidden="true" className="mt-0.5 flex-none text-ink-muted" />
+            <span className="flex-1">
+              Nu ai firmă sau îl folosești doar pentru tine? Pune-ți numele. E doar o denumire pentru spațiul tău, nu
+              verificăm date despre companie.
+              {myName && organizationName.trim() !== myName && (
+                <>
+                  {' '}
+                  <button type="button" onClick={() => setOrganizationName(myName)} className={AUTH_LINK}>
+                    Folosește „{myName}”
+                  </button>
+                </>
+              )}
+            </span>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-[1fr_1.4fr] sm:gap-3">
             <AuthField
               label="Oraș"
               type="text"
               required
+              autoComplete="address-level2"
               value={city}
               onChange={(event) => setCity(event.target.value)}
-              placeholder="Orașul"
-              delay={100}
+              placeholder="București"
+              delay={120}
             />
             <AuthField
-              label="Adresă"
+              label={
+                <>
+                  Adresă <span className="font-normal text-ink-muted">· opțional</span>
+                </>
+              }
               type="text"
-              required
+              autoComplete="street-address"
               value={address}
               onChange={(event) => setAddress(event.target.value)}
-              placeholder="Strada și numărul"
-              delay={130}
+              placeholder="Str. Exemplu 10"
+              delay={150}
             />
           </div>
 
-          <fieldset className="fieldset animate-fade-slide-in" style={{ animationDelay: '170ms' }}>
-            <legend className={AUTH_LEGEND}>Funcția ta în organizație</legend>
-            <select
-              value={selectedJobTitle}
-              onChange={(event) => setJobTitleSelection(event.target.value)}
-              className={AUTH_SELECT}
-              disabled={jobTitlesQuery.isLoading}
-            >
-              {jobTitles.map((jobTitle) => (
-                <option key={jobTitle.id} value={jobTitle.label}>
-                  {jobTitle.label}
-                </option>
-              ))}
-              <option value={OTHER_VALUE}>Altceva</option>
-            </select>
-          </fieldset>
-
-          {isOtherJobTitle && (
-            <AuthField
-              label="Specifică funcția"
-              type="text"
-              required
-              value={customJobTitle}
-              onChange={(event) => setCustomJobTitle(event.target.value)}
-              placeholder="Funcția ta"
-              delay={0}
-            />
-          )}
+          <p className="text-xs text-ink-muted">Apar pe rapoartele lunare. Le poți schimba oricând din Setări.</p>
 
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isPending || !canSubmit}
             className={`${AUTH_SUBMIT} animate-fade-slide-in`}
-            style={{ animationDelay: '210ms' }}
+            style={{ animationDelay: '180ms' }}
           >
-            {isPending ? <span className="loading loading-spinner loading-sm" /> : 'Continuă'}
+            {isPending ? <span className="loading loading-spinner loading-sm" /> : 'Intră în Stafy'}
           </button>
         </form>
       </AuthCard>}

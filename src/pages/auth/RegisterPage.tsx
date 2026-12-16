@@ -1,23 +1,34 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearch } from '@tanstack/react-router'
-import { AuthCard } from '@stafy/components/auth/AuthCard'
 import { AuthError } from '@stafy/components/auth/AuthError'
 import { AuthField } from '@stafy/components/auth/AuthField'
+import { AuthHeading } from '@stafy/components/auth/AuthHeading'
+import { AuthPassword } from '@stafy/components/auth/AuthPassword'
+import { PasswordStrength } from '@stafy/components/auth/PasswordStrength'
 import { LegalConsentCheckbox } from '@stafy/components/auth/LegalConsentCheckbox'
 import { AUTH_LINK, AUTH_SUBMIT } from '@stafy/components/auth/authStyles'
 import { useAuth } from '@stafy/hooks/useAuth'
+import { ICONS } from '@stafy/lib/icons'
 
+// Two client-side steps on one route; the Firebase + backend account is created only at the last submit.
 export default function RegisterPage() {
   const { register } = useAuth()
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
+  const [step, setStep] = useState<1 | 2>(1)
   // Pre-filled from the invitation email's link (`/register?email=…`); still editable.
   const { email: invitedEmail } = useSearch({ from: '/_auth/register' })
   const [email, setEmail] = useState(() => invitedEmail ?? '')
   const [password, setPassword] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  function handleNext(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    setStep(2)
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -33,72 +44,94 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthCard title="Creează un cont" subtitle="45 de zile gratuit, cu toate funcțiile. Fără card.">
-      {error && <AuthError message={error} />}
+    <>
+      {step === 1 ? (
+        <>
+          <AuthHeading title="Creează-ți contul" subtitle="Gratuit 45 de zile, fără card." />
+          <form key="step1" onSubmit={handleNext} className="flex flex-col gap-3">
+            <AuthField
+              label="Email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="nume@companie.ro"
+              delay={60}
+            />
+            <AuthPassword
+              label="Parolă"
+              required
+              minLength={6}
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Minim 6 caractere"
+              hint={<PasswordStrength password={password} />}
+              delay={100}
+            />
+            <div className="animate-fade-slide-in" style={{ animationDelay: '140ms' }}>
+              <LegalConsentCheckbox checked={acceptedTerms} onChange={setAcceptedTerms} />
+            </div>
+            <button type="submit" className={`${AUTH_SUBMIT} animate-fade-slide-in`} style={{ animationDelay: '180ms' }}>
+              Continuă
+            </button>
+          </form>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            className="animate-fade-slide-in mb-3 inline-flex items-center gap-1 text-[13px] font-semibold text-ink-muted hover:text-ink"
+          >
+            <ICONS.chevronLeft size={14} aria-hidden="true" />
+            Înapoi
+          </button>
+          <AuthHeading title="Cum te cheamă?" subtitle="Așa te vor vedea colegii în echipă." />
+          {error && <AuthError message={error} />}
+          <form key="step2" onSubmit={handleSubmit} className="flex flex-col gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <AuthField
+                label="Prenume"
+                type="text"
+                required
+                autoFocus
+                autoComplete="given-name"
+                value={firstName}
+                onChange={(event) => setFirstName(event.target.value)}
+                placeholder="Prenumele tău"
+                delay={60}
+              />
+              <AuthField
+                label="Nume"
+                type="text"
+                required
+                autoComplete="family-name"
+                value={lastName}
+                onChange={(event) => setLastName(event.target.value)}
+                placeholder="Numele tău"
+                delay={90}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className={`${AUTH_SUBMIT} animate-fade-slide-in`}
+              style={{ animationDelay: '130ms' }}
+            >
+              {isSubmitting ? <span className="loading loading-spinner loading-sm" /> : 'Creează contul'}
+            </button>
+          </form>
+        </>
+      )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
-          <AuthField
-            label="Prenume"
-            type="text"
-            required
-            autoComplete="given-name"
-            value={firstName}
-            onChange={(event) => setFirstName(event.target.value)}
-            placeholder="Prenumele tău"
-            delay={60}
-          />
-          <AuthField
-            label="Nume"
-            type="text"
-            required
-            autoComplete="family-name"
-            value={lastName}
-            onChange={(event) => setLastName(event.target.value)}
-            placeholder="Numele tău"
-            delay={90}
-          />
-        </div>
-        <AuthField
-          label="Email"
-          type="email"
-          required
-          autoComplete="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="nume@companie.ro"
-          delay={130}
-        />
-        <AuthField
-          label="Parolă"
-          type="password"
-          required
-          minLength={6}
-          autoComplete="new-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          placeholder="Minim 6 caractere"
-          delay={170}
-        />
-        <div className="animate-fade-slide-in" style={{ animationDelay: '190ms' }}>
-          <LegalConsentCheckbox checked={acceptedTerms} onChange={setAcceptedTerms} />
-        </div>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className={`${AUTH_SUBMIT} animate-fade-slide-in`}
-          style={{ animationDelay: '210ms' }}
-        >
-          {isSubmitting ? <span className="loading loading-spinner loading-sm" /> : 'Creează un cont'}
-        </button>
-      </form>
-
-      <p className="text-center text-sm text-[var(--color-ink-muted)]">
+      <p className="mt-4 text-center text-sm text-ink-muted">
         Ai deja cont?{' '}
         <Link to="/login" className={AUTH_LINK}>
-          Autentificare
+          Intră în cont
         </Link>
       </p>
-    </AuthCard>
+    </>
   )
 }

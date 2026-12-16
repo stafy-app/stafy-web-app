@@ -208,6 +208,7 @@
   --shadow-float: var(--shadow-float);
   --shadow-float-lg: var(--shadow-float-lg);
   --shadow-hover: var(--shadow-hover);
+  --shadow-pop: var(--shadow-pop);
 }
 
 /* Translucent blurred surface (`frosted`; DaisyUI already owns the name `glass`) for anything that floats over the page: menus, sheets, dialogs, toasts, tooltips, bottom nav.
@@ -220,6 +221,14 @@
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
   box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px var(--glass-ring);
+
+  /* Soft light under the cursor: src/lib/glassSpotlight.ts sets --gx/--gy on the hovered surface. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    background:
+      radial-gradient(220px circle at var(--gx, -999px) var(--gy, -999px), color-mix(in srgb, var(--color-ink) 6%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--glass-shine) 0%, transparent 42%),
+      color-mix(in srgb, var(--color-surface) 68%, transparent);
+  }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     background: var(--color-surface);
@@ -250,6 +259,337 @@
   from {
     opacity: 0;
     translate: -50% 16px;
+  }
+}
+
+/* Page + chart motion, from the prototype's motion.jsx / chart CSS. Everything is inside `no-preference`, so reduced
+   motion shows the final state at once. Stagger by setting `animation-delay` inline. `draw` needs `pathLength="1"` on the path. */
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Page entrance as in the prototype: the page's own blocks fade up one after another (40 ms apart), table rows fade
+   in just after. The wrapper keeps no animation of its own; it only has to hold a single page root or the blocks directly. */
+@keyframes co-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@utility page-in {
+  @media (prefers-reduced-motion: no-preference) {
+    & > :only-child > *,
+    & > :not(:only-child) {
+      animation: co-in 380ms var(--ease-out) backwards;
+    }
+    & > :only-child > :nth-child(2),
+    & > :not(:only-child):nth-child(2) {
+      animation-delay: 40ms;
+    }
+    & > :only-child > :nth-child(3),
+    & > :not(:only-child):nth-child(3) {
+      animation-delay: 80ms;
+    }
+    & > :only-child > :nth-child(4),
+    & > :not(:only-child):nth-child(4) {
+      animation-delay: 120ms;
+    }
+    & > :only-child > :nth-child(5),
+    & > :not(:only-child):nth-child(5) {
+      animation-delay: 160ms;
+    }
+    & > :only-child > :nth-child(6),
+    & > :not(:only-child):nth-child(6) {
+      animation-delay: 200ms;
+    }
+    & > :only-child > :nth-child(n + 7),
+    & > :not(:only-child):nth-child(n + 7) {
+      animation-delay: 240ms;
+    }
+    & tbody tr {
+      animation: fade-in 320ms ease-out 140ms backwards;
+    }
+    & tbody tr:nth-child(2) {
+      animation-delay: 165ms;
+    }
+    & tbody tr:nth-child(3) {
+      animation-delay: 190ms;
+    }
+    & tbody tr:nth-child(4) {
+      animation-delay: 215ms;
+    }
+    & tbody tr:nth-child(5) {
+      animation-delay: 240ms;
+    }
+    & tbody tr:nth-child(n + 6) {
+      animation-delay: 265ms;
+    }
+  }
+}
+/* Clickable table row: faint wash, orange bar on the first cell, pointer. Put `group` on the row so its arrow/avatar can react. */
+@utility row-hover {
+  cursor: pointer;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 120ms;
+  }
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+  }
+  @media (hover: hover) {
+    &:hover > :first-child {
+      box-shadow: inset 2px 0 0 var(--color-primary);
+    }
+  }
+}
+@utility item-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: item-in 320ms var(--ease-out) backwards;
+  }
+}
+@utility fade-soft {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fade-in 420ms ease-out backwards;
+  }
+}
+@utility grow-y {
+  @media (prefers-reduced-motion: no-preference) {
+    transform-origin: bottom;
+    animation: grow-y 520ms var(--ease-out) backwards;
+  }
+}
+@utility grow-x {
+  @media (prefers-reduced-motion: no-preference) {
+    transform-origin: left;
+    animation: grow-x 600ms var(--ease-out) backwards;
+  }
+}
+@utility draw {
+  stroke-dasharray: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw 850ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+@utility pop {
+  @media (prefers-reduced-motion: no-preference) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop 320ms var(--ease-out) backwards;
+  }
+}
+
+/* Floating chart tooltip: fades in and glides between positions. */
+@utility chart-tip {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      left 140ms var(--ease-out),
+      top 140ms var(--ease-out);
+    animation: fade-in 140ms ease-out;
+  }
+}
+
+/* Running timer: a soft ring pulsing off the stop button, a dot that breathes, and a one-off flash of the bar. */
+@keyframes timer-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 30%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+@keyframes timer-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes timer-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  }
+}
+@utility timer-live {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: timer-ring 2.4s ease-out infinite;
+  }
+}
+@utility timer-dot {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: timer-dot 2s ease-in-out infinite;
+  }
+}
+@utility timer-flash {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: timer-flash 1.4s ease-out;
+  }
+}
+
+/* Phone "+": hops twice when nothing is logged today. Month swipe: the page slides in from the side it was dragged to. */
+@keyframes nudge-up {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-6px);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  72% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes swipe-l {
+  from {
+    opacity: 0.35;
+    transform: translateX(28px);
+  }
+}
+@keyframes swipe-r {
+  from {
+    opacity: 0.35;
+    transform: translateX(-28px);
+  }
+}
+@keyframes pop-down {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@utility nudge {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: nudge-up 900ms var(--ease-out) 700ms 2;
+  }
+}
+@utility swipe-l {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: swipe-l 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+@utility swipe-r {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: swipe-r 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+@utility pop-down {
+  transform-origin: top left;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pop-down 200ms var(--ease-out);
+  }
+}
+@utility drop-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: drop-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
+/* Soft light behind a chart: `glow-host` is the card, `.chart-glow` the chart inside it; lib/chartGlow.ts sets --gx/--gy and
+   `glow-on` on the card while the pointer is over the chart. Tint: data-glow="ink" on the chart, else the brand colour. */
+@utility glow-host {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms;
+    background: radial-gradient(180px circle at var(--gx, 50%) var(--gy, 50%), var(--glow-c, transparent), transparent 70%);
+  }
+  &.glow-on::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
+  }
+}
+
+/* Cursor-following soft light on a card; the component sets --mx/--my on pointermove. Tint with
+   [--spot-color:var(--color-primary)] [--spot-pct:6%]. Skipped on touch. */
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms;
+    background: radial-gradient(
+      180px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in srgb, var(--spot-color, var(--color-ink)) var(--spot-pct, 3.5%), transparent),
+      transparent 70%
+    );
+  }
+  &:hover::before {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* Hidden until its row/card is hovered or focused (the parent adds group-hover:opacity-100 etc.); on touch there is
+   no hover, so it stays half-visible instead of unreachable. */
+@utility hover-reveal {
+  opacity: 0;
+  @media (hover: none) {
+    opacity: 0.5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 180ms,
+      translate 220ms var(--ease-out);
   }
 }
 
@@ -512,4 +852,15 @@ html.theme-fading *:not(svg):not(svg *) {
     background-color 300ms ease,
     color 300ms ease,
     border-color 300ms ease !important;
+}
+
+/* Number fields hold money and hours: no hover spinner arrows. */
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }

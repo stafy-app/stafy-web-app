@@ -56,11 +56,6 @@ export function SubscriptionSection() {
           isRetrying={subscriptionQuery.isFetching}
         />
       )}
-      <div>
-        <h2 className="text-[16px] font-semibold text-[var(--color-ink)]">Abonament</h2>
-        <p className="text-[13px] text-[var(--color-ink-muted)]">Planul companiei tale și locurile folosite.</p>
-      </div>
-
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-[22px] font-semibold text-[var(--color-ink)]">
           {planLabel(subscription.plan_type)}

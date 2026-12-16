@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { getInvitations } from '@stafy/api/generated/endpoints/invitations/invitations'
-import type { InvitationIn } from '@stafy/api/generated/endpoints/index.schemas'
+import type { InvitationIn, InvitationOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { getApiError, getCodedErrorMessage } from '@stafy/services/apiErrors'
 import { showToast } from '@stafy/lib/toast'
 import { dashboardQueryKeys } from '@stafy/features/dashboard/queryKeys'
@@ -31,10 +31,10 @@ export function useSendInvitation() {
 
   return useMutation({
     mutationFn: (data: InvitationIn) => getInvitations().createInvitation(data),
-    onSuccess: () => {
+    onSuccess: (_result, invitation) => {
       void queryClient.invalidateQueries({ queryKey: invitationQueryKeys.sent })
       void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.company.all })
-      showToast('Invitație trimisă.')
+      showToast(`Invitație trimisă către ${invitation.invited_email}.`, { icon: 'send' })
     },
     onError: (error) => {
       showToast(invitationErrorMessage(error, 'Nu am putut trimite invitația.'), {
@@ -48,15 +48,14 @@ export function useResendInvitation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ invitationId }: { invitationId: string; wasExpired: boolean }) =>
-      getInvitations().resendInvitation(invitationId),
-    onSuccess: (_result, { wasExpired }) => {
+    mutationFn: (invitation: InvitationOut) => getInvitations().resendInvitation(invitation.id),
+    onSuccess: (_result, invitation) => {
       void queryClient.invalidateQueries({ queryKey: invitationQueryKeys.sent })
-      if (wasExpired) {
+      if (invitation.status === 'expired') {
         // Resending an expired invitation moves it back to pending.
         void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.company.all })
       }
-      showToast('Invitație retrimisă.')
+      showToast(`Invitație retrimisă către ${invitation.invited_email}.`, { tone: 'info', icon: 'send' })
     },
     onError: (error) => {
       showToast(invitationErrorMessage(error, 'Nu am putut retrimite invitația.'), {
@@ -66,18 +65,33 @@ export function useResendInvitation() {
   })
 }
 
+// Plain function, not a hook: the toast's Undo button outlives the component that cancelled.
+function restoreInvitation(queryClient: QueryClient, invitation: InvitationOut) {
+  getInvitations()
+    .restoreInvitation(invitation.id)
+    .then(() => {
+      void queryClient.invalidateQueries({ queryKey: invitationQueryKeys.sent })
+      void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.company.all })
+      showToast(`Invitația pentru ${invitation.invited_email} a fost refăcută.`)
+    })
+    .catch((error: unknown) => {
+      showToast(invitationErrorMessage(error, 'Nu am putut reface invitația.'), { tone: 'danger' })
+    })
+}
+
 export function useCancelInvitation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ invitationId }: { invitationId: string; wasPending: boolean }) =>
-      getInvitations().cancelInvitation(invitationId),
-    onSuccess: (_result, { wasPending }) => {
+    mutationFn: (invitation: InvitationOut) => getInvitations().cancelInvitation(invitation.id),
+    onSuccess: (_result, invitation) => {
       void queryClient.invalidateQueries({ queryKey: invitationQueryKeys.sent })
-      if (wasPending) {
-        void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.company.all })
-      }
-      showToast('Invitație anulată.')
+      void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.company.all })
+      showToast(`Invitația pentru ${invitation.invited_email} a fost anulată.`, {
+        tone: 'warning',
+        icon: 'close',
+        action: { label: 'Înapoi', onClick: () => restoreInvitation(queryClient, invitation) },
+      })
     },
     onError: (error) => {
       showToast(invitationErrorMessage(error, 'Nu am putut anula invitația.'), {

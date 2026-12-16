@@ -29,7 +29,7 @@ const createTimeEntry = (
       );
     }
   /**
- * @summary Correct a company member's time entry (start/stop only, manager/owner only)
+ * @summary Correct a time entry: your own, or any company member's for a manager/owner (start/stop; note on your own)
  */
 const updateTimeEntry = (
     entryId: number,
@@ -43,7 +43,7 @@ const updateTimeEntry = (
       );
     }
   /**
- * @summary Delete a time entry
+ * @summary Delete a time entry (own entry, or any entry of the company for a manager/owner)
  */
 const deleteTimeEntry = (
     entryId: number,
@@ -53,7 +53,19 @@ const deleteTimeEntry = (
     },
       );
     }
-  return {createTimeEntry,updateTimeEntry,deleteTimeEntry}};
+  /**
+ * @summary Undo a time entry delete, with its original rate
+ */
+const restoreTimeEntry = (
+    entryId: number,
+ ) => {
+      return api<TimeEntryOut>(
+      {url: `/api/v1/time-entries/${entryId}/restore`, method: 'POST'
+    },
+      );
+    }
+  return {createTimeEntry,updateTimeEntry,deleteTimeEntry,restoreTimeEntry}};
 export type CreateTimeEntryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTimeEntries>['createTimeEntry']>>>
 export type UpdateTimeEntryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTimeEntries>['updateTimeEntry']>>>
 export type DeleteTimeEntryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTimeEntries>['deleteTimeEntry']>>>
+export type RestoreTimeEntryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTimeEntries>['restoreTimeEntry']>>>
