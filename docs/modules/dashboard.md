@@ -82,6 +82,7 @@ No breadcrumb. The page owns no modal except the shared `InviteDialog`.
 One column, `max-width` 1280. Top row: the four key figures in a 2x2 grid beside the attention card
 (stacked on narrow screens). Then hours per day, then evolution next to the heatmap, then the team.
 
+- **Pay line:** the cumulative curve in `CumulativeChart` is revealed with the `reveal-x` clip-path utility, not `draw` (a dash-based reveal breaks under `vector-effect: non-scaling-stroke`).
 - **Key figures** reuse the shared cards in `src/components/kpi/KpiParts.tsx` (also used by the
   employee page): pay (cumulative curve plus projection), hours (per-day bars), average rate
   (activity mix and per-activity rate). The fourth card, people, is local: overlapping avatars with
@@ -91,7 +92,7 @@ One column, `max-width` 1280. Top row: the four key figures in a 2x2 grid beside
 - **Evolution:** SVG line with area fill, `Segmented` gross/hours and 6/12 months, detail card with
   the change vs the previous month.
 - **Heatmap:** primary-tinted cells scaled to the busiest cell, busiest weekday and peak hour below.
-- **Team:** table on desktop (activity mix bar, hours, average rate, gross), list rows on phone.
+- **Team:** table on desktop (activity mix bar, hours, average rate, gross; shared `TH`/`TD` from `components/ui/rows.ts`), list rows on phone.
 - Cards: `rounded-2xl border border-line-soft bg-surface`; chart details float in `ChartTip`.
 
 ---

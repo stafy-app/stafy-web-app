@@ -79,6 +79,7 @@ filter select, reset link, result count) then the table.
 
 - Desktop table columns: Angajat (avatar, name, "Manager"/"Owner"/"Inactiv" `SoftTag`, email), Tarife
   (activity names or "Fără tarif"), În firmă din, Ore · {month}, De plată (brut), chevron on hover.
+- Table cells use the shared `TH`/`TD` from `components/ui/rows.ts` (rules in `docs/ui-guidelines.md` Tables); rows are `row-hover` and open on Enter.
 - Phone: list rows (avatar, name + tags, email, gross + hours · month, chevron). Both are in the DOM and
   switched with `md:` classes.
 - Components: `features/team/components/{TeamToolbar,MembersTable}.tsx`, `components/ui/Avatar.tsx`.

@@ -74,6 +74,7 @@ Tab of Echipă; no nav item. Filters: search by email, status select with counts
 - `features/invitations/components/`: `InviteDialog` (a `Sheet`), `InvitationsTable` (desktop table with
   hover actions, phone list), `InvitationDetails` (a `Sheet`), `InvitationStatus` (`StatusDot`, the
   pending dot pulses).
+- The table uses the shared `TH`/`TD` from `components/ui/rows.ts` (`docs/ui-guidelines.md` Tables); row actions sit in `hover-reveal`.
 - Dates `dd.mm.yyyy`, relative days via `features/invitations/utils.ts`.
 
 ---

@@ -60,6 +60,8 @@ N/A — read-only.
 
 ## UI / Layout
 
+The desktop table uses the shared `TH`/`TD` from `components/ui/rows.ts` (`docs/ui-guidelines.md` Tables).
+
 One card: toolbar on top (search, action select, two date inputs, count), then the table or list. Empty state names the search text when there is one.
 
 ---
