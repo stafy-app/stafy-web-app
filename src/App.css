@@ -793,6 +793,15 @@
   }
 }
 
+/* iOS Safari zooms the page when a field under 16px gets focus (tap or autoFocus). Unlayered, so it beats the utilities (`text-sm`). */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* Lock page scroll behind an open modal <dialog> (Sheet). */
 html:has(dialog[open]) {
   overflow: hidden;

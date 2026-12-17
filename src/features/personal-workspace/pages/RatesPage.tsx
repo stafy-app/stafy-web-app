@@ -124,8 +124,8 @@ function RateSheet({ rate: r, own, onClose }: { rate: EmployeeActivityRateOut | 
       title={cur?.activity_name ?? ''}
       footer={
         own && cur ? (
-          <div className="flex items-center justify-between gap-2">
-            <button type="button" disabled={remove.isPending} className={`btn btn-ghost btn-sm text-error ${confirm ? 'bg-error/10' : ''}`} onClick={() => (confirm ? remove.mutate(cur.activity_id, { onSuccess: onClose }) : setConfirm(true))}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" disabled={remove.isPending} className={`btn btn-ghost btn-sm h-auto min-h-8 py-1 text-error ${confirm ? 'bg-error/10' : ''}`} onClick={() => (confirm ? remove.mutate(cur.activity_id, { onSuccess: onClose }) : setConfirm(true))}>
               {confirm ? 'Confirmă ștergerea activității' : 'Șterge activitatea'}
             </button>
             <button type="button" disabled={!changed || update.isPending} className="btn btn-primary btn-sm" onClick={() => update.mutate({ activityId: cur.activity_id, hourlyRateGross: String(v), validFrom: from }, { onSuccess: onClose })}>

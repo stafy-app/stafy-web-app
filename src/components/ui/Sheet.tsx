@@ -85,6 +85,8 @@ export function Sheet({ open, onClose, title, titleExtra, children, footer, size
       }}
       // A click that lands on the <dialog> itself (not its content) is a click on the backdrop.
       onClick={(e) => e.target === e.currentTarget && onClose()}
+      // Android back gesture closes the dialog natively (cancel can't be prevented without a recent tap): sync React, or it can't reopen.
+      onClose={() => open && onClose()}
       className={[
         'm-0 w-full max-w-full overflow-hidden border border-line bg-surface p-0 text-ink shadow-float-lg',
         'open:flex open:flex-col',
