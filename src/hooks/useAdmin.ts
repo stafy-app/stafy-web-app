@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { getAdmin } from '@stafy/api/generated/endpoints/admin/admin'
 import type {
   AdminCompanyNotesIn,
@@ -14,41 +14,43 @@ import type {
 } from '@stafy/api/generated/endpoints/index.schemas'
 import { showToast } from '@stafy/lib/toast'
 import { getCodedErrorMessage } from '@stafy/services/apiErrors'
+import { adminQueryKeys } from '@stafy/features/admin/queryKeys'
+import { announcementQueryKeys } from '@stafy/features/announcements/queryKeys'
 
 export function useAdminOverview() {
   return useQuery({
-    queryKey: ['admin', 'overview'],
+    queryKey: adminQueryKeys.overview,
     queryFn: () => getAdmin().getAdminOverview(),
   })
 }
 
 export function useAdminGrowth(params?: GetAdminGrowthParams) {
   return useQuery({
-    queryKey: ['admin', 'growth', params],
+    queryKey: adminQueryKeys.growth(params),
     queryFn: () => getAdmin().getAdminGrowth(params),
   })
 }
 
 export function useAdminInvitationFunnel() {
   return useQuery({
-    queryKey: ['admin', 'invitations-funnel'],
+    queryKey: adminQueryKeys.invitationFunnel,
     queryFn: () => getAdmin().getAdminInvitationsFunnel(),
   })
 }
 
 export function useAdminActivity(params?: GetAdminActivityParams) {
   return useQuery({
-    queryKey: ['admin', 'activity', params],
+    queryKey: adminQueryKeys.activity(params),
     queryFn: () => getAdmin().getAdminActivity(params),
   })
 }
 
-const ADMIN_COMPANIES_KEY = ['admin', 'companies']
-const ADMIN_COMPANIES_SUMMARY_KEY = ['admin', 'companies-summary']
+const ADMIN_COMPANIES_KEY = adminQueryKeys.companies.all
+const ADMIN_COMPANIES_SUMMARY_KEY = adminQueryKeys.companies.summary
 
 export function useAdminCompanies(params?: ListAdminCompaniesParams) {
   return useQuery({
-    queryKey: [...ADMIN_COMPANIES_KEY, params],
+    queryKey: adminQueryKeys.companies.list(params),
     queryFn: () => getAdmin().listAdminCompanies(params),
     placeholderData: keepPreviousData,
   })
@@ -56,14 +58,14 @@ export function useAdminCompanies(params?: ListAdminCompaniesParams) {
 
 export function useAdminCompaniesSummary() {
   return useQuery({
-    queryKey: ADMIN_COMPANIES_SUMMARY_KEY,
+    queryKey: adminQueryKeys.companies.summary,
     queryFn: () => getAdmin().getAdminCompaniesSummary(),
   })
 }
 
 export function useAdminCompany(companyId: number | null) {
   return useQuery({
-    queryKey: ['admin', 'company', companyId],
+    queryKey: adminQueryKeys.company(companyId),
     queryFn: () => getAdmin().getAdminCompany(companyId as number),
     enabled: companyId !== null,
   })
@@ -71,7 +73,7 @@ export function useAdminCompany(companyId: number | null) {
 
 export function useAdminCompanyMembers(companyId: number | null, params?: ListAdminCompanyMembersParams) {
   return useQuery({
-    queryKey: ['admin', 'company-members', companyId, params],
+    queryKey: adminQueryKeys.companyMembers.list(companyId, params),
     queryFn: () => getAdmin().listAdminCompanyMembers(companyId as number, params),
     enabled: companyId !== null,
     placeholderData: keepPreviousData,
@@ -84,7 +86,7 @@ export function useAdminSetCompanyNotes(companyId: number) {
   return useMutation({
     mutationFn: (data: AdminCompanyNotesIn) => getAdmin().setAdminCompanyNotes(companyId, data),
     onSuccess: (detail) => {
-      queryClient.setQueryData(['admin', 'company', companyId], detail)
+      queryClient.setQueryData(adminQueryKeys.company(companyId), detail)
       showToast('Nota și etichetele au fost salvate.')
     },
     onError: (error) => {
@@ -99,8 +101,9 @@ export function useAdminSetCompanyRestriction(companyId: number) {
   return useMutation({
     mutationFn: (data: AdminCompanyRestrictionIn) => getAdmin().setAdminCompanyRestriction(companyId, data),
     onSuccess: (detail) => {
-      queryClient.setQueryData(['admin', 'company', companyId], detail)
+      queryClient.setQueryData(adminQueryKeys.company(companyId), detail)
       queryClient.invalidateQueries({ queryKey: ADMIN_COMPANIES_KEY })
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.companySubscription(companyId) })
       showToast(detail.restriction ? 'Restricția a fost aplicată.' : 'Restricția a fost ridicată.')
     },
     onError: (error) => {
@@ -116,7 +119,7 @@ export function useAdminSetUserBlocked(companyId: number) {
     mutationFn: ({ userId, blocked, data }: { userId: number; blocked: boolean; data: AdminUserActionIn }) =>
       blocked ? getAdmin().blockAdminUser(userId, data) : getAdmin().unblockAdminUser(userId, data),
     onSuccess: (_result, { blocked }) => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'company-members', companyId] })
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.companyMembers.company(companyId) })
       showToast(blocked ? 'Contul a fost blocat.' : 'Contul a fost deblocat.')
     },
     onError: (error) => {
@@ -125,11 +128,15 @@ export function useAdminSetUserBlocked(companyId: number) {
   })
 }
 
-const ADMIN_ANNOUNCEMENTS_KEY = ['admin', 'announcements']
+function invalidateAdminAnnouncementQueries(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: adminQueryKeys.announcements })
+  void queryClient.invalidateQueries({ queryKey: announcementQueryKeys.active })
+  void queryClient.invalidateQueries({ queryKey: announcementQueryKeys.public })
+}
 
 export function useAdminAnnouncements() {
   return useQuery({
-    queryKey: ADMIN_ANNOUNCEMENTS_KEY,
+    queryKey: adminQueryKeys.announcements,
     queryFn: () => getAdmin().listAdminAnnouncements(),
   })
 }
@@ -141,8 +148,7 @@ export function useAdminSaveAnnouncement() {
     mutationFn: ({ id, data }: { id: number | null; data: AnnouncementIn }) =>
       id === null ? getAdmin().createAdminAnnouncement(data) : getAdmin().updateAdminAnnouncement(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ADMIN_ANNOUNCEMENTS_KEY })
-      queryClient.invalidateQueries({ queryKey: ['announcements', 'active'] })
+      invalidateAdminAnnouncementQueries(queryClient)
       showToast('Anunțul a fost salvat.')
     },
     onError: (error) => {
@@ -158,8 +164,7 @@ export function useAdminSetAnnouncementStatus() {
     mutationFn: ({ id, status }: { id: number; status: AnnouncementPatchInStatus }) =>
       getAdmin().updateAdminAnnouncement(id, { status }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ADMIN_ANNOUNCEMENTS_KEY })
-      queryClient.invalidateQueries({ queryKey: ['announcements', 'active'] })
+      invalidateAdminAnnouncementQueries(queryClient)
     },
     onError: (error) => {
       showToast(getCodedErrorMessage(error, 'Nu am putut schimba starea anunțului.'), { tone: 'danger' })
@@ -173,8 +178,7 @@ export function useAdminDeleteAnnouncement() {
   return useMutation({
     mutationFn: (id: number) => getAdmin().deleteAdminAnnouncement(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ADMIN_ANNOUNCEMENTS_KEY })
-      queryClient.invalidateQueries({ queryKey: ['announcements', 'active'] })
+      invalidateAdminAnnouncementQueries(queryClient)
       showToast('Anunțul a fost șters.')
     },
     onError: (error) => {
@@ -185,7 +189,7 @@ export function useAdminDeleteAnnouncement() {
 
 export function useAdminCompanySubscription(companyId: number | null) {
   return useQuery({
-    queryKey: ['admin', 'company-subscription', companyId],
+    queryKey: adminQueryKeys.companySubscription(companyId),
     queryFn: () => getAdmin().getAdminCompanySubscription(companyId as number),
     enabled: companyId !== null,
   })
@@ -193,7 +197,7 @@ export function useAdminCompanySubscription(companyId: number | null) {
 
 export function useAdminSubscriptionEvents(companyId: number | null) {
   return useQuery({
-    queryKey: ['admin', 'company-subscription-events', companyId],
+    queryKey: adminQueryKeys.companySubscriptionEvents(companyId),
     queryFn: () => getAdmin().listAdminCompanySubscriptionEvents(companyId as number),
     enabled: companyId !== null,
   })
@@ -206,8 +210,9 @@ export function useAdminSetSubscription(companyId: number) {
     mutationFn: (data: AdminSubscriptionChangeIn) =>
       getAdmin().changeAdminCompanySubscription(companyId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'company-subscription', companyId] })
-      queryClient.invalidateQueries({ queryKey: ['admin', 'company-subscription-events', companyId] })
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.companySubscription(companyId) })
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.companySubscriptionEvents(companyId) })
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.company(companyId) })
       queryClient.invalidateQueries({ queryKey: ADMIN_COMPANIES_KEY })
       queryClient.invalidateQueries({ queryKey: ADMIN_COMPANIES_SUMMARY_KEY })
       showToast('Planul companiei a fost actualizat.')

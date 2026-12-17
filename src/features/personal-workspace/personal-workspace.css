@@ -1,0 +1,64 @@
+/* Timer, phone "+" nudge, month swipe, picker pop. Keyframes only; the classes that run them are `motion-safe:animate-[…]` in the components. */
+/* Running timer: a soft ring pulsing off the stop button, a dot that breathes, and a one-off flash of the bar. */
+@keyframes timer-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 30%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+@keyframes timer-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes timer-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  }
+}
+/* Phone "+": hops twice when nothing is logged today. Month swipe: the page slides in from the side it was dragged to. */
+@keyframes nudge-up {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-6px);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  72% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes swipe-l {
+  from {
+    opacity: 0.35;
+    transform: translateX(28px);
+  }
+}
+@keyframes swipe-r {
+  from {
+    opacity: 0.35;
+    transform: translateX(-28px);
+  }
+}
+@keyframes pop-down {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+

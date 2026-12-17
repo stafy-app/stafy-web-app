@@ -4,7 +4,7 @@ import { LogOut } from 'lucide-react'
 import { ICONS, type IconName } from '@stafy/lib/icons'
 import { useAuth } from '@stafy/hooks/useAuth'
 import { useProfile } from '@stafy/hooks/useProfile'
-import { ThemeToggleButton } from '@stafy/components/layout/ThemeToggle'
+import { DayNightSwitch } from '@stafy/features/seasonal/components/DayNightSwitch'
 
 interface AdminNavItem {
   to: string
@@ -24,6 +24,7 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { to: '/admin/companies', label: 'Companii', icon: 'building' },
       { to: '/admin/announcements', label: 'Anunțuri', icon: 'megaphone' },
+      { to: '/admin/seasons', label: 'Sezoane', icon: 'snowflake' },
     ],
   },
   {
@@ -85,7 +86,7 @@ export function AdminSidebar() {
           <span className="text-[13px] font-medium text-[var(--color-primary)]">Admin</span>
         </div>
         <div className="flex items-center gap-1">
-          <ThemeToggleButton />
+          <DayNightSwitch area="admin" />
           <button
             type="button"
             onClick={() => logout()}

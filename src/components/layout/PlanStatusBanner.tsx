@@ -1,15 +1,46 @@
 import { useMySubscription } from '@stafy/hooks/useSubscription'
 import { formatPlanDate } from '@stafy/utils/planLabels'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 /**
  * Persistent plan warning under the topbar for owners/managers (the query is disabled for anyone
  * else, so employees and admins never see it). Read-only wins over "expiring soon".
  */
 export function PlanStatusBanner() {
-  const { data: subscription } = useMySubscription()
+  const subscriptionQuery = useMySubscription()
+  const subscription = subscriptionQuery.data
 
+  if (subscriptionQuery.isError && !subscription) {
+    return (
+      <QueryFeedback
+        kind="warning"
+        message={getErrorMessage(subscriptionQuery.error, 'Nu am putut verifica starea abonamentului.')}
+        onRetry={() => void subscriptionQuery.refetch()}
+        isRetrying={subscriptionQuery.isFetching}
+      />
+    )
+  }
   if (!subscription) return null
 
+  if (subscriptionQuery.isError) {
+    return (
+      <>
+        <QueryFeedback
+          kind="warning"
+          message="Nu am putut actualiza starea abonamentului. Sunt afișate ultimele date încărcate."
+          onRetry={() => void subscriptionQuery.refetch()}
+          isRetrying={subscriptionQuery.isFetching}
+        />
+        {renderPlanWarning(subscription)}
+      </>
+    )
+  }
+
+  return renderPlanWarning(subscription)
+}
+
+function renderPlanWarning(subscription: NonNullable<ReturnType<typeof useMySubscription>['data']>) {
   if (subscription.restriction === 'read_only') {
     return (
       <div role="alert" className="alert alert-error rounded-none text-sm">

@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from '@tanstack/react-router'
-import { FullscreenSpinner } from '@stafy/components/layout/FullscreenSpinner'
+import { FullscreenLoader } from '@stafy/components/layout/FullscreenLoader'
 import { AuthShell } from '@stafy/components/auth/AuthShell'
 import { useAuth } from '@stafy/hooks/useAuth'
 
@@ -11,7 +11,7 @@ export function CompleteRegistrationLayout() {
   const { authResolved, firebaseUser } = useAuth()
 
   if (!authResolved) {
-    return <FullscreenSpinner />
+    return <FullscreenLoader />
   }
 
   if (!firebaseUser) {

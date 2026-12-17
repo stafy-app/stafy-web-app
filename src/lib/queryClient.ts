@@ -1,5 +1,6 @@
 import { MutationCache, QueryClient } from '@tanstack/react-query'
 import { getApiError } from '@stafy/services/apiErrors'
+import { subscriptionQueryKeys } from '@stafy/features/subscription/queryKeys'
 
 export const queryClient = new QueryClient({
   // Any write can come back 403 `plan_read_only` once a plan lapses in another tab/session. The
@@ -10,7 +11,7 @@ export const queryClient = new QueryClient({
     onError: (error) => {
       const code = getApiError(error)?.code
       if (code === 'plan_read_only' || code === 'company_restricted') {
-        void queryClient.invalidateQueries({ queryKey: ['subscription', 'me'] })
+        void queryClient.invalidateQueries({ queryKey: subscriptionQueryKeys.mine })
       }
     },
   }),

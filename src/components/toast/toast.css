@@ -1,0 +1,67 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes toast-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes toast-timebar {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  .animate-toast-in {
+    animation: toast-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-toast-out {
+    animation: toast-out 200ms ease-out both;
+  }
+
+  /* Phone: the toast is a pill sliding down from above the screen edge. */
+  @keyframes toast-pill-in {
+    from {
+      opacity: 0;
+      transform: translateY(-140%) scale(0.96);
+    }
+  }
+
+  @keyframes toast-pill-out {
+    to {
+      opacity: 0;
+      transform: translateY(-120%) scale(0.96);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .animate-toast-in {
+      animation: toast-pill-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .animate-toast-out {
+      animation: toast-pill-out 220ms ease-in both;
+    }
+  }
+}

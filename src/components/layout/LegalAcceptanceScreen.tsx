@@ -7,6 +7,7 @@ import { AuthShell } from '@stafy/components/auth/AuthShell'
 import { LegalConsentCheckbox } from '@stafy/components/auth/LegalConsentCheckbox'
 import { AUTH_LINK, AUTH_SUBMIT } from '@stafy/components/auth/authStyles'
 import { useAuth } from '@stafy/hooks/useAuth'
+import { authQueryKeys } from '@stafy/features/auth/queryKeys'
 
 // Shown by `SessionGate` instead of the app while `profile.needs_legal_acceptance` is true: an
 // account created before acceptance existed, or one that accepted an older Terms/Privacy version
@@ -17,7 +18,7 @@ export function LegalAcceptanceScreen() {
   const [accepted, setAccepted] = useState(false)
   const accept = useMutation({
     mutationFn: () => getUsers().acceptLegalTerms({ accept_terms: true }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profile'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authQueryKeys.profile }),
   })
 
   function handleSubmit(event: FormEvent) {

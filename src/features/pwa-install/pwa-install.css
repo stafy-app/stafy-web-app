@@ -1,0 +1,32 @@
+/* Install sheet motion. */
+@keyframes install-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.04);
+  }
+}
+@keyframes install-glow {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+/* The install sheet's steps light up one after another when the button can't install directly. */
+@keyframes install-step {
+  30% {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+}
+@keyframes install-num {
+  35% {
+    transform: scale(1.18);
+  }
+}
+

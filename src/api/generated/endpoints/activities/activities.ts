@@ -54,7 +54,19 @@ const updateActivity = (
     },
       );
     }
-  return {listActivities,createActivity,updateActivity}};
+  /**
+ * @summary Delete an unused company activity
+ */
+const deleteActivity = (
+    activityId: number,
+ ) => {
+      return api<void>(
+      {url: `/api/v1/activities/${activityId}`, method: 'DELETE'
+    },
+      );
+    }
+  return {listActivities,createActivity,updateActivity,deleteActivity}};
 export type ListActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getActivities>['listActivities']>>>
 export type CreateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getActivities>['createActivity']>>>
 export type UpdateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getActivities>['updateActivity']>>>
+export type DeleteActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getActivities>['deleteActivity']>>>

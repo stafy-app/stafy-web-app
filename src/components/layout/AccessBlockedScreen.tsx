@@ -10,11 +10,11 @@ export function AccessBlockedScreen({ message }: AccessBlockedScreenProps) {
   const { logout } = useAuth()
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--color-page)] p-6">
-      <div className="card w-full max-w-sm bg-[var(--color-surface)] text-center shadow-sm">
+    <div className="flex min-h-screen items-center justify-center bg-page p-6">
+      <div className="card w-full max-w-sm bg-surface text-center shadow-sm">
         <div className="card-body items-center gap-3">
-          <h1 className="text-lg font-semibold text-[var(--color-ink)]">Acces restricționat</h1>
-          <p className="text-sm text-[var(--color-ink-muted)]">{message}</p>
+          <h1 className="text-lg font-semibold text-ink">Acces restricționat</h1>
+          <p className="text-sm text-ink-muted">{message}</p>
           <button type="button" className="btn btn-sm btn-outline mt-2" onClick={() => void logout()}>
             Deconectează-te
           </button>

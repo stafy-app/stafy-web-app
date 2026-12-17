@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { AnnouncementCard } from '@stafy/components/shared/AnnouncementCard'
 import { useActiveAnnouncements, useDismissAnnouncement } from '@stafy/hooks/useAnnouncements'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 /**
  * Platform announcements as a modal over the whole app, one at a time, most severe first. Severity is
@@ -9,13 +11,28 @@ import { useActiveAnnouncements, useDismissAnnouncement } from '@stafy/hooks/use
  * the page is reloaded, which is also all a `critical` one allows.
  */
 export function AnnouncementModal() {
-  const { data } = useActiveAnnouncements()
+  const announcementsQuery = useActiveAnnouncements()
+  const { data } = announcementsQuery
   const dismiss = useDismissAnnouncement()
   const [closedIds, setClosedIds] = useState<number[]>([])
 
   const queue = (data?.data ?? []).filter((announcement) => !closedIds.includes(announcement.id))
   const current = queue[0]
   const currentId = current?.id
+  const queryFeedback = announcementsQuery.isError ? (
+    <div className="fixed inset-x-0 top-0 z-30 px-4 pt-3 sm:px-6">
+      <div className="mx-auto max-w-[1280px]">
+        <QueryFeedback
+          kind="warning"
+          message={data
+            ? 'Nu am putut actualiza anunțurile. Sunt afișate ultimele date încărcate.'
+            : getErrorMessage(announcementsQuery.error, 'Nu am putut verifica anunțurile active.')}
+          onRetry={() => void announcementsQuery.refetch()}
+          isRetrying={announcementsQuery.isFetching}
+        />
+      </div>
+    </div>
+  ) : null
 
   function closeForNow() {
     if (currentId !== undefined) setClosedIds((ids) => [...ids, currentId])
@@ -30,10 +47,14 @@ export function AnnouncementModal() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [currentId])
 
-  if (!current) return null
+  if (!current) {
+    return queryFeedback
+  }
 
   return (
-    <div className="modal modal-open modal-middle" role="dialog" aria-modal="true" aria-labelledby="announcement-title">
+    <>
+      {queryFeedback}
+      <div className="modal modal-open modal-middle" role="dialog" aria-modal="true" aria-labelledby="announcement-title">
       <div className="modal-box w-11/12 max-w-xl bg-transparent p-0 shadow-none">
         <AnnouncementCard
           kind={current.kind}
@@ -50,6 +71,7 @@ export function AnnouncementModal() {
         />
       </div>
       <div className="modal-backdrop" onClick={closeForNow} />
-    </div>
+      </div>
+    </>
   )
 }

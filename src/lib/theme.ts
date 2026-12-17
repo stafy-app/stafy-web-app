@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from '@stafy/lib/motion'
 // Light/dark theme store. The DaisyUI themes are "stafy" and "stafy-dark" (src/App.css); the active one is
 // the data-theme attribute on <html>. The same resolve logic runs inline in index.html before first paint
 // (no flash) — keep the storage key and theme names in sync with it.
@@ -6,6 +7,8 @@ export type ResolvedTheme = 'light' | 'dark'
 
 const STORAGE_KEY = 'stafy-theme'
 const THEME_NAMES: Record<ResolvedTheme, string> = { light: 'stafy', dark: 'stafy-dark' }
+// The page colour (`--color-page`), for the installed app's title bar and the phone's browser bar.
+const CHROME_COLORS: Record<ResolvedTheme, string> = { light: '#f5f6f8', dark: '#0a1120' }
 
 const listeners = new Set<() => void>()
 
@@ -34,7 +37,9 @@ export function getThemePreference(): ThemePreference {
 }
 
 function applyTheme() {
-  document.documentElement.dataset.theme = THEME_NAMES[getResolvedTheme()]
+  const resolved = getResolvedTheme()
+  document.documentElement.dataset.theme = THEME_NAMES[resolved]
+  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')?.setAttribute('content', CHROME_COLORS[resolved])
 }
 
 function notify() {
@@ -83,7 +88,7 @@ export function setThemePreference(next: ThemePreference, origin?: ThemeOrigin) 
     applyTheme()
     notify()
   }
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reduceMotion = prefersReducedMotion()
   if (reduceMotion || getResolvedTheme() === before) change()
   else if (origin && typeof document.startViewTransition === 'function') revealTheme(origin, change)
   else fadeTheme(change)

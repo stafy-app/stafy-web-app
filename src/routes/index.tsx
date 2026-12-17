@@ -1,31 +1,33 @@
-import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import { AppLayout } from '@stafy/layouts/AppLayout'
 import { AuthLayout } from '@stafy/layouts/AuthLayout'
 import { AdminLayout } from '@stafy/layouts/AdminLayout'
 import { OnboardingLayout } from '@stafy/layouts/OnboardingLayout'
 import { CompleteRegistrationLayout } from '@stafy/layouts/CompleteRegistrationLayout'
-import DashboardPage from '@stafy/pages/dashboard/DashboardPage'
-import TeamPage from '@stafy/pages/team/TeamPage'
-import EmployeeProfilePage from '@stafy/pages/team/EmployeeProfilePage'
-import MyDashboardPage from '@stafy/pages/me/MyDashboardPage'
-import MyAttendancePage from '@stafy/pages/me/MyAttendancePage'
-import MyHistoryPage from '@stafy/pages/me/MyHistoryPage'
-import MyRatesPage from '@stafy/pages/me/MyRatesPage'
-import MyProfilePage from '@stafy/pages/me/MyProfilePage'
-import InvitationsPage from '@stafy/pages/invitations/InvitationsPage'
-import ReportsPage from '@stafy/pages/reports/ReportsPage'
-import SettingsPage from '@stafy/pages/settings/SettingsPage'
+import DashboardPage from '@stafy/features/dashboard/pages/DashboardPage'
+import { TeamPeoplePage, TeamInvitationsPage } from '@stafy/features/team/pages/TeamPage'
+import EmployeeProfilePage from '@stafy/features/employee-profile/pages/EmployeePage'
+import HomePage from '@stafy/features/personal-workspace/pages/HomePage'
+import HistoryPage from '@stafy/features/personal-workspace/pages/HistoryPage'
+import RatesPage from '@stafy/features/personal-workspace/pages/RatesPage'
+import { PersonalSettingsPage } from '@stafy/features/settings/pages/SettingsPage'
+import ReportsPage from '@stafy/features/reports/pages/ReportsPage'
+import SettingsPage from '@stafy/features/settings/pages/SettingsPage'
+import AuditPage from '@stafy/features/audit/pages/AuditPage'
 import AdminOverviewPage from '@stafy/pages/admin/AdminOverviewPage'
 import AdminCompaniesPage from '@stafy/pages/admin/AdminCompaniesPage'
 import AdminAuditPage from '@stafy/pages/admin/AdminAuditPage'
 import AdminInfraPage from '@stafy/pages/admin/AdminInfraPage'
 import AdminAnnouncementsPage from '@stafy/pages/admin/AdminAnnouncementsPage'
+import AdminSeasonsPage from '@stafy/features/seasonal/pages/AdminSeasonsPage'
 import AdminAccountPage from '@stafy/pages/admin/AdminAccountPage'
+import ForgotPasswordPage from '@stafy/pages/auth/ForgotPasswordPage'
 import LoginPage from '@stafy/pages/auth/LoginPage'
 import RegisterPage from '@stafy/pages/auth/RegisterPage'
 import CompleteRegistrationPage from '@stafy/pages/auth/CompleteRegistrationPage'
 import OnboardingPage from '@stafy/pages/onboarding/OnboardingPage'
 import TestsPage from '@stafy/pages/tests/TestsPage'
+import NotFoundPage from '@stafy/pages/NotFoundPage'
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
@@ -35,6 +37,11 @@ const appLayoutRoute = createRoute({
   id: '_app',
   getParentRoute: () => rootRoute,
   component: AppLayout,
+  // `?entry=new` opens the new-entry dialog on any page (see EntryDialogHost); `?install=1` the install sheet (InstallHost).
+  validateSearch: (search: Record<string, unknown>): { entry?: 'new'; install?: 1 } => ({
+    ...(search.entry === 'new' && { entry: 'new' as const }),
+    ...(Number(search.install) === 1 && { install: 1 as const }),
+  }),
 })
 
 const dashboardRoute = createRoute({
@@ -43,10 +50,14 @@ const dashboardRoute = createRoute({
   component: DashboardPage,
 })
 
+// `?invite=1` opens the invite dialog on the Echipă page (command palette).
+const inviteSearch = (search: Record<string, unknown>): { invite?: 1 } => (Number(search.invite) === 1 ? { invite: 1 } : {})
+
 const teamRoute = createRoute({
   path: '/team',
   getParentRoute: () => appLayoutRoute,
-  component: TeamPage,
+  validateSearch: inviteSearch,
+  component: TeamPeoplePage,
 })
 
 const employeeProfileRoute = createRoute({
@@ -58,7 +69,8 @@ const employeeProfileRoute = createRoute({
 const invitationsRoute = createRoute({
   path: '/invitations',
   getParentRoute: () => appLayoutRoute,
-  component: InvitationsPage,
+  validateSearch: inviteSearch,
+  component: TeamInvitationsPage,
 })
 
 const reportsRoute = createRoute({
@@ -73,34 +85,43 @@ const settingsRoute = createRoute({
   component: SettingsPage,
 })
 
+const auditRoute = createRoute({
+  path: '/audit',
+  getParentRoute: () => appLayoutRoute,
+  component: AuditPage,
+})
+
 const myDashboardRoute = createRoute({
   path: '/me',
   getParentRoute: () => appLayoutRoute,
-  component: MyDashboardPage,
+  component: HomePage,
 })
 
+// The old attendance page is the new-entry dialog now; keep the URL working.
 const myAttendanceRoute = createRoute({
   path: '/me/attendance',
   getParentRoute: () => appLayoutRoute,
-  component: MyAttendancePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/me/history', search: { entry: 'new' } })
+  },
 })
 
 const myHistoryRoute = createRoute({
   path: '/me/history',
   getParentRoute: () => appLayoutRoute,
-  component: MyHistoryPage,
+  component: HistoryPage,
 })
 
 const myRatesRoute = createRoute({
   path: '/me/rates',
   getParentRoute: () => appLayoutRoute,
-  component: MyRatesPage,
+  component: RatesPage,
 })
 
 const myProfileRoute = createRoute({
   path: '/me/profile',
   getParentRoute: () => appLayoutRoute,
-  component: MyProfilePage,
+  component: PersonalSettingsPage,
 })
 
 // Sibling of `_app`, not a child: AppLayout bounces platform admins to /admin,
@@ -127,6 +148,12 @@ const adminAnnouncementsRoute = createRoute({
   path: '/admin/announcements',
   getParentRoute: () => adminLayoutRoute,
   component: AdminAnnouncementsPage,
+})
+
+const adminSeasonsRoute = createRoute({
+  path: '/admin/seasons',
+  getParentRoute: () => adminLayoutRoute,
+  component: AdminSeasonsPage,
 })
 
 const adminInfraRoute = createRoute({
@@ -157,6 +184,12 @@ const loginRoute = createRoute({
   path: '/login',
   getParentRoute: () => authLayoutRoute,
   component: LoginPage,
+})
+
+const forgotPasswordRoute = createRoute({
+  path: '/forgot-password',
+  getParentRoute: () => authLayoutRoute,
+  component: ForgotPasswordPage,
 })
 
 const registerRoute = createRoute({
@@ -214,23 +247,25 @@ const routeTree = rootRoute.addChildren([
     myProfileRoute,
     invitationsRoute,
     reportsRoute,
+    auditRoute,
     settingsRoute,
   ]),
   adminLayoutRoute.addChildren([
     adminOverviewRoute,
     adminCompaniesRoute,
     adminAnnouncementsRoute,
+    adminSeasonsRoute,
     adminInfraRoute,
     adminAuditRoute,
     adminAccountRoute,
   ]),
-  authLayoutRoute.addChildren([loginRoute, registerRoute]),
+  authLayoutRoute.addChildren([loginRoute, registerRoute, forgotPasswordRoute]),
   onboardingLayoutRoute.addChildren([onboardingRoute]),
   completeRegistrationLayoutRoute.addChildren([completeRegistrationRoute]),
   ...(import.meta.env.DEV ? [testsRoute] : []),
 ])
 
-export const router = createRouter({ routeTree })
+export const router = createRouter({ routeTree, defaultNotFoundComponent: NotFoundPage })
 
 declare module '@tanstack/react-router' {
   interface Register {

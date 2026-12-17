@@ -8,6 +8,7 @@ export const ACTION_LABELS: Record<string, string> = {
   'bonus.cleared': 'Bonus șters',
   'time_entry.deleted': 'Pontaj șters',
   'time_entry.updated': 'Pontaj corectat',
+  'time_entry.restored': 'Pontaj restaurat',
   'invitation.created': 'Invitație trimisă',
   'invitation.resent': 'Invitație retrimisă',
   'invitation.revoked': 'Invitație anulată',
@@ -19,6 +20,7 @@ export const ACTION_LABELS: Record<string, string> = {
   'company.onboarded': 'Companie configurată',
   'activity.created': 'Activitate creată',
   'activity.renamed': 'Activitate redenumită',
+  'activity.deleted': 'Activitate ștearsă',
   'user.removed_from_company': 'Membru eliminat din companie',
   'company_job_title.created': 'Funcție creată',
   'company_job_title.renamed': 'Funcție redenumită',
@@ -64,6 +66,13 @@ export function formatAuditDetail(entry: AuditLogOut): string {
         ? `${new Date(oldStart).toLocaleString('ro-RO')} → ${new Date(newStart).toLocaleString('ro-RO')}`
         : '—'
     }
+    case 'time_entry.restored': {
+      const start = field(after, 'time_start')
+      const end = field(after, 'time_end')
+      return start && end
+        ? `${new Date(start).toLocaleString('ro-RO')} – ${new Date(end).toLocaleTimeString('ro-RO')}`
+        : '—'
+    }
     case 'invitation.created':
       return field(after, 'invited_email') ?? '—'
     case 'invitation.accepted':
@@ -82,6 +91,8 @@ export function formatAuditDetail(entry: AuditLogOut): string {
       return field(after, 'activity_name') ?? '—'
     case 'activity.renamed':
       return `${field(before, 'activity_name') ?? '—'} → ${field(after, 'activity_name') ?? '—'}`
+    case 'activity.deleted':
+      return field(before, 'activity_name') ?? '—'
     case 'user.removed_from_company':
       return ''
     case 'company_job_title.created':

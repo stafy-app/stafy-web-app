@@ -6,8 +6,10 @@ import {
 } from '@stafy/api/generated/endpoints/index.schemas'
 import { ADMIN_CONTROL, AdminField } from '@stafy/components/admin/ui/AdminField'
 import { AdminSheet, AdminSheetSection } from '@stafy/components/admin/ui/AdminSheet'
-import { AdminTable } from '@stafy/components/admin/ui/AdminTable'
+import { AdminEmptyRow, AdminTable } from '@stafy/components/admin/ui/AdminTable'
 import { EVENT_LABELS, STATUS_LABELS, formatPlanDate, planLabel } from '@stafy/utils/planLabels'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 type PlanChoice = AdminSubscriptionChangeIn['plan_type']
 
@@ -19,8 +21,10 @@ const dateTimeFormatter = new Intl.DateTimeFormat('ro-RO', {
 })
 
 export function AdminCompanyPlanPanel({ companyId }: { companyId: number }) {
-  const { data: subscription } = useAdminCompanySubscription(companyId)
-  const { data: events } = useAdminSubscriptionEvents(companyId)
+  const subscriptionQuery = useAdminCompanySubscription(companyId)
+  const eventsQuery = useAdminSubscriptionEvents(companyId)
+  const { data: subscription } = subscriptionQuery
+  const { data: events } = eventsQuery
   const setSubscription = useAdminSetSubscription(companyId)
 
   const [planType, setPlanType] = useState<PlanChoice>('small')
@@ -55,6 +59,17 @@ export function AdminCompanyPlanPanel({ companyId }: { companyId: number }) {
     <>
       <AdminSheet>
         <AdminSheetSection title="Planul acum" caption={current}>
+          {subscriptionQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă planul companiei…" />}
+          {subscriptionQuery.isError && (
+            <QueryFeedback
+              kind={subscription ? 'warning' : 'error'}
+              message={subscription
+                ? 'Nu am putut actualiza planul. Sunt afișate ultimele date încărcate.'
+                : getErrorMessage(subscriptionQuery.error, 'Nu am putut încărca planul companiei.')}
+              onRetry={() => void subscriptionQuery.refetch()}
+              isRetrying={subscriptionQuery.isFetching}
+            />
+          )}
           {/* One field per row on phones, a single wrapping row from sm up. */}
           <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
             <AdminField label="Alege planul">
@@ -90,43 +105,59 @@ export function AdminCompanyPlanPanel({ companyId }: { companyId: number }) {
                 onChange={(event) => setNote(event.target.value)}
               />
             </AdminField>
-            <button type="submit" className="btn btn-primary" disabled={setSubscription.isPending}>
+            <button type="submit" className="btn btn-primary" disabled={setSubscription.isPending || !subscription}>
               Aplică planul
             </button>
           </form>
         </AdminSheetSection>
 
         <AdminSheetSection title="Istoric" flush>
-          <AdminTable>
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Eveniment</th>
-                <th>Plan</th>
-                <th className="num max-sm:hidden">Locuri</th>
-                <th className="max-sm:hidden">Expiră</th>
-                <th className="max-sm:hidden">Modificat de</th>
-                <th>Notă</th>
-              </tr>
-            </thead>
-            <tbody>
-              {events?.data.map((event) => (
-                <tr key={event.id}>
-                  <td className="whitespace-nowrap tabular-nums">
-                    {dateTimeFormatter.format(new Date(event.created_at))}
-                  </td>
-                  <td>{EVENT_LABELS[event.event_type] ?? event.event_type}</td>
-                  <td>{planLabel(event.plan_type)}</td>
-                  <td className="num max-sm:hidden">{event.seats_limit ?? '∞'}</td>
-                  <td className="tabular-nums max-sm:hidden">
-                    {event.expires_at ? formatPlanDate(event.expires_at) : '—'}
-                  </td>
-                  <td className="max-sm:hidden">{event.actor}</td>
-                  <td>{event.note ?? ''}</td>
+          {eventsQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă istoricul planului…" />}
+          {eventsQuery.isError && (
+            <QueryFeedback
+              kind={events ? 'warning' : 'error'}
+              message={events
+                ? 'Nu am putut actualiza istoricul. Sunt afișate ultimele date încărcate.'
+                : getErrorMessage(eventsQuery.error, 'Nu am putut încărca istoricul planului.')}
+              onRetry={() => void eventsQuery.refetch()}
+              isRetrying={eventsQuery.isFetching}
+            />
+          )}
+          {events && (
+            <AdminTable>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Eveniment</th>
+                  <th>Plan</th>
+                  <th className="num max-sm:hidden">Locuri</th>
+                  <th className="max-sm:hidden">Expiră</th>
+                  <th className="max-sm:hidden">Modificat de</th>
+                  <th>Notă</th>
                 </tr>
-              ))}
-            </tbody>
-          </AdminTable>
+              </thead>
+              <tbody>
+                {events.data.length === 0 && (
+                  <AdminEmptyRow colSpan={7}>Nu există evenimente pentru planul acestei companii.</AdminEmptyRow>
+                )}
+                {events.data.map((event) => (
+                  <tr key={event.id}>
+                    <td className="whitespace-nowrap tabular-nums">
+                      {dateTimeFormatter.format(new Date(event.created_at))}
+                    </td>
+                    <td>{EVENT_LABELS[event.event_type] ?? event.event_type}</td>
+                    <td>{planLabel(event.plan_type)}</td>
+                    <td className="num max-sm:hidden">{event.seats_limit ?? '∞'}</td>
+                    <td className="tabular-nums max-sm:hidden">
+                      {event.expires_at ? formatPlanDate(event.expires_at) : '—'}
+                    </td>
+                    <td className="max-sm:hidden">{event.actor}</td>
+                    <td>{event.note ?? ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </AdminTable>
+          )}
         </AdminSheetSection>
       </AdminSheet>
     </>

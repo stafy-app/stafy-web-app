@@ -9,21 +9,33 @@ import {
   ownerPlanOptions,
   planLabel,
 } from '@stafy/utils/planLabels'
+import { FormSkeleton } from '@stafy/components/ui/Skeleton'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 type PlanChoice = SubscriptionChangeIn['plan_type']
 
 export function SubscriptionSection() {
   const { data: profile } = useProfile()
-  const { data: subscription, isLoading, isError } = useMySubscription()
+  const subscriptionQuery = useMySubscription()
+  const subscription = subscriptionQuery.data
   const changePlan = useChangeMyPlan()
   const [pending, setPending] = useState<PlanChoice | null>(null)
 
-  if (isLoading) {
-    return <span className="loading loading-spinner loading-sm" />
+  if (subscriptionQuery.isLoading) {
+    return <FormSkeleton label="Se încarcă abonamentul…" fields={2} />
   }
-  if (isError || !subscription) {
-    return <p className="text-[13px] text-[var(--color-ink-muted)]">Nu am putut încărca abonamentul.</p>
+  if (subscriptionQuery.isError && !subscription) {
+    return (
+      <QueryFeedback
+        kind="error"
+        message={getErrorMessage(subscriptionQuery.error, 'Nu am putut încărca abonamentul.')}
+        onRetry={() => void subscriptionQuery.refetch()}
+        isRetrying={subscriptionQuery.isFetching}
+      />
+    )
   }
+  if (!subscription) return null
 
   const isOwner = profile?.role === 'owner'
   const isReadOnly = subscription.plan_status === 'read_only'
@@ -37,11 +49,14 @@ export function SubscriptionSection() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h2 className="text-[16px] font-semibold text-[var(--color-ink)]">Abonament</h2>
-        <p className="text-[13px] text-[var(--color-ink-muted)]">Planul companiei tale și locurile folosite.</p>
-      </div>
-
+      {subscriptionQuery.isError && (
+        <QueryFeedback
+          kind="warning"
+          message="Nu am putut actualiza abonamentul. Sunt afișate ultimele date încărcate."
+          onRetry={() => void subscriptionQuery.refetch()}
+          isRetrying={subscriptionQuery.isFetching}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-[22px] font-semibold text-[var(--color-ink)]">
           {planLabel(subscription.plan_type)}

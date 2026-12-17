@@ -4,6 +4,34 @@ All notable changes to the **Stafy Web App** are documented here, newest first.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com); this
 project uses `Added` / `Changed` / `Fixed` / `Removed` from v0.2.0 onward.
 
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- **Redesign** - the whole app has a new look: new shared components (tabs,
+  sheets, month picker, segmented control, toasts with swipe and actions),
+  responsive layouts, new sign-in background and improved accessibility.
+- **Team page** - members and invitations in one page with tabs.
+- **Dashboard** - redesigned with day, activity and hour breakdown charts and a
+  month-by-month evolution.
+- **Live timer** - start, switch activity and stop from the personal workspace.
+- **Rates from a chosen day** and manual rate per entry, entry notes and
+  restoring deleted entries.
+- **Feedback** - send a bug, idea or other message from inside the app; offline
+  banner when the connection drops.
+- **Seasonal effects** - optional seasonal visuals, managed by the admin and
+  switchable off in Settings.
+- **Guided tour** for new users.
+- **Install as an app** (PWA) improvements.
+- **Data erasure** - delete company data or your own account from Settings.
+
+### Changed
+
+- Employee profile and personal workspace reworked.
+- Sign-in stays across browser restarts, with a fallback where local storage is
+  unavailable.
+- Query errors are shown consistently across pages.
+
 ## [0.2.1] - 2026-11-17
 
 ### Added

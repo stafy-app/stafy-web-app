@@ -5,6 +5,8 @@ import { AdminSheet, AdminSheetSection } from '@stafy/components/admin/ui/AdminS
 import { AdminPageHeader } from '@stafy/components/admin/ui/AdminPageHeader'
 import { AdminEmptyRow, AdminLoading, AdminTable } from '@stafy/components/admin/ui/AdminTable'
 import { ACTION_LABELS, formatAuditDetail } from '@stafy/utils/auditLogFormat'
+import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
+import { getErrorMessage } from '@stafy/services/apiErrors'
 
 const PAGE_SIZE = 50
 
@@ -27,7 +29,7 @@ export function AdminAuditSection() {
   const [dateTo, setDateTo] = useState('')
   const [companyId, setCompanyId] = useState('')
 
-  const { data, isLoading } = useAuditLogs({
+  const auditQuery = useAuditLogs({
     limit: visibleLimit,
     offset: 0,
     action: action || undefined,
@@ -35,6 +37,7 @@ export function AdminAuditSection() {
     date_to: dateTo ? new Date(dateTo).toISOString() : undefined,
     company_id: companyId ? Number(companyId) : undefined,
   })
+  const { data } = auditQuery
 
   function change(setter: (value: string) => void) {
     return (value: string) => {
@@ -96,9 +99,29 @@ export function AdminAuditSection() {
             </AdminField>
           </div>
 
-          {isLoading ? (
+          {auditQuery.isLoading ? (
             <AdminLoading />
-          ) : (
+          ) : auditQuery.isError && !data ? (
+            <div className="p-3">
+              <QueryFeedback
+                kind="error"
+                message={getErrorMessage(auditQuery.error, 'Nu am putut încărca istoricul.')}
+                onRetry={() => void auditQuery.refetch()}
+                isRetrying={auditQuery.isFetching}
+              />
+            </div>
+          ) : data ? (
+            <>
+              {auditQuery.isError && (
+                <div className="p-3">
+                  <QueryFeedback
+                    kind="warning"
+                    message="Nu am putut actualiza istoricul. Sunt afișate ultimele date încărcate."
+                    onRetry={() => void auditQuery.refetch()}
+                    isRetrying={auditQuery.isFetching}
+                  />
+                </div>
+              )}
             <AdminTable>
               <thead>
                 <tr>
@@ -135,7 +158,8 @@ export function AdminAuditSection() {
                 ))}
               </tbody>
             </AdminTable>
-          )}
+            </>
+          ) : null}
 
           {data?.has_more && (
             <div className="border-t border-[var(--color-line)] p-3 text-center">

@@ -13,19 +13,19 @@
 
   /* base */
   --color-base-100: #ffffff;
-  --color-base-200: #f8fafc;
-  --color-base-300: #e2e8f0;
-  --color-base-content: #1e293b;
+  --color-base-200: #f5f6f8;
+  --color-base-300: #d8dfe8;
+  --color-base-content: #0f172a;
 
   /* primary (brand orange) */
   --color-primary: #ff6b00;
   --color-primary-content: #ffffff;
   --color-primary-hover: #e66100;
   --color-primary-active: #b85000;
-  --color-primary-soft: #ffeedd;
-  --color-primary-soft-strong: #ffe0c2;
-  --color-primary-ring: rgba(255, 107, 0, 0.32);
-  --color-primary-text: #b85000; /* primary-coloured text on a light/soft surface */
+  --color-primary-soft: #fff0e3;
+  --color-primary-soft-strong: #ffe1c7;
+  --color-primary-ring: rgba(255, 107, 0, 0.28);
+  --color-primary-text: #a84800; /* primary-coloured text on a light/soft surface */
 
   /* secondary = slate (no separate brand secondary defined) */
   --color-secondary: #475569;
@@ -39,32 +39,33 @@
   --color-neutral-content: #ffffff;
 
   /* semantic */
-  --color-info: #2563eb;
+  --color-info: #1d4ed8;
   --color-info-content: #ffffff;
-  --color-info-soft: #dbeafe;
+  --color-info-soft: #e0ebfd;
 
-  --color-success: #16a34a;
+  --color-success: #15803d;
   --color-success-content: #ffffff;
   --color-success-soft: #dcfce7;
 
-  --color-warning: #eab308;
-  --color-warning-content: #1e293b;
-  --color-warning-text: #a16207;
-  --color-warning-soft: #fef9c3;
+  --color-warning: #b45309;
+  --color-warning-content: #ffffff;
+  --color-warning-text: #92400e;
+  --color-warning-soft: #fef3c7;
 
-  --color-error: #dc2626;
+  --color-error: #c62828;
   --color-error-content: #ffffff;
-  --color-error-soft: #fee2e2;
+  --color-error-soft: #fde8e8;
 
   /* slate scale (non-daisyUI tokens, passed through as-is) */
-  --color-ink: #1e293b;
-  --color-ink-soft: #475569;
-  --color-ink-muted: #94a3b8;
-  --color-line: #e2e8f0;
-  --color-line-soft: #eef2f7;
+  --color-ink: #0f172a;
+  --color-ink-soft: #3f4d61;
+  --color-ink-muted: #5b6b80;
+  --color-line: #d8dfe8;
+  --color-line-soft: #e6ebf1;
   --color-surface: #ffffff;
-  --color-surface-2: #f1f5f9;
-  --color-page: #f8fafc;
+  --color-surface-2: #f0f3f7;
+  --color-raised: #ffffff; /* selected item lifted off a tinted track (Segmented) */
+  --color-page: #f5f6f8;
   --color-warm: #fffdfb;
   --color-night: #1b2434;
   --color-night-deep: #141b28;
@@ -72,6 +73,17 @@
   /* admin console surfaces: translucent sidebar, hairline separators */
   --color-glass: rgba(255, 255, 255, 0.72);
   --color-hairline: rgba(30, 41, 59, 0.08);
+
+  /* backdrops behind sheets/dialogs/tour, and the bottom-nav shadow */
+  --color-scrim: rgba(15, 23, 42, 0.38);
+  --color-scrim-soft: rgba(15, 23, 42, 0.28);
+  --color-scrim-tour: rgba(15, 23, 42, 0.5);
+  --color-nav-shadow: rgba(15, 23, 42, 0.1);
+
+  /* glass surfaces: top highlight, edge line, hairline ring */
+  --glass-shine: rgba(255, 255, 255, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.95);
+  --glass-ring: rgba(15, 23, 42, 0.07);
 
   --radius-selector: 0.5rem;
   --radius-field: 0.5rem;
@@ -91,17 +103,17 @@
   prefersdark: true;
   color-scheme: dark;
 
-  --color-base-100: #1e293b;
-  --color-base-200: #0f172a;
-  --color-base-300: #334155;
-  --color-base-content: #e2e8f0;
+  --color-base-100: #121b2d;
+  --color-base-200: #0a1120;
+  --color-base-300: #283650;
+  --color-base-content: #e6ebf3;
 
   --color-primary: #ff6b00;
   --color-primary-content: #ffffff;
   --color-primary-hover: #e66100;
   --color-primary-active: #b85000;
-  --color-primary-soft: #3b2412;
-  --color-primary-soft-strong: #54301a;
+  --color-primary-soft: #33200f;
+  --color-primary-soft-strong: #4a2c13;
   --color-primary-ring: rgba(255, 107, 0, 0.4);
   --color-primary-text: #ffa35c;
 
@@ -116,35 +128,45 @@
 
   --color-info: #3b82f6;
   --color-info-content: #ffffff;
-  --color-info-soft: #172c4d;
+  --color-info-soft: #132743;
 
   --color-success: #22c55e;
   --color-success-content: #052e16;
-  --color-success-soft: #123524;
+  --color-success-soft: #0f2c1f;
 
   --color-warning: #eab308;
   --color-warning-content: #1e293b;
   --color-warning-text: #facc15;
-  --color-warning-soft: #3a3210;
+  --color-warning-soft: #30290f;
 
   --color-error: #ef4444;
   --color-error-content: #ffffff;
-  --color-error-soft: #4a1d22;
+  --color-error-soft: #3d181d;
 
-  --color-ink: #e2e8f0;
-  --color-ink-soft: #a8b4c6;
-  --color-ink-muted: #8493a8;
-  --color-line: #334155;
-  --color-line-soft: #2a374a;
-  --color-surface: #1e293b;
-  --color-surface-2: #273449;
-  --color-page: #0f172a;
+  --color-ink: #e6ebf3;
+  --color-ink-soft: #a9b5c7;
+  --color-ink-muted: #8190a6;
+  --color-line: #283650;
+  --color-line-soft: #1f2b42;
+  --color-surface: #121b2d;
+  --color-surface-2: #1a2539;
+  --color-raised: #1a2539;
+  --color-page: #0a1120;
   --color-warm: #0b1220;
   --color-night: #1b2434;
   --color-night-deep: #141b28;
 
   --color-glass: rgba(15, 23, 42, 0.72);
   --color-hairline: rgba(226, 232, 240, 0.1);
+
+  --color-scrim: rgba(2, 6, 23, 0.42);
+  --color-scrim-soft: rgba(2, 6, 23, 0.36);
+  --color-scrim-tour: rgba(2, 6, 23, 0.62);
+  --color-nav-shadow: rgba(0, 0, 0, 0.22);
+
+  --glass-shine: rgba(255, 255, 255, 0.06);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --glass-ring: rgba(255, 255, 255, 0.07);
 
   --radius-selector: 0.5rem;
   --radius-field: 0.5rem;
@@ -154,6 +176,366 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
+}
+
+/* Expose the app's own tokens as Tailwind utilities (bg-surface, text-ink-muted, border-line, shadow-float...).
+   `inline` makes each utility read the theme's variable directly, so light/dark still switch with data-theme. */
+@theme inline {
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-line: var(--color-line);
+  --color-line-soft: var(--color-line-soft);
+  --color-surface: var(--color-surface);
+  --color-surface-2: var(--color-surface-2);
+  --color-raised: var(--color-raised);
+  --color-page: var(--color-page);
+  --color-glass: var(--color-glass);
+  --color-hairline: var(--color-hairline);
+  --color-scrim: var(--color-scrim);
+  --color-scrim-soft: var(--color-scrim-soft);
+  --color-scrim-tour: var(--color-scrim-tour);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-primary-soft-strong: var(--color-primary-soft-strong);
+  --color-primary-text: var(--color-primary-text);
+  --color-info-soft: var(--color-info-soft);
+  --color-success-soft: var(--color-success-soft);
+  --color-warning-soft: var(--color-warning-soft);
+  --color-warning-text: var(--color-warning-text);
+  --color-error-soft: var(--color-error-soft);
+  --shadow-seg: var(--shadow-seg);
+  --shadow-fab: var(--shadow-fab);
+  --shadow-float: var(--shadow-float);
+  --shadow-float-lg: var(--shadow-float-lg);
+  --shadow-hover: var(--shadow-hover);
+  --shadow-pop: var(--shadow-pop);
+}
+
+/* Translucent blurred surface (`frosted`; DaisyUI already owns the name `glass`) for anything that floats over the page: menus, sheets, dialogs, toasts, tooltips, bottom nav.
+   Add `shadow-float` / `shadow-float-lg` next to it for the drop shadow. Falls back to a solid surface where blur is
+   unsupported or the user asks for less transparency. */
+@utility frosted {
+  background:
+    linear-gradient(180deg, var(--glass-shine) 0%, transparent 42%),
+    color-mix(in srgb, var(--color-surface) 68%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px var(--glass-ring);
+
+  /* Soft light under the cursor: src/lib/glassSpotlight.ts sets --gx/--gy on the hovered surface. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    background:
+      radial-gradient(220px circle at var(--gx, -999px) var(--gy, -999px), color-mix(in srgb, var(--color-ink) 6%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--glass-shine) 0%, transparent 42%),
+      color-mix(in srgb, var(--color-surface) 68%, transparent);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--color-surface);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Sheet entrance. Keyframes, not `@starting-style`: Safari skips the latter on a <dialog> (and inside @media). */
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+    scale: 0.98;
+  }
+}
+
+/* Page + chart motion, from the prototype's motion.jsx / chart CSS. Everything is inside `no-preference`, so reduced
+   motion shows the final state at once. Stagger by setting `animation-delay` inline. `draw` needs `pathLength="1"` on the path. */
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes reveal-x {
+  from {
+    clip-path: inset(-4px 100% -4px 0);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Page entrance as in the prototype: the page's own blocks fade up one after another (40 ms apart), table rows fade
+   in just after. The wrapper keeps no animation of its own; it only has to hold a single page root or the blocks directly. */
+@keyframes co-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@utility page-in {
+  @media (prefers-reduced-motion: no-preference) {
+    & > :only-child > *,
+    & > :not(:only-child) {
+      animation: co-in 380ms var(--ease-out) backwards;
+    }
+    & > :only-child > :nth-child(2),
+    & > :not(:only-child):nth-child(2) {
+      animation-delay: 40ms;
+    }
+    & > :only-child > :nth-child(3),
+    & > :not(:only-child):nth-child(3) {
+      animation-delay: 80ms;
+    }
+    & > :only-child > :nth-child(4),
+    & > :not(:only-child):nth-child(4) {
+      animation-delay: 120ms;
+    }
+    & > :only-child > :nth-child(5),
+    & > :not(:only-child):nth-child(5) {
+      animation-delay: 160ms;
+    }
+    & > :only-child > :nth-child(6),
+    & > :not(:only-child):nth-child(6) {
+      animation-delay: 200ms;
+    }
+    & > :only-child > :nth-child(n + 7),
+    & > :not(:only-child):nth-child(n + 7) {
+      animation-delay: 240ms;
+    }
+    & tbody tr {
+      animation: fade-in 320ms ease-out 140ms backwards;
+    }
+    & tbody tr:nth-child(2) {
+      animation-delay: 165ms;
+    }
+    & tbody tr:nth-child(3) {
+      animation-delay: 190ms;
+    }
+    & tbody tr:nth-child(4) {
+      animation-delay: 215ms;
+    }
+    & tbody tr:nth-child(5) {
+      animation-delay: 240ms;
+    }
+    & tbody tr:nth-child(n + 6) {
+      animation-delay: 265ms;
+    }
+  }
+}
+/* Clickable table row: faint wash, orange bar on the first cell, pointer. Put `group` on the row so its arrow/avatar can react. */
+@utility row-hover {
+  cursor: pointer;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 120ms;
+  }
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+  }
+  @media (hover: hover) {
+    &:hover > :first-child {
+      box-shadow: inset 2px 0 0 var(--color-primary);
+    }
+  }
+}
+@utility item-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: item-in 320ms var(--ease-out) backwards;
+  }
+}
+/* Loading placeholder: a flat surface block with a light sweep (static under reduced motion). Named `sk`, not
+   `skeleton`, which is a DaisyUI component with its own colours. */
+@keyframes sk-sweep {
+  to {
+    background-position: -150% 0;
+  }
+}
+@utility sk {
+  background-color: var(--color-surface-2);
+  border-radius: var(--radius-md);
+  @media (prefers-reduced-motion: no-preference) {
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--color-ink) 7%, transparent) 50%, transparent 70%);
+    background-size: 250% 100%;
+    background-position: 150% 0;
+    animation: sk-sweep 1.5s ease-in-out infinite;
+  }
+}
+/* A whole placeholder waits 150 ms, then fades in, so a fast load never flashes it. */
+@utility sk-wait {
+  animation: fade-in 220ms ease-out 150ms backwards;
+}
+@utility fade-soft {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fade-in 420ms ease-out backwards;
+  }
+}
+@utility grow-y {
+  @media (prefers-reduced-motion: no-preference) {
+    transform-origin: bottom;
+    animation: grow-y 520ms var(--ease-out) backwards;
+  }
+}
+@utility grow-x {
+  @media (prefers-reduced-motion: no-preference) {
+    transform-origin: left;
+    animation: grow-x 600ms var(--ease-out) backwards;
+  }
+}
+@utility draw {
+  stroke-dasharray: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw 850ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+/* Left-to-right reveal for a path with `vector-effect: non-scaling-stroke`: there dash lengths are screen pixels, so `draw` leaves a dotted line. */
+@utility reveal-x {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: reveal-x 850ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+@utility pop {
+  @media (prefers-reduced-motion: no-preference) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop 320ms var(--ease-out) backwards;
+  }
+}
+
+/* Floating chart tooltip: fades in and glides between positions. */
+@utility chart-tip {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      left 140ms var(--ease-out),
+      top 140ms var(--ease-out);
+    animation: fade-in 140ms ease-out;
+  }
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@utility drop-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: drop-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
+/* Soft light behind a chart: `glow-host` is the card, `.chart-glow` the chart inside it; lib/chartGlow.ts sets --gx/--gy and
+   `glow-on` on the card while the pointer is over the chart. Tint: data-glow="ink" on the chart, else the brand colour. */
+@utility glow-host {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms;
+    background: radial-gradient(180px circle at var(--gx, 50%) var(--gy, 50%), var(--glow-c, transparent), transparent 70%);
+  }
+  &.glow-on::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
+  }
+}
+
+/* Cursor-following soft light on a card; the component sets --mx/--my on pointermove. Tint with
+   [--spot-color:var(--color-primary)] [--spot-pct:6%]. Skipped on touch. */
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms;
+    background: radial-gradient(
+      180px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in srgb, var(--spot-color, var(--color-ink)) var(--spot-pct, 3.5%), transparent),
+      transparent 70%
+    );
+  }
+  &:hover::before {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* Hidden until its row/card is hovered or focused (the parent adds group-hover:opacity-100 etc.); on touch there is
+   no hover, so it stays half-visible instead of unreachable. */
+@utility hover-reveal {
+  opacity: 0;
+  @media (hover: none) {
+    opacity: 0.5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 180ms,
+      translate 220ms var(--ease-out);
+  }
+}
+
+/* iOS Safari zooms the page when a field under 16px gets focus (tap or autoFocus). Unlayered, so it beats the utilities (`text-sm`). */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Lock page scroll behind an open modal <dialog> (Sheet). */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 @layer base {
@@ -176,6 +558,11 @@
     --shadow-pop: 0 24px 60px rgba(30, 41, 59, 0.14);
     --shadow-focus: 0 0 0 4px var(--color-primary-ring);
     --shadow-aside: 18px 0 50px rgba(30, 41, 59, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    --shadow-seg: 0 1px 2px rgba(15, 23, 42, 0.1);
+    --shadow-fab: 0 4px 12px -2px rgba(255, 107, 0, 0.35);
+    --shadow-float: 0 10px 28px -14px rgba(15, 23, 42, 0.22);
+    --shadow-float-lg: 0 18px 44px -18px rgba(15, 23, 42, 0.24);
+    --shadow-hover: 0 6px 18px -10px rgba(15, 23, 42, 0.16);
 
     --text-display: 2.75rem;
     --text-h1: 2rem;
@@ -196,6 +583,11 @@
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 20px rgba(0, 0, 0, 0.25);
     --shadow-pop: 0 24px 60px rgba(0, 0, 0, 0.5);
     --shadow-aside: 18px 0 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-seg: 0 1px 2px rgba(0, 0, 0, 0.18);
+    --shadow-fab: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-float: 0 10px 28px -14px rgba(0, 0, 0, 0.45);
+    --shadow-float-lg: 0 18px 44px -18px rgba(0, 0, 0, 0.5);
+    --shadow-hover: 0 6px 18px -10px rgba(0, 0, 0, 0.28);
   }
 
   body {
@@ -217,52 +609,6 @@
     border-color: var(--color-primary-active);
   }
 
-  /* Admin console tables: dense, one line per row, a tinted sticky header over a solid rule. */
-  .admin-table {
-    width: 100%;
-    font-size: 13px;
-    color: var(--color-ink);
-    border-collapse: separate;
-    border-spacing: 0;
-  }
-
-  .admin-table th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    padding: 8px 12px;
-    text-align: left;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-ink);
-    white-space: nowrap;
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-ink-muted);
-  }
-
-  .admin-table td {
-    padding: 8px 12px;
-    vertical-align: middle;
-    border-bottom: 1px solid var(--color-line-soft);
-  }
-
-  .admin-table tbody tr:last-child td {
-    border-bottom: 0;
-  }
-
-  .admin-table tbody tr.row-link {
-    cursor: pointer;
-  }
-
-  .admin-table tbody tr.row-link:hover td {
-    background: var(--color-primary-soft);
-  }
-
-  .admin-table .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-
   @keyframes fade-slide-in {
     from {
       opacity: 0;
@@ -278,62 +624,16 @@
     animation: fade-slide-in 420ms var(--ease-out) both;
   }
 
-  @keyframes toast-in {
-    from {
-      opacity: 0;
-      transform: translateY(12px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes toast-out {
-    from {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-  }
-
-  @keyframes toast-timebar {
-    from {
-      transform: scaleX(1);
-    }
-    to {
-      transform: scaleX(0);
-    }
-  }
-
-  .animate-toast-in {
-    animation: toast-in 240ms var(--ease-out) both;
-  }
-
-  .animate-toast-out {
-    animation: toast-out 200ms ease-out both;
-  }
-
-  @keyframes document-pulse {
+  @keyframes dot-pulse {
     0% {
       transform: scale(1);
-      box-shadow: var(--shadow-sm);
+      opacity: 0.4;
     }
-    50% {
-      transform: scale(1.006);
-      box-shadow: var(--shadow-md);
-    }
+    70%,
     100% {
-      transform: scale(1);
-      box-shadow: var(--shadow-sm);
+      transform: scale(2.4);
+      opacity: 0;
     }
-  }
-
-  .animate-document-pulse {
-    animation: document-pulse 220ms var(--ease-out);
   }
 }
 
@@ -363,4 +663,15 @@ html.theme-fading *:not(svg):not(svg *) {
     background-color 300ms ease,
     color 300ms ease,
     border-color 300ms ease !important;
+}
+
+/* Number fields hold money and hours: no hover spinner arrows. */
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }

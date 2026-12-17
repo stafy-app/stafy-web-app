@@ -2,8 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getInfra } from '@stafy/api/generated/endpoints/infra/infra'
 import { showToast } from '@stafy/lib/toast'
 import { getCodedErrorMessage } from '@stafy/services/apiErrors'
+import { adminQueryKeys } from '@stafy/features/admin/queryKeys'
 
-const ADMIN_INFRA_KEY = ['admin', 'infra']
+const ADMIN_INFRA_KEY = adminQueryKeys.infra
 // Matches the backend's cache (~45 s): polling faster would only re-read cached data.
 const POLL_MS = 60_000
 

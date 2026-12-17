@@ -1,0 +1,27 @@
+/* Shell motion: account menu, offline pill, fullscreen loader, command palette. */
+/* Account menu entrance (sidebar user menu). */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+/* Offline pill entrance; `translate` (not `transform`) because Tailwind's -translate-x-1/2 centres it with that property. */
+@keyframes offline-in {
+  from {
+    opacity: 0;
+    translate: -50% 16px;
+  }
+}
+@keyframes loader-pulse {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+}
+@keyframes cmd-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+}

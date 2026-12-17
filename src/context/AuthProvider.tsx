@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -9,9 +10,11 @@ import {
 import { getAuth as getAuthApi } from '@stafy/api/generated/endpoints/auth/auth'
 import { auth } from '@stafy/services/firebase'
 import { mapAuthError, OrphanRegistrationError } from '@stafy/utils/authError'
+import { consumeBlockedMessage } from '@stafy/utils/authBlockedMessage'
 import { AuthContext, type CompleteRegistrationData, type RegisterData } from './AuthContext'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient()
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null)
   const [authResolved, setAuthResolved] = useState(false)
 
@@ -119,7 +122,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function logout() {
+    consumeBlockedMessage() // drop a pending notice so it can't show on the login screen of whoever signs in next
     await signOut(auth)
+    queryClient.clear()
     setFirebaseUser(null)
   }
 

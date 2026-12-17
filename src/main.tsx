@@ -6,6 +6,7 @@ import './index.css'
 import App from './App.tsx'
 import { queryClient } from './lib/queryClient'
 import { initTheme } from './lib/theme'
+import './features/pwa-install/installEnv' // registers beforeinstallprompt before the app mounts
 
 initTheme()
 

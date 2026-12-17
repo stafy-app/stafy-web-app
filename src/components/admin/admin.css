@@ -1,0 +1,49 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Admin console tables: dense, one line per row, a tinted sticky header over a solid rule. */
+  .admin-table {
+    width: 100%;
+    font-size: 13px;
+    color: var(--color-ink);
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .admin-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-ink);
+    white-space: nowrap;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-ink-muted);
+  }
+
+  .admin-table td {
+    padding: 8px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-line-soft);
+  }
+
+  .admin-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .admin-table tbody tr.row-link {
+    cursor: pointer;
+  }
+
+  .admin-table tbody tr.row-link:hover td {
+    background: var(--color-primary-soft);
+  }
+
+  .admin-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}

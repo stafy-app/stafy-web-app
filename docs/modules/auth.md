@@ -14,12 +14,10 @@ onboarding gate all live together here because they're one continuous gate chain
 **In scope:** Firebase email/password registration (always `role: 'owner'`, no role choice) and
 sign-in from `stafy-web-app`, session state via `onAuthStateChanged`, route
 protection (layout gates), confining the `employee` role to `/me*` (with redirect back to `/me` for
-company routes), and the mandatory manager/admin onboarding form (organization name/city/address +
-job title) that gates every other page until completed.
+company routes), and the mandatory manager/admin onboarding form (organization name/city/address)
+that gates every other page until completed.
 
-**Out of scope (this release):** password reset / forgot-password, email-verification UX,
-social/OAuth providers, an admin panel to manage the `job_titles` picklist (the table exists and is
-seeded, but nothing edits it yet — see Deferred).
+**Out of scope (this release):** email-verification UX, social/OAuth providers.
 
 ---
 
@@ -62,19 +60,13 @@ the password credential. The backend never sees a password, only a verified ID t
 
 ### Owned
 
-Existing `users`/`companies` table fields, plus a new `job_titles` table:
+Existing `users`/`companies` table fields:
 
 | Field | Table | Type | Notes |
 |---|---|---|---|
-| `job_title` | `users` | `str \| null` | Free text — NOT the `role` enum, manager-only. Client offers a picklist (from `job_titles`) + "Altceva" custom option; backend stores whatever string arrives. Always `null` for employees — no employee-facing field writes it |
+| `job_title` | `users` | `str \| null` | Not collected by the web app (onboarding has no such field); `OnboardingIn.job_title` is optional and the backend still stores one if sent. `null` for new accounts |
 | `onboarding_completed` | `users` | `bool`, default `false` | Gates `AppLayout`/`OnboardingLayout` for manager/admin. Set `true` unconditionally at register time for `role: 'employee'` (`UserRepository.create_firebase_user`) — employees have no onboarding step to gate on |
 | `city`, `address` | `companies` | `str \| null` | Set once, at manager onboarding only |
-
-**`job_titles`** — global reference list for the onboarding picklist, not a foreign key on
-`users.job_title` (that stays free text so "Altceva" can save anything). `id`, `label` (unique),
-`is_active`, `created_at`. Seeded directly in its migration
-(`alembic/versions/0ba02102c0ce_add_job_titles_table.py`) with: Owner, Director, Administrator,
-Coordonator, Manager HR, Manager Operațional. No write endpoint exists yet — see Deferred.
 
 ---
 
@@ -112,14 +104,14 @@ vs. `stafy-mobile`).
 ## User Flows
 
 ### Flow 1: Register
-1. `/register` → `RegisterPage.tsx`, a single-step form: first name, last name, email, password, the required, unticked `LegalConsentCheckbox` (accept the Terms + read the Privacy notice, both linking to stafy.ro, `src/utils/legalLinks.ts`), then submit. No role choice is presented. `?email=` (the invitation email's "Creează-ți contul" button, validated by `registerRoute`'s `validateSearch`) pre-fills the email field, still editable. `CompleteRegistrationPage` carries the same checkbox.
+1. `/register` → `RegisterPage.tsx`, two client-side steps on one route: (1) email, password (strength bar) and the required, unticked `LegalConsentCheckbox` (accept the Terms + read the Privacy notice, both linking to stafy.ro, `src/utils/legalLinks.ts`), "Continuă"; (2) first name, last name, "Creează contul" — the Firebase + backend account is created only at that last submit, so nothing exists after step 1. No role choice is presented. `?email=` (the invitation email's "Creează-ți contul" button, validated by `registerRoute`'s `validateSearch`) pre-fills the email field, still editable. `CompleteRegistrationPage` carries the same checkbox.
 2. `createUserWithEmailAndPassword(auth, email, password)` (`AuthProvider.tsx`).
 3. `getAuth().registerUser({ first_name, last_name, role, accept_terms: true })` — `role` is always `'owner'`, hardcoded in `RegisterPage`; `accept_terms` is always `true` because the form can't submit without the checkbox.
 4. On success, `AuthProvider` sets `firebaseUser`. The new manager has `onboarding_completed=false`, so `OnboardingLayout`'s gate sends them to `/onboarding` — no navigation logic in `RegisterPage` itself.
 5. On backend failure after step 2 succeeded: Firebase account is left in place (no rollback, same as mobile) — distinct error message, no auto-retry.
 
 ### Flow 2: Login
-1. `/login` → `LoginPage.tsx`: email, password.
+1. `/login` → `LoginPage.tsx`: email, password (show/hide eye), an "Ai uitat parola?" link to `/forgot-password`. `ForgotPasswordPage` sends the Firebase reset email (`useSendPasswordResetEmail`, no backend call) and swaps to a "Verifică-ți emailul" view with a resend link.
 2. `signInWithEmailAndPassword` → `getAuth().loginUser()`.
 3. On 404 (orphaned Firebase account, no backend row): `login()` sets `firebaseUser` to the real
    Firebase session (the happy-path `setFirebaseUser` below never runs on this branch) and throws
@@ -129,7 +121,7 @@ vs. `stafy-mobile`).
 
 ### Flow 3: Onboarding (mandatory, once)
 1. Manager lands on `/onboarding` (redirected there by `AppLayout` or `OnboardingLayout`, or navigates to `/` and bounces back) → `OnboardingPage.tsx`.
-2. Form: organization name, city, address, job title (`useJobTitles()` populates the picklist from `GET /api/v1/job-titles`; "Altceva" reveals a free-text input, pre-selected by default here since the seeded titles are company-leadership roles a manager is likely to hold).
+2. Form (`AuthCard` with a "Cont creat › Spațiul tău" step line, heading "Salut, {prenume}! Cum se numește spațiul tău?"): organization/space name, a hint box with a one-click "Folosește „{nume complet}”" for people without a company, city, optional address; submit "Intră în Stafy" stays disabled until name and city have 2+ characters. No job-title field; the backend's `OnboardingIn.job_title` is optional and the web app never sends it. `address` is optional in both `OnboardingIn` and `CompanyUpdateIn` (blank = not sent).
 3. Submit → `useCompleteOnboarding()` → `PATCH /api/v1/users/me/onboarding` → invalidates the `['profile']` query.
 4. `useProfile()` refetches with `onboarding_completed: true` → `AppLayout`'s gate re-evaluates and renders the real app — no manual `navigate()` call anywhere in this flow, the gate reacting to the refetched profile is what moves the manager forward.
 5. A person with pending invitations sees them as the same accept/reject card the app shell uses (`IncomingInvitations`); the company form is hidden behind a "Vreau să-mi creez propria companie" link until they click it (`wantsOwnCompany` in `OnboardingPage`). Without pending invitations the form shows directly. Accepting one makes the inviting company their active company, `onboarding_completed` becomes true, and the gate leaves `/onboarding` without the form ever being filled in.
@@ -141,7 +133,7 @@ step doesn't fit employees).
 
 ### Flow 4: Session hydration (cold start / page refresh)
 1. `AuthProvider` subscribes to `onAuthStateChanged` once, sets `authResolved: true` on the first callback (with `firebaseUser` or `null`).
-2. Every gate (`AppLayout`, `AuthLayout`, `OnboardingLayout`) renders a `FullscreenSpinner` until `authResolved` — this is the only thing preventing a flash of the wrong screen.
+2. Every gate (`AppLayout`, `AuthLayout`, `OnboardingLayout`) renders a `FullscreenLoader` until `authResolved` — this is the only thing preventing a flash of the wrong screen.
 
 ### Flow 5: Logout
 1. `logout()` (from `useAuth()`) → `signOut(auth)` → `firebaseUser` becomes `null` → `AppLayout`'s gate redirects to `/login`.
@@ -179,10 +171,11 @@ step doesn't fit employees).
 ```
 _auth  (AuthLayout — signed-out only, redirects to / if already signed in)
 ├── /login
-└── /register
+├── /register
+└── /forgot-password
 
 _onboarding  (OnboardingLayout — signed-in only, redirects to / or /me once completed)
-└── /onboarding    (manager/admin only — organization + job title; employees never land here,
+└── /onboarding    (manager/admin only — organization name, city, address; employees never land here,
                      onboarding_completed is already true for them, see Flow 3/Lifecycle)
 
 _complete-registration  (CompleteRegistrationLayout — signed-in only, no profile/onboarding check)
@@ -201,6 +194,42 @@ gating independently rather than one shared guard — see Special Aspects for wh
 `_complete-registration` can't reuse `_onboarding`'s gate: `OnboardingLayout` requires `useProfile()`
 to succeed, but an orphaned account has no profile at all yet — that's the whole reason it's stuck.
 
+### Access decision table
+
+This table summarizes the current client-side route gates. Backend authorization remains authoritative
+for protected API operations; a frontend redirect is navigation behavior, not a security boundary.
+
+| Route/layout | Condition | Result |
+|---|---|---|
+| Any auth-dependent layout | Firebase session has not resolved | Show the fullscreen spinner |
+| `/login`, `/register`, `/forgot-password` (`AuthLayout`) | No Firebase user | Render the requested auth page |
+| `/login`, `/register` (`AuthLayout`) | Firebase user exists | Redirect to `/`; the app layout then chooses the allowed destination |
+| `/complete-registration` | No Firebase user | Redirect to `/login` |
+| `/complete-registration` | Firebase user exists | Render recovery without requiring a backend profile |
+| Authenticated app/admin shell (`SessionGate`) | No Firebase user | Redirect to `/login` |
+| Authenticated app/admin shell (`SessionGate`) | Profile request returns 404 | Redirect to `/complete-registration` |
+| Authenticated app/admin shell (`SessionGate`) | Profile request reports a blocked user or suspended company | Show `AccessBlockedScreen` |
+| Authenticated app/admin shell (`SessionGate`) | Profile requires current legal acceptance | Show `LegalAcceptanceScreen` before the shell |
+| Authenticated app/admin shell (`SessionGate`) | Profile request fails for another reason and no profile data is available | Show a profile error with a retry action; if cached profile data exists, keep the shell visible with a stale-data warning and retry action (a floating `QueryFeedback`, so it never pushes the page down) |
+| Any unknown address (`defaultNotFoundComponent` of the router) | No route matches | `pages/NotFoundPage` in `AuthShell` + `AuthCard`: "Pagina nu există", "Mergi la pagina de start" and "Înapoi"; no auth hook, so it works signed in or out |
+| `/onboarding` (`OnboardingLayout`) | Signed in, profile loaded, onboarding incomplete | Render onboarding |
+| `/onboarding` (`OnboardingLayout`) | Profile is loading | Show the fullscreen spinner |
+| `/onboarding` (`OnboardingLayout`) | Profile request returns 404 | Redirect to `/complete-registration` |
+| `/onboarding` (`OnboardingLayout`) | Profile request reports a blocked user or suspended company | Show `AccessBlockedScreen` |
+| `/onboarding` (`OnboardingLayout`) | Profile request fails for another reason and no profile data is available | Show a profile error with a retry action; cached profile data stays visible with a stale-data warning |
+| `/onboarding` (`OnboardingLayout`) | Profile says onboarding is complete | Redirect employees to `/me`, other roles to `/` |
+| Company/personal app routes (`AppLayout`) | Role is `employee`, path is outside `/me` and `/me/*` | Redirect to `/me` and set a one-time message |
+| Company/personal app routes (`AppLayout`) | Role is not `employee` and onboarding is incomplete | Redirect to `/onboarding` |
+| `/admin/*` (`AdminLayout`) | Profile role is not `admin` | Redirect to `/` |
+| `/admin/*` (`AdminLayout`) | Profile role is `admin` | Render the admin console |
+
+`SessionGate` is shared by `AppLayout` and `AdminLayout`; `OnboardingLayout` and
+`CompleteRegistrationLayout` intentionally have their own checks. In particular, legal acceptance
+is currently enforced by `SessionGate`, not by those two standalone layouts. A profile request that
+fails without cached data shows an explicit retry state; cached profile data stays usable with a
+warning while retry is available. Preserve these distinctions when changing gates, and review the
+table alongside those layout implementations.
+
 ---
 
 ## UI / Layout
@@ -208,21 +237,24 @@ to succeed, but an orphaned account has no profile at all yet — that's the who
 `LoginPage`, `RegisterPage`, `OnboardingPage`, `CompleteRegistrationPage` share one visual pattern,
 built from `src/components/auth/`:
 
-- **`AuthShell`** — the page frame used by `AuthLayout`, `OnboardingLayout` and
-  `CompleteRegistrationLayout`: a warm canvas (`--color-warm`) with two soft brand-orange glows,
-  content centered, `px-4` gutter. `AuthLayout` also passes `aside={<AuthAside />}`, which adds a
-  full-bleed dark brand panel (`--color-night`/`--color-night-deep` gradient, headline, three benefit
-  lines, the trial note) as a left column flush with the viewport edges (flush with the left edge, a `py-4` gap above and
-  below so it floats, right corners rounded, `--shadow-aside` for depth) from the `lg` breakpoint up; below that only the form shows.
+- **`AuthLayout`** (login, register, forgot password) — its own frame, not `AuthShell`: one `--color-page`
+  canvas with two soft brand glows, logo top-left, © line bottom-left. The form sits in a white
+  `rounded-3xl` card (`--shadow-float-lg`, hairline ring) on the right; from `lg` up `AuthPitch` fills the left
+  (headline, three benefit lines, the trial note). Pages render `AuthHeading` + fields inside the card.
+  `AuthPassword` = `AuthField` with a show/hide eye; `PasswordStrength` (register) shows a 4-segment bar
+  from `utils/passwordScore.ts`, a hint only.
+- **`AuthShell`** — the page frame used by `OnboardingLayout`, `CompleteRegistrationLayout` and
+  `LegalAcceptanceScreen`: a warm canvas (`--color-warm`) with two soft brand-orange glows,
+  content centered, `px-4` gutter.
 - **`AuthCard`** — wordmark above a white `rounded-[24px]` card (`--shadow-lg`, hairline ring) with
   the page title and optional subtitle; `widthClass` widens it for onboarding.
-- **`AuthField`** — a DaisyUI v5 `fieldset`/`fieldset-legend` + `input` pair restyled as a soft
-  filled field (`--color-surface-2`, brand focus ring via `--shadow-focus`). An optional `delay` (ms)
+- **`AuthField`** — a DaisyUI v5 `fieldset`/`fieldset-legend` + `input` pair restyled as a white
+  hairline-bordered field (brand focus ring via `--shadow-focus`); optional `labelRight`, `hint`, `trailing` slots. An optional `delay` (ms)
   staggers its entrance with the shared `animate-fade-slide-in` keyframe; omitted for fields that
   mount on interaction (onboarding's "Altceva" fieldset passes `0`).
 - **`AuthError`** — soft error banner (`--color-error-soft`), `role="alert"`.
 - **`authStyles.ts`** — the shared class strings (`AUTH_INPUT`, `AUTH_SELECT`, `AUTH_LEGEND`,
-  `AUTH_SUBMIT` = full-width pill `btn-primary`, `AUTH_LINK`). Forms use DaisyUI v5 classes
+  `AUTH_SUBMIT` = full-width `btn-primary`, `AUTH_SECONDARY`, `AUTH_LINK`). Forms use DaisyUI v5 classes
   (`fieldset`/`fieldset-legend`/`input`/`select`), never the v4 `form-control`/`label-text`/
   `input-bordered`.
 
@@ -231,7 +263,7 @@ Login, Register and Onboarding stagger their entrance (the card header and each 
 stagger — a rare recovery-path form doesn't need it. The new tokens `--color-warm`, `--color-night`
 and `--color-night-deep` live in the theme block of `src/App.css`.
 
-`FullscreenSpinner` (`src/components/layout/FullscreenSpinner.tsx`) is the one shared loading
+`FullscreenLoader` (`src/components/layout/FullscreenLoader.tsx`) is the one shared loading
 state across all three gates — `bg-[var(--color-page)]` + a DaisyUI `loading loading-spinner`.
 
 **Mobile gutter.** `AuthShell` carries `px-4` on its centering container — without it, the card touches the viewport edge on any screen narrower than its max width (every phone).
@@ -241,11 +273,11 @@ state across all three gates — `bg-[var(--color-page)]` + a DaisyUI `loading l
 ## Data Access
 
 - `POST /api/v1/users/me/legal-acceptance` — `{accept_terms: true}` → current Terms/Privacy versions + timestamp. Called by `LegalAcceptanceScreen`, which `SessionGate` renders instead of the app while `GET /profile` reports `needs_legal_acceptance: true` (accounts created before acceptance existed, or after a version bump in stafy-backend's `stafy/core/legal.py`).
+- `POST /api/v1/users/me/tours/{kind}/seen` — `kind` is `company` or `personal`; any role and plan state; 204. Sets `users.company_tour_seen_at` / `personal_tour_seen_at` once (idempotent); both come back on `GET /profile` (`null` = tour not seen yet). Called when a guided tour is finished or dismissed.
 - `POST /api/v1/auth/register` — `{first_name, last_name, role, accept_terms: true}`, Bearer Firebase ID token → `UserOut`. This app always sends `role: 'owner'`, hardcoded in both `RegisterPage` and `CompleteRegistrationPage` — see Flow 1/Flow 6. Also the endpoint Flow 6 (`completeRegistration()`) calls, reusing the token from the already-signed-in session instead of one just minted by `createUserWithEmailAndPassword` — same request shape either way, the backend can't tell the two calls apart.
 - `POST /api/v1/auth/login` — Bearer token only → `UserOut`.
-- `GET /api/v1/profile` — `UserOut` (now includes `job_title`, `onboarding_completed`).
-- `PATCH /api/v1/users/me/onboarding` — `require_company_role(min="owner")` (a platform admin also passes; a non-owner manager gets a 403 — the company already belongs to its owner). Body: `OnboardingIn {organization_name, city, address, job_title}` (all required strings). → `UserOut`. Backed by `UserRepository.complete_onboarding()` — one atomic commit across `companies` + `users`, following the same exception as `create_firebase_user`/`create_activity_with_rate_for_user` (see `stafy-backend/CLAUDE.md`).
-- `GET /api/v1/job-titles` — any authenticated user. → `JobTitlesListOut {data: [{id, label}]}`, active rows only, ordered by `id`.
+- `GET /api/v1/profile` — `UserOut` (includes `job_title`, `onboarding_completed`).
+- `PATCH /api/v1/users/me/onboarding` — `require_company_role(min="owner")` (a platform admin also passes; a non-owner manager gets a 403 — the company already belongs to its owner). Body: `OnboardingIn {organization_name, city, address?, job_title?}` (name and city required; address and job title optional). → `UserOut`. Backed by `UserRepository.complete_onboarding()` — one atomic commit across `companies` + `users`, following the same exception as `create_firebase_user`/`create_activity_with_rate_for_user` (see `stafy-backend/CLAUDE.md`).
 
 All four routes' error responses carry `ErrorOut`/`ValidationErrorOut` per the standing convention.
 
@@ -269,7 +301,7 @@ cold-start hydration and out-of-band sign-outs while the ref is `false`.
 `beforeLoad` needs auth resolved before the first route load (a promise cached on the first
 `onAuthStateChanged` fire) plus `router.invalidate()` calls after every login/register/onboarding
 submit. Three per-layout gates (`AppLayout`, `AuthLayout`, `OnboardingLayout`), each reading
-`useAuth()` + `useProfile()` directly and rendering `<Navigate>`/`<FullscreenSpinner>`/`<Outlet>`,
+`useAuth()` + `useProfile()` directly and rendering `<Navigate>`/`<FullscreenLoader>`/`<Outlet>`,
 do the same job with less machinery — and the onboarding gate slotted in as a fourth branch in
 `AppLayout` with no new pattern needed.
 
@@ -285,18 +317,9 @@ opposite gates on opposite apps.
 **Employees have no onboarding step — `onboarding_completed` is set `true` at register time.**
 `UserRepository.create_firebase_user` sets `onboarding_completed=(role == "employee")` directly on
 the new row. There's nothing an employee-specific onboarding form could usefully collect: name comes
-from `UserRegisterIn` at register (every role), and employees have no company row to configure and
-no job-title field to fill — the seeded `job_titles` picklist is company-leadership roles (Owner,
-Director, ...), not general job functions, so it has no sensible default for a general employee.
-`users.job_title` stays `null` for every employee row.
+from `UserRegisterIn` at register (every role), and employees have no company row to configure.
 
-**`job_title` is free text, not a DB enum, despite looking like a fixed list, manager-only.** The
-picklist (`job_titles` table) is a suggestion source for the manager onboarding UI, not a constraint
-— `users.job_title` has no foreign key to it. This was a deliberate choice: the "Altceva" (other)
-option must be able to save an arbitrary string, which a Postgres `ENUM` column would reject.
-
-**Onboarding fields chosen were deliberately minimal.** Only organization name, city, address, and
-job title — not industry, company size, phone, or website. Nothing here blocks adding more later;
+**Onboarding fields chosen were deliberately minimal.** Only organization name, city and an optional address — not industry, company size, phone, or website. Nothing here blocks adding more later;
 the endpoint and form both take a flat, easily-extended shape.
 
 **Orphan registration.** If `createUserWithEmailAndPassword` succeeds but the backend call fails
@@ -316,6 +339,4 @@ instead of `router.replace()` calls.
 
 | Item | Trigger |
 |---|---|
-| Admin CRUD for `job_titles` | An admin panel exists to host it |
-| Password reset / forgot-password | User-facing request for self-service recovery |
 | More onboarding fields (industry, size, phone, website) | Explicit product ask |
