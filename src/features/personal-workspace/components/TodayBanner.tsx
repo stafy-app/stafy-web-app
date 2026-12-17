@@ -1,4 +1,5 @@
-import { Clock } from 'lucide-react'
+import { useState } from 'react'
+import { Clock, X } from 'lucide-react'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { useOpenEntryDialog } from '@stafy/features/personal-workspace/hooks/useOpenEntryDialog'
 import { useCreateTimeEntry } from '@stafy/hooks/useMyTime'
@@ -13,14 +14,17 @@ interface TodayBannerProps {
   hasToday: boolean
 }
 
+const CLOSED_KEY = 'stafy-today-closed'
+
 const time = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' })
 
-/** Nothing clocked today: offer to repeat the last entry (same activity and hours) in one click. */
+/** Nothing clocked today: offer to repeat the last entry (same activity and hours) in one click. The X hides it for the rest of the day. */
 export function TodayBanner({ last, rates, hasToday }: TodayBannerProps) {
   const create = useCreateTimeEntry()
+  const [closed, setClosed] = useState(() => localStorage.getItem(CLOSED_KEY) === new Date().toDateString())
   const openEntry = useOpenEntryDialog()
   const rate = last ? rates.get(last.activity.id) : undefined
-  if (hasToday || !last || rate === undefined) return null
+  if (closed || hasToday || !last || rate === undefined) return null
 
   const start = new Date(last.time_start)
   const end = new Date(last.time_end)
@@ -49,6 +53,17 @@ export function TodayBanner({ last, rates, hasToday }: TodayBannerProps) {
         onClick={() => create.mutate({ time_start: at(start), time_end: at(end, overnight ? 1 : 0), activity_id: last.activity.id })}
       >
         Adaugă pentru azi
+      </button>
+      <button
+        type="button"
+        aria-label="Închide"
+        className="btn btn-circle btn-ghost btn-xs"
+        onClick={() => {
+          localStorage.setItem(CLOSED_KEY, new Date().toDateString())
+          setClosed(true)
+        }}
+      >
+        <X aria-hidden="true" className="size-4" />
       </button>
     </div>
   )
