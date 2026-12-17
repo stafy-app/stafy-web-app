@@ -39,8 +39,8 @@ const SPECS: Record<TourKind, StepSpec[]> = {
 }
 
 function visible(selector: string) {
-  const el = document.querySelector<HTMLElement>(selector)
-  return el && el.getClientRects().length > 0 ? el : null
+  // The sidebar / top bar twins of a target are display:none on phones and come first in the DOM, so take the first one that is actually rendered.
+  return [...document.querySelectorAll<HTMLElement>(selector)].find((el) => el.getClientRects().length > 0) ?? null
 }
 
 function inFixedParent(el: HTMLElement) {
