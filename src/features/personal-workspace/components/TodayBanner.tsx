@@ -35,7 +35,7 @@ export function TodayBanner({ last, rates, hasToday }: TodayBannerProps) {
   const h = hoursOf(last)
 
   return (
-    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-primary-soft py-2.5 pl-4 pr-3">
+    <div role="status" className="relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-primary-soft py-2.5 pl-4 pr-10">
       <Clock aria-hidden="true" className="size-4 shrink-0 text-primary-text" />
       <span className="min-w-0 flex-1 basis-60 text-[13px] text-ink">
         <strong>Azi n-ai pontat încă.</strong>{' '}
@@ -57,7 +57,7 @@ export function TodayBanner({ last, rates, hasToday }: TodayBannerProps) {
       <button
         type="button"
         aria-label="Închide"
-        className="btn btn-circle btn-ghost btn-xs"
+        className="btn btn-circle btn-ghost btn-xs absolute right-2 top-2.5"
         onClick={() => {
           localStorage.setItem(CLOSED_KEY, new Date().toDateString())
           setClosed(true)
