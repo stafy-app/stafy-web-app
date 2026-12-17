@@ -9,14 +9,13 @@ import { monthLabel, type Period } from '@stafy/utils/period'
 import { hoursFmt, money0 } from '@stafy/utils/format'
 import { trendRows } from '@stafy/utils/monthlyTrend'
 import { CARD } from '@stafy/components/ui/Card'
+import { TD, TH } from '@stafy/components/ui/rows'
 
 interface HistoryTabProps {
   employeeId: number
   onOpenMonth: (period: Period) => void
 }
 
-const TH = 'h-9 px-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted'
-const TD = 'h-12 px-3 text-[13px] tabular-nums'
 
 export function HistoryTab({ employeeId, onOpenMonth }: HistoryTabProps) {
   const query = useEmployeeMonthlyHistory(employeeId, 12)
@@ -35,7 +34,7 @@ export function HistoryTab({ employeeId, onOpenMonth }: HistoryTabProps) {
         <table className="w-full min-w-[460px] border-collapse">
           <thead>
             <tr className="border-b border-line-soft">
-              <th className={TH}>Lună</th>
+              <th className={`${TH} pl-5`}>Lună</th>
               <th className={`${TH} text-right`}>Zile</th>
               <th className={`${TH} text-right`}>Ore</th>
               <th className={`${TH} text-right`}>Tarif mediu</th>

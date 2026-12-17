@@ -6,7 +6,7 @@ import { hoursFmt, money0 } from '@stafy/utils/format'
 import { getFullName } from '@stafy/utils/initials'
 import { SoftTag } from '@stafy/components/ui/SoftTag'
 import { getCompanyRoleLabel } from '@stafy/features/team/roles'
-import { MOBILE_ROW, ROW_ARROW } from '@stafy/components/ui/rows'
+import { MOBILE_ROW, ROW_ARROW, TD, TH } from '@stafy/components/ui/rows'
 
 interface MembersTableProps {
   members: TeamMemberOut[]
@@ -14,8 +14,6 @@ interface MembersTableProps {
   monthLabel: string
 }
 
-const TH = 'h-9 px-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted'
-const TD = 'h-14 px-3 text-[13px]'
 const dateFormatter = new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 function RoleTags({ member }: { member: TeamMemberOut }) {
@@ -77,7 +75,7 @@ export function MembersTable({ members, monthLabel }: MembersTableProps) {
       <table className="hidden w-full border-collapse md:table">
         <thead>
           <tr>
-            <th className={`${TH} pl-[18px]`}>Angajat</th>
+            <th className={`${TH} pl-5`}>Angajat</th>
             <th className={TH}>Tarife</th>
             <th className={TH}>În firmă din</th>
             <th className={`${TH} text-right`}>Ore · {monthLabel}</th>
@@ -97,7 +95,7 @@ export function MembersTable({ members, monthLabel }: MembersTableProps) {
                 aria-label={`${nameOf(member)}. Deschide detaliile`}
                 className="group row-hover border-t border-line-soft focus-visible:outline-none"
               >
-                <td className={`${TD} w-[34%] pl-[18px]`}>
+                <td className={`${TD} w-[34%] pl-5`}>
                   <span className="flex items-center gap-2.5">
                     <Avatar firstName={member.user.first_name} lastName={member.user.last_name} size={28} lift />
                     <span className="min-w-0">

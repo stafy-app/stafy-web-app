@@ -179,7 +179,7 @@ export function CumulativeChart({ curve, height, hi, onIndex }: CumulativeChartP
         {projected > 0 && (
           <path d={smoothPath([[X(last), Y(gross)], [X(total - 1), Y(projected)]])} fill="none" stroke="var(--color-primary)" strokeWidth="1.5" strokeDasharray="2 4" strokeLinecap="round" opacity="0.5" vectorEffect="non-scaling-stroke" />
         )}
-        {line && <path d={line} pathLength="1" fill="none" stroke="var(--color-primary)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" className="draw [animation-duration:650ms]" />}
+        {line && <path d={line} fill="none" stroke="var(--color-primary)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" className="reveal-x [animation-duration:650ms]" />}
         {hi !== null && <line x1={X(hi)} x2={X(hi)} y1="0" y2={height} stroke="var(--color-ink-muted)" strokeWidth="1" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" opacity="0.7" />}
       </svg>
       {hi === null && isCurrent && last >= 0 && last === today - 1 && (

@@ -60,8 +60,8 @@ N/A — no stateful entity. UI state only: selected month, active tab, open dial
 
 1. Open a person → summary, entries and rates load for the current month; the month picker in the top bar moves all three.
 2. Click a KPI card → jumps to Pontaje or Tarife.
-3. Pontaje: pencil opens the correction dialog (PATCH, rate unchanged); trash deletes at once and the
-   toast offers "Înapoi" (`POST /time-entries/{id}/restore`).
+3. Pontaje: a row (click or Enter) or its pencil opens the correction dialog (PATCH day, interval and, optionally, that entry's rate); trash deletes at once and the
+   toast offers "Înapoi" (`POST /time-entries/{id}/restore`). Table columns: Data, Activitate, Interval, Durată, Tarif, Sumă, Notă (takes the free width, truncated), actions (`hover-reveal`); the date shows "Modificat de {name}" when another person corrected the entry.
 4. Tarife: "Schimbă"/"Setează" opens the rate dialog; the rate dialog (`RateFields`) takes a start day (default today, never later; also "Azi" / "1 {lună}" shortcuts) and lists earlier rates below (`RateHistory`, from `previous_rates`); a past day re-prices every entry of that activity from that day on, otherwise past
    entries keep theirs. A manager viewing their own page goes through the self-service endpoint.
 5. Istoric: click a month → Pontaje for that month.
@@ -80,7 +80,7 @@ Top bar: breadcrumb "Echipă › Name" (the last crumb is the heading, `crumbHea
 
 ## UI / Layout
 
-`features/employee-profile/components/`: `KpiCards`, `Panel`, `EntriesTab` (+ `EditEntryDialog`),
+`features/employee-profile/components/`: `KpiCards`, `Panel`, `EntriesTab` (+ `EditEntryDialog`: a manager corrects day and interval, and may set the rate of that one entry (`rate_applied`); the total in `ui/EntryTotal` shows the change against the old amount; an entry with a hand-set rate is `rate_overridden` and carries `ui/RateOverrideTag` in every list),
 `RatesTab` (+ rate `Sheet`), `HistoryTab`, `EmployeeMenu`. Charts use Recharts; activity colours come
 from `getActivityColor(activityId)`. Tables on desktop, list rows on phones.
 

@@ -1,3 +1,4 @@
+import { RateOverrideTag } from '@stafy/components/ui/RateOverrideTag'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
@@ -78,7 +79,12 @@ export function EntryDetail({ entry, onClose, onEdit }: EntryDetailProps) {
           <Row label="Interval">
             {time.format(new Date(e.time_start))}–{time.format(new Date(e.time_end))} · {fmtH(hoursOf(e))}
           </Row>
-          <Row label="Tarif brut">{money2.format(parseFloat(e.rate_applied))} RON/h</Row>
+          <Row label="Tarif brut">
+            <span className="inline-flex flex-wrap items-center gap-2">
+              {money2.format(parseFloat(e.rate_applied))} RON/h
+              {e.rate_overridden && <RateOverrideTag />}
+            </span>
+          </Row>
           <Row label="Sumă brută">
             <strong>{fmtRon(hoursOf(e) * parseFloat(e.rate_applied))}</strong>
           </Row>

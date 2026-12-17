@@ -40,7 +40,7 @@ export function Toast({ item, onDismiss }: ToastProps) {
       onTouchEnd={() => {
         if (ref.current) ref.current.style.transform = ''
       }}
-      className={`pointer-events-auto relative flex min-w-70 max-w-95 items-center gap-3 overflow-hidden rounded-xl py-2.5 pr-2.5 pl-3 text-[13px] font-medium text-ink drop-shadow-lg md:frosted max-md:min-w-0 max-md:max-w-[calc(100vw-24px)] max-md:touch-none max-md:gap-2.5 max-md:rounded-full max-md:bg-surface-2 max-md:py-2 max-md:pr-3.5 max-md:pl-2 max-md:text-sm max-md:font-semibold ${
+      className={`pointer-events-auto relative flex min-w-70 max-w-95 items-center gap-3 overflow-hidden rounded-xl py-2.5 pr-2.5 pl-3 text-[13px] font-medium text-ink drop-shadow-lg md:bg-surface md:ring-1 md:ring-line max-md:min-w-0 max-md:max-w-[calc(100vw-24px)] max-md:touch-none max-md:gap-2.5 max-md:rounded-full max-md:bg-surface-2 max-md:py-2 max-md:pr-3.5 max-md:pl-2 max-md:text-sm max-md:font-semibold ${
         item.leaving ? 'animate-toast-out' : 'animate-toast-in'
       }`}
     >

@@ -283,6 +283,11 @@
     stroke-dashoffset: 1;
   }
 }
+@keyframes reveal-x {
+  from {
+    clip-path: inset(-4px 100% -4px 0);
+  }
+}
 @keyframes pop {
   from {
     opacity: 0;
@@ -411,6 +416,12 @@
   stroke-dasharray: 1;
   @media (prefers-reduced-motion: no-preference) {
     animation: draw 850ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+/* Left-to-right reveal for a path with `vector-effect: non-scaling-stroke`: there dash lengths are screen pixels, so `draw` leaves a dotted line. */
+@utility reveal-x {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: reveal-x 850ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 }
 @utility pop {

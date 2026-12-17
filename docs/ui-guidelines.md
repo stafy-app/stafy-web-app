@@ -54,6 +54,17 @@ For TanStack Query v5, `isLoading` identifies an initial fetch with no data. A d
 
 Short names, Tailwind classes over the registered tokens (`bg-surface`, `text-ink-muted`, `border-line`, `shadow-float`, `frosted`), no inline style except values only known at runtime. `StatusDot` (state of a thing), `SoftTag` (property), `DeltaTag` (change in a figure), `Empty` (the one empty state), `InfoTip` (explanations live in an "i", not as helper text), `Sheet` (native `<dialog>`: bottom sheet on phones, centred dialog from `md`; keep `title`/`children` passed while closed so the exit animation keeps its content), `Tabs` (underlined, switches page sections), `Segmented` (switches how one card is viewed), `MonthPicker` (the only month selector). `Avatar` (initials in a soft primary circle, `size` in px), `Card` file: `CARD` (the one card surface, `radius-lg`), `CARD_HEAD`/`CARD_TITLE`/`CARD_SUB`, `Panel`. Never retype the surface classes. Names go through `getFullName`, months through `monthLabel`/`monthShort`/`dayLabel` (`utils/period.ts`), figures through `utils/format.ts`. Destructive actions that can be undone use `showToast(..., { action: { label: 'Anulează', onClick } })`.
 
+## Tables (manager and personal shells)
+
+Every desktop table uses `TH` and `TD` from `components/ui/rows.ts`: header 40 px (11 px uppercase, `text-ink-muted`, no wrap), cell 56 px, `px-4`, 13 px. Never write a local copy. The first column adds `pl-5` (header and cell) so every table lines up with its card's edge, the last may add `pr-3`/`pr-5`. A row that opens something is `row-hover` (pointer, hover wash, 2 px primary bar on the first cell) with `tabIndex={0}` and Enter support; its action buttons sit in `hover-reveal group-hover:opacity-100` and call `stopPropagation`. Money is right-aligned, a free-text column (Notă) takes the remaining width with `max-w-px truncate` and shows "—" when empty. The admin console keeps its own `AdminTable`. Phones show a list (`MOBILE_ROW`), not the table.
+
+## Sheets, notices and tags
+
+- `Sheet` focuses the dialog itself (`tabIndex={-1}`) when `showModal()` would otherwise focus something in its header, so a title's `InfoTip` never opens by itself. Anything new put in a sheet header must not rely on being focused first.
+- `QueryFeedback` has a `floating` variant (frosted, shadow) for notices that must not push content down, like the stale-profile warning in `SessionGate`; a warning's first sentence becomes its title. Toasts on desktop are solid (`bg-surface` with a hairline ring), not frosted.
+- `RateOverrideTag` ("Tarif modificat") marks an entry whose rate a manager set by hand; `EntryTotal` shows an entry's total with the change against the old amount (entry dialogs).
+- An unknown address renders `pages/NotFoundPage` (router `defaultNotFoundComponent`).
+
 ## Admin console
 
 The `/admin/*` console has its own calm look; the rules are in `docs/modules/admin-dashboard.md` UI / Layout. In short: a translucent grouped sidebar, a large page header on every page, one white `AdminSheet` per page or modal divided by hairlines (never cards in cards), `StatusDot` for state, `AdminTable` for every table (dense, one line per row, plain header over a darker rule), `AdminSegmented` for tabs and periods, one standard modal size. Secondary text is `ink-soft` (the layout re-points `--color-ink-muted` inside the console); `ink-muted` stays for placeholders and disabled states elsewhere. Admin-only restyling goes in admin components, never in the shared look the manager shell uses.
@@ -69,7 +80,7 @@ All visible text is Romanian, short, and addressed to the reader as „tu” (se
 
 ## Sections to fill in as they're decided
 
-- Component conventions (buttons, cards, tables, modals, empty states)
+- Component conventions (buttons, cards, modals, empty states)
 - Spacing / layout grid rules
 - Chart styling conventions (once reports/dashboard charts are built)
 - Form validation & field error display patterns

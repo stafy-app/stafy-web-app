@@ -1,3 +1,4 @@
+import { RateOverrideTag } from '@stafy/components/ui/RateOverrideTag'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useMemo } from 'react'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
@@ -49,7 +50,10 @@ export function EntryList({ entries, onOpen, onEdit }: EntryListProps) {
                 <button type="button" onClick={() => onOpen(e)} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left md:px-5">
                   <span className="size-2 shrink-0 rounded-full" style={{ background: getActivityColor(e.activity.id) }} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-semibold text-ink">{e.activity.activity_name}</span>
+                    <span className="flex items-center gap-2">
+                      <span className="truncate text-[13px] font-semibold text-ink">{e.activity.activity_name}</span>
+                      {e.rate_overridden && <RateOverrideTag />}
+                    </span>
                     <span className="block truncate text-xs text-ink-muted">
                       {time.format(new Date(e.time_start))}–{time.format(new Date(e.time_end))}
                       {e.note && ` · ${e.note}`}

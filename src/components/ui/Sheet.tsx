@@ -38,6 +38,8 @@ export function Sheet({ open, onClose, title, titleExtra, children, footer, size
       delete dialog.dataset.closing
       dialog.style.setProperty('--dy', '0px')
       if (!dialog.open) dialog.showModal()
+      // showModal focuses the first control: in the header that is the title's InfoTip, which would open its tooltip by itself.
+      if (dialog.querySelector('[data-sheet-head]')?.contains(document.activeElement)) dialog.focus({ preventScroll: true })
       return
     }
     if (!dialog.open) return
@@ -104,6 +106,7 @@ export function Sheet({ open, onClose, title, titleExtra, children, footer, size
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       aria-label={title}
       // Escape: let React state decide, not the browser, so the exit animation runs.
       onCancel={(e) => {
@@ -115,7 +118,7 @@ export function Sheet({ open, onClose, title, titleExtra, children, footer, size
       // Android back gesture closes the dialog natively (cancel can't be prevented without a recent tap): sync React, or it can't reopen.
       onClose={() => open && onClose()}
       className={[
-        'm-0 w-full max-w-full overflow-hidden border border-line bg-surface p-0 text-ink shadow-float-lg',
+        'm-0 w-full max-w-full overflow-hidden outline-none border border-line bg-surface p-0 text-ink shadow-float-lg',
         'open:flex open:flex-col',
         // phone: pinned to the bottom, rounded on top
         'max-md:mt-auto max-md:mb-(--kb) max-md:max-h-[min(90dvh,calc(var(--vvh,100dvh)_-_8px))] max-md:translate-y-(--dy) max-md:rounded-t-[20px] max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)]',
@@ -132,6 +135,7 @@ export function Sheet({ open, onClose, title, titleExtra, children, footer, size
       ].join(' ')}
     >
       <div
+        data-sheet-head
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}

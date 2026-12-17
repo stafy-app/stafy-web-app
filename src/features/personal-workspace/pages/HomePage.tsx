@@ -23,6 +23,7 @@ import { RecentEntries } from '@stafy/features/personal-workspace/components/Rec
 import { useOpenEntryDialog } from '@stafy/features/personal-workspace/hooks/useOpenEntryDialog'
 import { TimerBar } from '@stafy/features/personal-workspace/components/TimerBar'
 import { TodayBanner } from '@stafy/features/personal-workspace/components/TodayBanner'
+import { TodayStrip } from '@stafy/features/personal-workspace/components/TodayPill'
 import { HolidayGreeting } from '@stafy/features/seasonal/components/HolidayGreeting'
 
 /** Acasă of the personal shell: this month's balance, hours per day and per activity, the latest entries. */
@@ -88,6 +89,7 @@ function Home({ id, isOwnCompany }: { id: number; isOwnCompany: boolean }) {
           )}
         </div>
       )}
+      {phone && <TodayStrip />}
       {!noRates && <TimerBar rates={timerRates} entries={entries} compact={phone} defaultActivityId={last?.activity.id} />}
       <TodayBanner last={last} rates={rates} hasToday={hasToday} />
 

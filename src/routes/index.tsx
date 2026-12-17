@@ -27,6 +27,7 @@ import RegisterPage from '@stafy/pages/auth/RegisterPage'
 import CompleteRegistrationPage from '@stafy/pages/auth/CompleteRegistrationPage'
 import OnboardingPage from '@stafy/pages/onboarding/OnboardingPage'
 import TestsPage from '@stafy/pages/tests/TestsPage'
+import NotFoundPage from '@stafy/pages/NotFoundPage'
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
@@ -264,7 +265,7 @@ const routeTree = rootRoute.addChildren([
   ...(import.meta.env.DEV ? [testsRoute] : []),
 ])
 
-export const router = createRouter({ routeTree })
+export const router = createRouter({ routeTree, defaultNotFoundComponent: NotFoundPage })
 
 declare module '@tanstack/react-router' {
   interface Register {

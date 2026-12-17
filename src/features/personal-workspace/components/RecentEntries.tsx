@@ -1,15 +1,15 @@
+import { RateOverrideTag } from '@stafy/components/ui/RateOverrideTag'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { fmtH, fmtRon } from '@stafy/utils/format'
 import { hoursOf } from '@stafy/utils/timeEntries'
+import { TD, TH } from '@stafy/components/ui/rows'
 
 interface RecentEntriesProps {
   entries: TimeEntryOut[]
   limit?: number
 }
 
-const TH = 'h-9 px-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted'
-const TD = 'h-12 px-3 text-[13px]'
 const date = new Intl.DateTimeFormat('ro-RO', { weekday: 'short', day: 'numeric', month: 'short' })
 const time = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' })
 
@@ -29,6 +29,11 @@ export function RecentEntries({ entries, limit = 8 }: RecentEntriesProps) {
               <span className="block truncate text-xs text-ink-muted">
                 {e.activity.activity_name} · {range(e)}
               </span>
+              {e.rate_overridden && (
+                <span className="mt-0.5 block">
+                  <RateOverrideTag />
+                </span>
+              )}
             </span>
             <span className="text-right text-[13px] tabular-nums text-ink">
               {fmtH(hoursOf(e))}
@@ -40,7 +45,7 @@ export function RecentEntries({ entries, limit = 8 }: RecentEntriesProps) {
       <table className="hidden w-full border-collapse md:table">
         <thead>
           <tr className="border-b border-line-soft">
-            <th className={TH}>Data</th>
+            <th className={`${TH} pl-5`}>Data</th>
             <th className={TH}>Activitate</th>
             <th className={TH}>Interval</th>
             <th className={`${TH} text-right`}>Durată</th>
@@ -50,11 +55,12 @@ export function RecentEntries({ entries, limit = 8 }: RecentEntriesProps) {
         <tbody>
           {rows.map((e) => (
             <tr key={e.id} className="item-in border-b border-line-soft last:border-0">
-              <td className={TD}>{date.format(new Date(e.time_start))}</td>
+              <td className={`${TD} pl-5 text-ink-soft`}>{date.format(new Date(e.time_start))}</td>
               <td className={TD}>
                 <span className="inline-flex items-center gap-2">
                   <span className="size-2 rounded-full" style={{ background: getActivityColor(e.activity.id) }} />
                   {e.activity.activity_name}
+                  {e.rate_overridden && <RateOverrideTag />}
                 </span>
               </td>
               <td className={`${TD} tabular-nums text-ink-soft`}>{range(e)}</td>

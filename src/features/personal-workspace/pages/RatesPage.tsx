@@ -17,6 +17,7 @@ import { useTopBar } from '@stafy/hooks/useTopBar'
 import { getErrorMessage } from '@stafy/services/apiErrors'
 import { fmtH, fmtRon, money2 } from '@stafy/utils/format'
 import { getCurrentPeriod, isoDay } from '@stafy/utils/period'
+import { TD, TH } from '@stafy/components/ui/rows'
 
 const dateFmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })
 const rate = (v: string | number) => `${money2.format(Number(v))} RON/h`
@@ -60,22 +61,22 @@ function Rates({ id, own }: { id: number; own: boolean }) {
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-t border-line-soft text-left text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                <th className="px-4 py-2 font-semibold md:px-5">Activitate</th>
-                <th className="px-3 py-2 text-right font-semibold">Tarif actual</th>
-                <th className="hidden px-3 py-2 font-semibold md:table-cell">Valabil din</th>
-                <th className="hidden px-3 py-2 font-semibold md:table-cell">Tarife anterioare</th>
-                <th className="hidden px-4 py-2 text-right font-semibold md:table-cell md:px-5">Luna aceasta</th>
+              <tr className="border-t border-line-soft">
+                <th className={`${TH} pl-5`}>Activitate</th>
+                <th className={`${TH} text-right`}>Tarif actual</th>
+                <th className={`${TH} hidden md:table-cell`}>Valabil din</th>
+                <th className={`${TH} hidden md:table-cell`}>Tarife anterioare</th>
+                <th className={`${TH} hidden pr-5 text-right md:table-cell`}>Luna aceasta</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.activity_id} className="item-in row-hover cursor-pointer border-t border-line-soft" tabIndex={0} onClick={() => setOpen(r)} onKeyDown={(e) => e.key === 'Enter' && setOpen(r)}>
-                  <td className="px-4 py-3 font-semibold md:px-5"><span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: getActivityColor(r.activity_id) }} />{r.activity_name}</span></td>
-                  <td className="px-3 py-3 text-right font-semibold tabular-nums">{rate(r.hourly_rate_gross!)}</td>
-                  <td className="hidden px-3 py-3 text-ink-soft md:table-cell">{r.valid_since ? dateFmt.format(new Date(r.valid_since)) : '—'}</td>
-                  <td className="hidden px-3 py-3 tabular-nums text-ink-muted md:table-cell">{(r.previous_rates ?? []).length ? (r.previous_rates ?? []).map((p) => `${money2.format(Number(p))} RON/h`).join(', ') : '—'}</td>
-                  <td className="hidden px-4 py-3 text-right tabular-nums text-ink-soft md:table-cell md:px-5">
+                  <td className={`${TD} pl-5 font-semibold`}><span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: getActivityColor(r.activity_id) }} />{r.activity_name}</span></td>
+                  <td className={`${TD} text-right font-semibold tabular-nums`}>{rate(r.hourly_rate_gross!)}</td>
+                  <td className={`${TD} hidden text-ink-soft md:table-cell`}>{r.valid_since ? dateFmt.format(new Date(r.valid_since)) : '—'}</td>
+                  <td className={`${TD} hidden tabular-nums text-ink-muted md:table-cell`}>{(r.previous_rates ?? []).length ? (r.previous_rates ?? []).map((p) => `${money2.format(Number(p))} RON/h`).join(', ') : '—'}</td>
+                  <td className={`${TD} hidden pr-5 text-right tabular-nums text-ink-soft md:table-cell`}>
                     {fmtH(r.hours_this_month)} · {fmtRon(Number(r.estimated_amount))}
                   </td>
                 </tr>

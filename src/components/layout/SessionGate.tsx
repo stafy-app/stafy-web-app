@@ -70,13 +70,16 @@ export function SessionGate({ children }: SessionGateProps) {
   return (
     <>
       {profileError && (
-        <div className="fixed inset-x-0 top-3 z-50 mx-auto w-[calc(100%-2rem)] max-w-2xl">
-          <QueryFeedback
-            kind="warning"
-            message="Nu am putut actualiza profilul. Aplicația folosește ultimele date încărcate."
-            onRetry={() => void profileQuery.refetch()}
-            isRetrying={profileQuery.isFetching}
-          />
+        <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+10px)] z-50 mx-auto w-[calc(100%-1.5rem)] max-w-xl">
+          <div className="pointer-events-auto drop-in">
+            <QueryFeedback
+              floating
+              kind="warning"
+              message="Nu am putut actualiza profilul. Aplicația folosește ultimele date încărcate."
+              onRetry={() => void profileQuery.refetch()}
+              isRetrying={profileQuery.isFetching}
+            />
+          </div>
         </div>
       )}
       {children(profile)}

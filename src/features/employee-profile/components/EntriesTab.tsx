@@ -1,3 +1,4 @@
+import { RateOverrideTag } from '@stafy/components/ui/RateOverrideTag'
 import { useMemo, useState } from 'react'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { Empty } from '@stafy/components/ui/Empty'
@@ -11,20 +12,23 @@ import { EditEntryDialog } from '@stafy/features/employee-profile/components/Edi
 import { hoursFmt, money2 } from '@stafy/utils/format'
 import { daysInMonth, monthLabel } from '@stafy/utils/period'
 import { dayOf, hoursOf } from '@stafy/utils/timeEntries'
+import { TD, TH } from '@stafy/components/ui/rows'
 
 interface EntriesTabProps {
   entries: TimeEntryOut[]
   year: number
   month: number
+  /** For the correction dialog's title. */
+  firstName?: string | null
 }
 
-const TH = 'h-9 px-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted'
-const TD = 'h-12 px-3 text-[13px]'
 const date = new Intl.DateTimeFormat('ro-RO', { weekday: 'short', day: 'numeric', month: 'short' })
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const rateFmt = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 2 })
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 const time = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' })
 
-export function EntriesTab({ entries, year, month }: EntriesTabProps) {
+export function EntriesTab({ entries, year, month, firstName }: EntriesTabProps) {
   const [editing, setEditing] = useState<TimeEntryOut | null>(null)
   const remove = useDeleteTimeEntry()
 
@@ -55,10 +59,10 @@ export function EntriesTab({ entries, year, month }: EntriesTabProps) {
   const sorted = [...entries].sort((a, b) => b.time_start.localeCompare(a.time_start))
   const actions = (entry: TimeEntryOut) => (
     <span className="flex items-center justify-end gap-1">
-      <button type="button" title="Corectează" aria-label="Corectează pontajul" onClick={() => setEditing(entry)} className="btn btn-ghost btn-square btn-xs text-ink-muted">
+      <button type="button" title="Corectează" aria-label="Corectează pontajul" onClick={(ev) => { ev.stopPropagation(); setEditing(entry) }} className="btn btn-ghost btn-square btn-xs text-ink-muted">
         <ICONS.pencil className="size-3.5" />
       </button>
-      <button type="button" title="Șterge" aria-label="Șterge pontajul" disabled={remove.isPending} onClick={() => remove.mutate(entry.id)} className="btn btn-ghost btn-square btn-xs text-ink-muted">
+      <button type="button" title="Șterge" aria-label="Șterge pontajul" disabled={remove.isPending} onClick={(ev) => { ev.stopPropagation(); remove.mutate(entry.id) }} className="btn btn-ghost btn-square btn-xs text-ink-muted hover:text-error">
         <ICONS.trash className="size-3.5" />
       </button>
     </span>
@@ -90,44 +94,59 @@ export function EntriesTab({ entries, year, month }: EntriesTabProps) {
         <table className="hidden w-full border-collapse md:table">
           <thead>
             <tr className="border-b border-line-soft">
-              <th className={TH}>Data</th>
+              <th className={`${TH} pl-5 pr-6`}>Data</th>
               <th className={TH}>Activitate</th>
               <th className={TH}>Interval</th>
               <th className={`${TH} text-right`}>Durată</th>
-              <th className={`${TH} text-right`}>Tarif brut</th>
-              <th className={`${TH} text-right`}>Sumă brută</th>
-              <th className={TH}>Notă</th>
-              <th className={TH} />
+              <th className={`${TH} text-right`}>Tarif</th>
+              <th className={`${TH} text-right`}>Sumă</th>
+              <th className={`${TH} w-full pl-6`}>Notă</th>
+              <th className={`${TH} w-px p-0`} />
             </tr>
           </thead>
           <tbody>
             {sorted.map((e) => (
-              <tr key={e.id} className="border-b border-line-soft last:border-0">
-                <td className={TD}>
-                  {date.format(new Date(e.time_start))}
+              <tr
+                key={e.id}
+                tabIndex={0}
+                onClick={() => setEditing(e)}
+                onKeyDown={(ev) => ev.key === 'Enter' && ev.target === ev.currentTarget && setEditing(e)}
+                className="row-hover group border-b border-line-soft outline-none last:border-0"
+              >
+                <td className={`${TD} whitespace-nowrap pl-5 pr-6 text-ink-soft`}>
+                  {cap(date.format(new Date(e.time_start)))}
                   {e.edited_by_name && <div className="text-[11px] text-ink-muted">Modificat de {e.edited_by_name}</div>}
                 </td>
-                <td className={TD}>
-                  <span className="inline-flex items-center gap-2">
-                    <span className="size-2 rounded-full" style={{ background: getActivityColor(e.activity.id) }} />
-                    <span className="font-semibold">{e.activity.activity_name}</span>
+                <td className={`${TD} whitespace-nowrap font-semibold`}>
+                  <span className="inline-flex items-center gap-2.5">
+                    <span aria-hidden="true" className="size-2 rounded-full" style={{ background: getActivityColor(e.activity.id) }} />
+                    {e.activity.activity_name}
                   </span>
                 </td>
-                <td className={`${TD} tabular-nums text-ink-soft`}>
-                  {time.format(new Date(e.time_start))}–{time.format(new Date(e.time_end))}
+                <td className={`${TD} whitespace-nowrap tabular-nums text-ink-soft`}>
+                  {time.format(new Date(e.time_start))} – {time.format(new Date(e.time_end))}
                 </td>
-                <td className={`${TD} text-right tabular-nums`}>{hoursFmt.format(hoursOf(e))}h</td>
-                <td className={`${TD} text-right tabular-nums text-ink-muted`}>{money2.format(parseFloat(e.rate_applied))} RON/h</td>
-                <td className={`${TD} text-right font-semibold tabular-nums`}>{money2.format(hoursOf(e) * parseFloat(e.rate_applied))} RON</td>
-                <td className={`${TD} max-w-[260px] truncate text-ink-soft`}>{e.note || <span className="text-ink-muted">—</span>}</td>
-                <td className={`${TD} w-24`}>{actions(e)}</td>
+                <td className={`${TD} text-right font-semibold tabular-nums`}>{hoursFmt.format(hoursOf(e))}h</td>
+                <td className={`${TD} whitespace-nowrap text-right tabular-nums text-ink-muted`}>
+                  {rateFmt.format(parseFloat(e.rate_applied))} RON/h
+                  {e.rate_overridden && (
+                    <div className="mt-0.5">
+                      <RateOverrideTag />
+                    </div>
+                  )}
+                </td>
+                <td className={`${TD} whitespace-nowrap text-right font-semibold tabular-nums`}>{money2.format(hoursOf(e) * parseFloat(e.rate_applied))} RON</td>
+                <td className={`${TD} max-w-px truncate pl-6 text-ink-muted`}>{e.note || '—'}</td>
+                <td className={`${TD} whitespace-nowrap pl-0 pr-3 text-right`}>
+                  <span className="hover-reveal inline-flex group-focus-within:opacity-100 group-hover:opacity-100">{actions(e)}</span>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </Panel>
 
-      <EditEntryDialog entry={editing} onClose={() => setEditing(null)} />
+      <EditEntryDialog entry={editing} firstName={firstName} onClose={() => setEditing(null)} />
     </div>
   )
 }

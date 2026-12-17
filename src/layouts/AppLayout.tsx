@@ -15,6 +15,8 @@ import { IncomingInvitations } from '@stafy/features/invitations/components/Inco
 import { TopBarProvider } from '@stafy/context/TopBarProvider'
 import { setBlockedMessage } from '@stafy/utils/authBlockedMessage'
 
+const COMPANY_PATHS = ['/', '/team', '/invitations', '/reports', '/audit', '/settings']
+
 export function AppLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
 
@@ -34,7 +36,9 @@ export function AppLayout() {
         // (onboarding_completed is set true at register time, see OnboardingLayout).
         if (profile.role === 'employee') {
           if (pathname !== '/me' && !pathname.startsWith('/me/')) {
-            setBlockedMessage('Pagina aceea e doar pentru manageri, așa că te-am adus în spațiul tău personal.')
+            // Only for a real manager page: while a sign-out navigates (to /login) this branch also renders, and the
+            // message would then greet the next person on the login screen.
+            if (COMPANY_PATHS.some((p) => (p === '/' ? pathname === '/' : pathname === p || pathname.startsWith(`${p}/`)))) setBlockedMessage('Pagina aceea e doar pentru manageri, așa că te-am adus în spațiul tău personal.')
             return <Navigate to="/me" />
           }
         } else if (!profile.onboarding_completed) {

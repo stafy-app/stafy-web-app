@@ -3,13 +3,13 @@ import { CalendarDays, ChevronRight, Plus } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { Field, INPUT } from '@stafy/components/ui/Field'
+import { EntryTotal } from '@stafy/components/ui/EntryTotal'
 import { Sheet } from '@stafy/components/ui/Sheet'
 import { useEmployeeTimeEntries } from '@stafy/hooks/useEmployeeTimeEntries'
 import { useEmployeeRates } from '@stafy/hooks/useEmployeeRates'
 import { useCreateTimeEntry, useUpdateTimeEntry } from '@stafy/hooks/useMyTime'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { getActivityColor } from '@stafy/utils/activityColor'
-import { money2 } from '@stafy/utils/format'
 import { getCurrentPeriod } from '@stafy/utils/period'
 
 interface EntryDialogProps {
@@ -107,8 +107,6 @@ export function EntryDialog({ open, onClose, entry }: EntryDialogProps) {
   const ok = hours > 0 && !future
   const valid = (entry || activityId) && date && ok
   const busy = create.isPending || update.isPending
-  const hh = Math.floor(hours)
-  const mm = Math.round((hours - hh) * 60)
 
   const submit = () => {
     if (!valid || busy) return
@@ -169,41 +167,15 @@ export function EntryDialog({ open, onClose, entry }: EntryDialogProps) {
           }}
           className="grid grid-cols-2 gap-x-3 gap-y-4 pt-0.5 md:grid-cols-[1.25fr_1fr_1fr]"
         >
-          <div
-            aria-live="polite"
-            className={`col-span-full rounded-xl px-4 py-3.5 ${ok ? 'bg-primary-soft' : 'bg-error/10 text-sm text-error'}`}
-          >
-            {ok ? (
-              <div className="flex items-end justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-ink-soft">Total brut</div>
-                  {earlier ? (
-                    <div className="mt-1 text-sm font-semibold text-ink">Se calculează cu tariful valabil la acea dată</div>
-                  ) : (
-                    <div className="truncate text-[28px] font-bold leading-tight tracking-tight text-ink tabular-nums">
-                      {money2.format(total)} <span className="text-sm font-semibold text-ink-soft">RON</span>
-                    </div>
-                  )}
-                </div>
-                <dl className="m-0 shrink-0 text-right text-[13px] tabular-nums text-ink-soft">
-                  <div className="flex justify-end gap-2">
-                    <dt>Durată</dt>
-                    <dd className="m-0 font-semibold text-ink">
-                      {hh}h {pad(mm)}m{overnight && ' (+1 zi)'}
-                    </dd>
-                  </div>
-                  {!earlier && (
-                    <div className="flex justify-end gap-2">
-                      <dt>Tarif</dt>
-                      <dd className="m-0 font-semibold text-ink">{rate} RON/h</dd>
-                    </div>
-                  )}
-                </dl>
-              </div>
-            ) : (
-              future ? 'Poți ponta cel mult o săptămână în față.' : 'Ora de final trebuie să fie diferită de ora de început.'
-            )}
-          </div>
+          <EntryTotal
+            ok={ok}
+            problem={future ? 'Poți ponta cel mult o săptămână în față.' : 'Ora de final trebuie să fie diferită de ora de început.'}
+            total={total}
+            hours={hours}
+            rate={rate}
+            overnight={overnight}
+            earlier={earlier}
+          />
           <div className="hidden md:contents">
           <div className="col-span-full">
             <Field id="entry-activity" label="Activitate">

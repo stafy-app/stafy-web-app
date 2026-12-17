@@ -12,6 +12,7 @@ import { getCodedErrorMessage } from '@stafy/services/apiErrors'
 import { useActivateOwnRateInEmployeeView, useSetEmployeeRate } from '@stafy/hooks/useEmployeeRates'
 import { money2 } from '@stafy/utils/format'
 import { CARD } from '@stafy/components/ui/Card'
+import { TD, TH } from '@stafy/components/ui/rows'
 
 interface RatesTabProps {
   employeeId: number
@@ -20,8 +21,6 @@ interface RatesTabProps {
   isSelf: boolean
 }
 
-const TH = 'h-9 px-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted'
-const TD = 'h-12 px-3 text-[13px]'
 const day = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })
 
 function history(rate: EmployeeActivityRateOut): string {
@@ -68,7 +67,7 @@ export function RatesTab({ employeeId, rates, isSelf }: RatesTabProps) {
       <table className="w-full border-collapse">
         <thead>
           <tr className="border-b border-line-soft">
-            <th className={TH}>Activitate</th>
+            <th className={`${TH} pl-5`}>Activitate</th>
             <th className={`${TH} text-right`}>Tarif brut (RON/h)</th>
             <th className={`${TH} hidden md:table-cell`}>Istoric</th>
             <th className={TH} />
@@ -77,7 +76,7 @@ export function RatesTab({ employeeId, rates, isSelf }: RatesTabProps) {
         <tbody>
           {rates.map((rate) => (
             <tr key={rate.activity_id} className="border-b border-line-soft last:border-0">
-              <td className={TD}>{rate.activity_name}</td>
+              <td className={`${TD} pl-5 font-semibold`}>{rate.activity_name}</td>
               <td className={`${TD} text-right tabular-nums`}>
                 {rate.hourly_rate_gross ? money2.format(parseFloat(rate.hourly_rate_gross)) : <SoftTag tone="warning">Fără tarif</SoftTag>}
               </td>

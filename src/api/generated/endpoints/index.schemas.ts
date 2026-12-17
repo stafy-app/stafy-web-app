@@ -1060,6 +1060,8 @@ export interface TimeEntryOut {
      * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
      */
   rate_applied: string;
+  /** True when a manager/owner set this entry's rate by hand; a dated rate change skips such an entry. */
+  rate_overridden?: boolean;
   /** Shallow embed of the activity. */
   activity: TimeEntryActivityOut;
   /** Optional note of the entry's user. */
@@ -1642,9 +1644,10 @@ export interface TimeEntryIn {
 }
 
 /**
- * Correction of an entry — start/stop (and the note, by its owner only), never
- * activity_id or rate_applied (see stafy/time_entries/repository.py:update_entry).
- * Omit `note` to leave it as is; send null or blank to clear it.
+ * Correction of an entry — start/stop, the note (by its owner only), and the rate of
+ * this one entry (`rate_applied`, manager/owner only); never activity_id (see
+ * stafy/time_entries/repository.py:update_entry). Omit `note` to leave it as is; send
+ * null or blank to clear it. Omit `rate_applied` to keep the entry's rate.
  */
 export interface TimeEntryUpdateIn {
   /** Corrected entry start, ISO 8601 with UTC offset. */
@@ -1653,6 +1656,8 @@ export interface TimeEntryUpdateIn {
   time_end: string;
   /** New note; only the entry's own user may set it. */
   note?: string | null;
+  /** Gross hourly rate for this one entry; manager/owner only. Marks the entry rate_overridden, so a later dated rate change no longer re-prices it. Omit to keep the current rate. */
+  rate_applied?: number | string | null;
 }
 
 export interface TimerOut {

@@ -151,7 +151,7 @@ export default function EmployeePage() {
         (entriesQuery.isError && !entriesQuery.data ? (
           <QueryFeedback kind="error" message={getErrorMessage(entriesQuery.error, 'Nu am putut încărca pontajele.')} onRetry={() => void entriesQuery.refetch()} isRetrying={entriesQuery.isFetching} />
         ) : entriesQuery.data ? (
-          <EntriesTab entries={entries} year={period.year} month={period.month} />
+          <EntriesTab entries={entries} year={period.year} month={period.month} firstName={user?.first_name} />
         ) : (
           <ListSkeleton label="Se încarcă pontajele…" />
         ))}

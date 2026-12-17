@@ -7,7 +7,7 @@ import { getActivityColor } from '@stafy/utils/activityColor'
 import { getCompanyRoleLabel } from '@stafy/features/team/roles'
 import { CARD, CARD_HEAD, CARD_SUB, CARD_TITLE } from '@stafy/components/ui/Card'
 import { fmtH, fmtRon } from '@stafy/utils/format'
-import { MOBILE_ROW, ROW_ARROW } from '@stafy/components/ui/rows'
+import { MOBILE_ROW, ROW_ARROW, TD, TH } from '@stafy/components/ui/rows'
 
 interface TeamCardProps {
   members: TeamMemberOut[]
@@ -16,8 +16,6 @@ interface TeamCardProps {
   monthLabel: string
 }
 
-const TH = 'h-9 px-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted'
-const TD = 'px-3 text-[13px]'
 const nameOf = (m: TeamMemberOut) => getFullName(m.user) || (m.user.email ?? '')
 
 function MixBar({ activities, className }: { activities: CompanyMemberOut['activities']; className: string }) {
@@ -79,7 +77,7 @@ export function TeamCard({ members, breakdown, monthLabel }: TeamCardProps) {
       <table className="hidden w-full border-collapse md:table">
         <thead>
           <tr>
-            <th className={`${TH} pl-[18px]`}>Angajat</th>
+            <th className={`${TH} pl-5`}>Angajat</th>
             <th className={`${TH} w-full`}>Activități</th>
             <th className={`${TH} text-right`}>Ore</th>
             <th className={`${TH} text-right`}>Tarif mediu</th>
@@ -92,7 +90,7 @@ export function TeamCard({ members, breakdown, monthLabel }: TeamCardProps) {
             const zero = hours === 0
             return (
               <tr key={m.user.id} tabIndex={0} onClick={() => open(m)} onKeyDown={(e) => e.key === 'Enter' && open(m)} aria-label={`${nameOf(m)}. Deschide detaliile`} className="group row-hover border-t border-line-soft focus-visible:outline-none">
-                <td className={`${TD} h-14 whitespace-nowrap pl-[18px] pr-7`}>
+                <td className={`${TD} whitespace-nowrap pl-5 pr-7`}>
                   <span className="flex items-center gap-2.5">
                     <Avatar firstName={m.user.first_name} lastName={m.user.last_name} size={28} lift />
                     <span>

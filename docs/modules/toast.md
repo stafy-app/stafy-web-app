@@ -73,7 +73,7 @@ All values below come from `src/App.css`'s `"stafy"` DaisyUI theme tokens — no
 
 **Host positioning** (`ToastHost.tsx`): `position: fixed; top: 88px; right: 24px; z-index: 9999`, `flex flex-col gap-[10px]`, `pointer-events: none` on the host wrapper (`pointer-events: auto` per toast so the host doesn't block clicks on the rest of the UI). `aria-live="polite"` for screen readers. Portaled to `document.body` (see Special Aspects).
 
-**Toast anatomy** (`Toast.tsx`): desktop = glass card (`frosted`), top-right (16px from the edges), `min-width: 280px; max-width: 380px`, radius 12px, padding `10px 10px 10px 12px`, no coloured border, flex row, `align-items: center`, `gap: 12px`. Phone (`max-md`) = a centred pill at the top (`surface-2`, fully rounded, 14px/600 text truncated to one line, 26px icon, no time bar, no X; the action button sits behind a hairline divider); swipe up to dismiss.
+**Toast anatomy** (`Toast.tsx`): desktop = solid card (`bg-surface`, hairline ring), top-right (16px from the edges), `min-width: 280px; max-width: 380px`, radius 12px, padding `10px 10px 10px 12px`, no coloured border, flex row, `align-items: center`, `gap: 12px`. Phone (`max-md`) = a centred pill at the top (`surface-2`, fully rounded, 14px/600 text truncated to one line, 26px icon, no time bar, no X; the action button sits behind a hairline divider); swipe up to dismiss.
 - Icon badge: 22px circle, solid background = tone accent, white 14px glyph (`src/lib/icons.ts` registry).
 - Text: 13px / font-weight 500, `flex: 1`.
 - Close button: DaisyUI `btn btn-ghost btn-square btn-xs`, 13px icon in `var(--color-ink-muted)`, hover background `var(--color-surface-2)` / icon `var(--color-ink)`.

@@ -11,13 +11,12 @@ import { ACTION_LABELS, formatAuditDetail } from '@stafy/utils/auditLogFormat'
 import { Highlight } from '@stafy/features/audit/components/Highlight'
 import { fold } from '@stafy/features/audit/fold'
 import { CARD } from '@stafy/components/ui/Card'
+import { TD, TH } from '@stafy/components/ui/rows'
 
 const PAGE = 50
 // While searching, the text filter runs over the loaded rows, so load as many as the API allows.
 const SEARCH_PAGE = 200
 const FIELD = 'h-8 rounded-[10px] border-transparent bg-surface-2 text-[13px] font-medium'
-const TH = 'border-b border-line-soft px-3 py-2.5 text-left text-[11px] font-semibold whitespace-nowrap uppercase tracking-[0.08em] text-ink-muted'
-const TD = 'h-12 border-b border-line-soft px-3 text-sm whitespace-nowrap'
 const when = new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 /** Company audit log: who did what to whom, with search, action and date filters. */
@@ -138,25 +137,25 @@ export default function AuditPage() {
               <table className="hidden w-full border-collapse md:table">
                 <thead>
                   <tr>
-                    <th className={TH}>Dată</th>
-                    <th className={TH}>Acțiune</th>
-                    <th className={TH}>Cine</th>
-                    <th className={TH}>Pentru cine</th>
-                    <th className={`${TH} w-full`}>Detalii</th>
+                    <th className={`${TH} border-b border-line-soft pl-5`}>Dată</th>
+                    <th className={`${TH} border-b border-line-soft`}>Acțiune</th>
+                    <th className={`${TH} border-b border-line-soft`}>Cine</th>
+                    <th className={`${TH} border-b border-line-soft`}>Pentru cine</th>
+                    <th className={`${`${TH} border-b border-line-soft`} w-full`}>Detalii</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map(({ entry, label, detail }) => (
                     <tr key={entry.id}>
-                      <td className={`${TD} whitespace-nowrap tabular-nums text-ink-muted`}>{when.format(new Date(entry.created_at))}</td>
-                      <td className={`${TD} font-semibold whitespace-nowrap text-ink`}>
+                      <td className={`${TD} border-b border-line-soft whitespace-nowrap pl-5 tabular-nums text-ink-muted`}>{when.format(new Date(entry.created_at))}</td>
+                      <td className={`${TD} border-b border-line-soft font-semibold whitespace-nowrap text-ink`}>
                         <Highlight text={label} query={search} />
                       </td>
-                      <td className={`${TD} text-ink-soft`}>
+                      <td className={`${TD} border-b border-line-soft text-ink-soft`}>
                         <Highlight text={entry.actor_name} query={search} />
                       </td>
-                      <td className={`${TD} text-ink-soft`}>{entry.target_name ? <Highlight text={entry.target_name} query={search} /> : '—'}</td>
-                      <td className={`${TD} max-w-0 truncate tabular-nums text-ink-muted`} title={detail}>{detail ? <Highlight text={detail} query={search} /> : '—'}</td>
+                      <td className={`${TD} border-b border-line-soft text-ink-soft`}>{entry.target_name ? <Highlight text={entry.target_name} query={search} /> : '—'}</td>
+                      <td className={`${TD} border-b border-line-soft max-w-0 truncate tabular-nums text-ink-muted`} title={detail}>{detail ? <Highlight text={detail} query={search} /> : '—'}</td>
                     </tr>
                   ))}
                 </tbody>

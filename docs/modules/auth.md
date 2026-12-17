@@ -210,7 +210,8 @@ for protected API operations; a frontend redirect is navigation behavior, not a 
 | Authenticated app/admin shell (`SessionGate`) | Profile request returns 404 | Redirect to `/complete-registration` |
 | Authenticated app/admin shell (`SessionGate`) | Profile request reports a blocked user or suspended company | Show `AccessBlockedScreen` |
 | Authenticated app/admin shell (`SessionGate`) | Profile requires current legal acceptance | Show `LegalAcceptanceScreen` before the shell |
-| Authenticated app/admin shell (`SessionGate`) | Profile request fails for another reason and no profile data is available | Show a profile error with a retry action; if cached profile data exists, keep the shell visible with a stale-data warning and retry action |
+| Authenticated app/admin shell (`SessionGate`) | Profile request fails for another reason and no profile data is available | Show a profile error with a retry action; if cached profile data exists, keep the shell visible with a stale-data warning and retry action (a floating `QueryFeedback`, so it never pushes the page down) |
+| Any unknown address (`defaultNotFoundComponent` of the router) | No route matches | `pages/NotFoundPage` in `AuthShell` + `AuthCard`: "Pagina nu există", "Mergi la pagina de start" and "Înapoi"; no auth hook, so it works signed in or out |
 | `/onboarding` (`OnboardingLayout`) | Signed in, profile loaded, onboarding incomplete | Render onboarding |
 | `/onboarding` (`OnboardingLayout`) | Profile is loading | Show the fullscreen spinner |
 | `/onboarding` (`OnboardingLayout`) | Profile request returns 404 | Redirect to `/complete-registration` |

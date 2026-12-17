@@ -4,7 +4,7 @@ import { ICONS } from '@stafy/lib/icons'
 import { getInvitationRoleLabel } from '@stafy/utils/invitationRole'
 import { InvitationStatus } from '@stafy/features/invitations/components/InvitationStatus'
 import { formatInvitationDate, isOpenInvitation } from '@stafy/features/invitations/utils'
-import { MOBILE_ROW, ROW_ARROW } from '@stafy/components/ui/rows'
+import { MOBILE_ROW, ROW_ARROW, TD, TH } from '@stafy/components/ui/rows'
 
 interface InvitationsTableProps {
   invitations: InvitationOut[]
@@ -13,8 +13,6 @@ interface InvitationsTableProps {
   onCancel: (invitation: InvitationOut) => void
 }
 
-const TH = 'h-9 px-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted'
-const TD = 'h-12 px-3 text-[13px]'
 
 /** Dense table on desktop (actions appear on hover), tappable rows on phones. */
 export function InvitationsTable({ invitations, onOpen, onResend, onCancel }: InvitationsTableProps) {
@@ -49,7 +47,7 @@ export function InvitationsTable({ invitations, onOpen, onResend, onCancel }: In
       <table className="hidden w-full border-collapse md:table">
         <thead>
           <tr>
-            <th className={`${TH} pl-[18px]`}>Email</th>
+            <th className={`${TH} pl-5`}>Email</th>
             <th className={TH}>Rol</th>
             <th className={TH}>Stare</th>
             <th className={TH}>Trimisă</th>
@@ -67,7 +65,7 @@ export function InvitationsTable({ invitations, onOpen, onResend, onCancel }: In
               aria-label={`Invitația pentru ${invitation.invited_email}. Deschide detaliile`}
               className="group row-hover border-t border-line-soft focus-visible:outline-none"
             >
-              <td className={`${TD} w-[32%] pl-[18px] font-semibold`}>{invitation.invited_email}</td>
+              <td className={`${TD} w-[32%] pl-5 font-semibold`}>{invitation.invited_email}</td>
               <td className={`${TD} text-ink-soft`}>{getInvitationRoleLabel(invitation.invited_role)}</td>
               <td className={TD}>
                 <InvitationStatus status={invitation.status} />
