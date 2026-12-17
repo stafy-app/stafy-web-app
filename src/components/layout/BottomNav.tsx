@@ -150,7 +150,7 @@ export function BottomNav() {
               } else stop.mutate()
             }}
             aria-label={timer ? `Oprește cronometrul (${timer.activity.activity_name}, ${fmtClock(ms)}) și salvează` : 'Pontaj nou'}
-            className={`flex size-11 items-center justify-center rounded-full bg-primary text-primary-content transition-transform active:scale-90 ${timer && !timer.stopped_at ? 'timer-live' : ''} ${!timer && today.ready && today.hours === 0 ? 'nudge' : ''}`}
+            className={`flex size-11 items-center justify-center rounded-full bg-primary text-primary-content transition-transform active:scale-90 ${timer && !timer.stopped_at ? 'motion-safe:animate-[timer-ring_2.4s_ease-out_infinite]' : ''} ${!timer && today.ready && today.hours === 0 ? 'motion-safe:animate-[nudge-up_900ms_var(--ease-out)_700ms_2]' : ''}`}
           >
             {timer ? <Square aria-hidden="true" className="size-[15px] fill-current" /> : <Plus aria-hidden="true" className="size-5" strokeWidth={2.2} />}
           </button>

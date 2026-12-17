@@ -84,7 +84,7 @@ export function SnowCloud({ contained = false }: { contained?: boolean }) {
   }, [])
 
   return (
-    <div ref={ref} aria-hidden="true" className={`cloud-wrap pointer-events-none inset-x-0 top-0 h-[22px] overflow-hidden ${contained ? 'absolute z-[4]' : 'fixed z-[36]'}`}>
+    <div ref={ref} aria-hidden="true" className={`motion-safe:animate-[cloud-drop_1100ms_var(--ease-out)_both] pointer-events-none inset-x-0 top-0 h-[22px] overflow-hidden ${contained ? 'absolute z-[4]' : 'fixed z-[36]'}`}>
       {width > 0 && (
         <>
           <Layer strip={BACK} front={false} seconds={contained ? 60 : 90} id={`${uid}b`} width={width} />

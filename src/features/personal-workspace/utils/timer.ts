@@ -44,9 +44,9 @@ export function flashTimerBar() {
       return
     }
     el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    el.classList.remove('timer-flash')
+    el.classList.remove('motion-safe:animate-[timer-flash_1.4s_ease-out]')
     void el.offsetWidth
-    el.classList.add('timer-flash')
+    el.classList.add('motion-safe:animate-[timer-flash_1.4s_ease-out]')
   }
   setTimeout(find, 60)
 }

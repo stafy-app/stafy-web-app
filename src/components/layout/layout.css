@@ -19,24 +19,9 @@
     transform: scale(0.94);
   }
 }
-.loader-pulse {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: loader-pulse 1.6s ease-in-out infinite;
-  }
-}
-.loader-orbit {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: spin 2.4s linear infinite;
-  }
-}
 @keyframes cmd-in {
   from {
     opacity: 0;
     transform: translateY(-8px) scale(0.985);
-  }
-}
-.cmd-in {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: cmd-in 200ms cubic-bezier(0.32, 0.72, 0, 1);
   }
 }

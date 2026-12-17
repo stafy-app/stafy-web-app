@@ -25,10 +25,10 @@ export function useMonthSwipe(root: RefObject<HTMLElement | null>, enabled: bool
       const go = dx < 0 ? next : prev
       if (!go) return
       go()
-      el.classList.remove('swipe-l', 'swipe-r')
+      el.classList.remove('motion-safe:animate-[swipe-l_300ms_cubic-bezier(.32,.72,0,1)]', 'motion-safe:animate-[swipe-r_300ms_cubic-bezier(.32,.72,0,1)]')
       void el.offsetWidth
-      el.classList.add(dx < 0 ? 'swipe-l' : 'swipe-r')
-      setTimeout(() => el.classList.remove('swipe-l', 'swipe-r'), 320)
+      el.classList.add(dx < 0 ? 'motion-safe:animate-[swipe-l_300ms_cubic-bezier(.32,.72,0,1)]' : 'motion-safe:animate-[swipe-r_300ms_cubic-bezier(.32,.72,0,1)]')
+      setTimeout(() => el.classList.remove('motion-safe:animate-[swipe-l_300ms_cubic-bezier(.32,.72,0,1)]', 'motion-safe:animate-[swipe-r_300ms_cubic-bezier(.32,.72,0,1)]'), 320)
     }
     el.addEventListener('touchstart', down, { passive: true })
     el.addEventListener('touchend', up, { passive: true })

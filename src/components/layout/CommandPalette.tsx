@@ -186,7 +186,7 @@ function PaletteDialog() {
       }}
       onClick={(e) => e.target === e.currentTarget && closePalette()}
       onKeyDown={onKeyDown}
-      className="cmd-in m-auto mt-[12vh] flex max-h-[70vh] w-[calc(100%-2rem)] max-w-[560px] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-float-lg backdrop:animate-[fade-in_160ms_ease-out] backdrop:bg-scrim backdrop:backdrop-blur-[3px]"
+      className="motion-safe:animate-[cmd-in_200ms_cubic-bezier(.32,.72,0,1)] m-auto mt-[12vh] flex max-h-[70vh] w-[calc(100%-2rem)] max-w-[560px] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-float-lg backdrop:animate-[fade-in_160ms_ease-out] backdrop:bg-scrim backdrop:backdrop-blur-[3px]"
     >
       <div className="flex shrink-0 items-center gap-2.5 border-b border-line-soft px-3.5">
         <Search aria-hidden className="size-[18px] text-ink-muted" />

@@ -30,23 +30,3 @@
   }
 }
 
-.install-drop {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: install-drop 620ms cubic-bezier(0.32, 0.72, 0, 1) 250ms both;
-  }
-}
-.install-glow {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: install-glow 2.8s ease-in-out 700ms infinite;
-  }
-}
-.install-step {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: install-step 1100ms both;
-  }
-}
-.install-num {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: install-num 600ms var(--ease-out) both;
-  }
-}

@@ -26,9 +26,6 @@
 .cloud-layer.front {
   filter: drop-shadow(0 3px 4px rgb(15 23 42 / 0.07));
 }
-.cloud-wrap {
-  animation: cloud-drop 1100ms var(--ease-out) both;
-}
 /* Colours are variables, not `[data-theme] .cloud-x` rules: the SVG strips are instanced with <use>, whose shadow tree cannot
    match an ancestor selector, but custom properties still inherit into it. */
 :root {
@@ -86,17 +83,8 @@
     opacity: 0.45;
   }
 }
-.garland-bulbs {
-  animation: garland-twinkle 3.2s ease-in-out infinite;
-}
-.garland-wrap {
-  animation: cloud-drop 900ms var(--ease-out) both;
-}
 @media (prefers-reduced-motion: reduce) {
-  .cloud-layer,
-  .cloud-wrap,
-  .garland-bulbs,
-  .garland-wrap {
+  .cloud-layer {
     animation: none;
   }
 }

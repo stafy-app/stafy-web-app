@@ -93,7 +93,7 @@ export function TimerBar({ rates, entries, compact, defaultActivityId }: TimerBa
           <span className="flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-semibold text-ink-muted">
             {timer ? (
               <>
-                <span aria-hidden="true" className={`size-1.5 rounded-full ${frozen ? 'bg-warning' : 'timer-dot bg-primary'}`} />
+                <span aria-hidden="true" className={`size-1.5 rounded-full ${frozen ? 'bg-warning' : 'motion-safe:animate-[timer-dot_2s_ease-in-out_infinite] bg-primary'}`} />
                 {frozen ? 'Oprit, nesalvat' : compact ? <span className="tabular-nums">≈ {fmtRon(amount)} · de la {hhmm(timer.started_at)}</span> : 'Cronometru pornit'}
               </>
             ) : (
@@ -135,7 +135,7 @@ export function TimerBar({ rates, entries, compact, defaultActivityId }: TimerBa
           onClick={() => (timer ? stop.mutate() : startOn(cur!))}
           aria-label={timer ? 'Oprește și salvează pontajul' : `Pornește cronometrul pe ${curRate?.name}`}
           title={timer ? 'Oprește și salvează' : `Pornește · ${curRate?.name}`}
-          className={`${GO} size-11 ${timer && !frozen ? 'timer-live' : ''}`}
+          className={`${GO} size-11 ${timer && !frozen ? 'motion-safe:animate-[timer-ring_2.4s_ease-out_infinite]' : ''}`}
         >
           {timer ? <Square aria-hidden="true" className="size-3.5 fill-current" /> : <Play aria-hidden="true" className="size-4 fill-current" />}
         </button>
@@ -146,12 +146,12 @@ export function TimerBar({ rates, entries, compact, defaultActivityId }: TimerBa
         away &&
         createPortal(
           <div role="region" aria-label="Cronometru pornit" className="drop-in frosted fixed inset-x-3 top-[calc(env(safe-area-inset-top)+8px)] z-[70] flex h-12 items-center gap-2.5 rounded-full border border-primary/25 pl-3.5 pr-[5px] shadow-float">
-            <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${frozen ? 'bg-warning' : 'timer-dot bg-primary'}`} />
+            <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${frozen ? 'bg-warning' : 'motion-safe:animate-[timer-dot_2s_ease-in-out_infinite] bg-primary'}`} />
             <button type="button" onClick={() => barRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="min-w-0 flex-1 truncate border-0 bg-transparent p-0 text-left text-sm font-semibold text-ink-soft">
               {timer.activity.activity_name}
             </button>
             <span className="text-base font-bold tabular-nums">{fmtClock(ms)}</span>
-            <button type="button" disabled={busy} onClick={() => stop.mutate()} aria-label="Oprește și salvează pontajul" className={`${GO} size-[38px] ${frozen ? '' : 'timer-live'}`}>
+            <button type="button" disabled={busy} onClick={() => stop.mutate()} aria-label="Oprește și salvează pontajul" className={`${GO} size-[38px] ${frozen ? '' : 'motion-safe:animate-[timer-ring_2.4s_ease-out_infinite]'}`}>
               <Square aria-hidden="true" className="size-3.5 fill-current" />
             </button>
           </div>,

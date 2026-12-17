@@ -106,7 +106,7 @@ export function TimerActivityPicker({ open, onClose, rates, top, current, title,
     )
   if (!open) return null
   return (
-    <div ref={ref} className="pop-down absolute left-2 top-[calc(100%+6px)] z-40 max-h-[360px] w-[300px] overflow-y-auto rounded-[14px] border border-line-soft bg-surface p-1.5 shadow-pop">
+    <div ref={ref} className="origin-top-left motion-safe:animate-[pop-down_200ms_var(--ease-out)] absolute left-2 top-[calc(100%+6px)] z-40 max-h-[360px] w-[300px] overflow-y-auto rounded-[14px] border border-line-soft bg-surface p-1.5 shadow-pop">
       {list}
     </div>
   )

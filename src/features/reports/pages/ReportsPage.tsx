@@ -1,3 +1,4 @@
+import '@stafy/features/reports/reports.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PDFViewer, pdf } from '@react-pdf/renderer'
 import { Empty } from '@stafy/components/ui/Empty'

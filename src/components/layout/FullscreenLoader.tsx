@@ -7,8 +7,8 @@ export function FullscreenLoader() {
     <div role="status" className="flex min-h-screen items-center justify-center bg-page">
       <span className="sr-only">Se încarcă</span>
       <div aria-hidden className="relative grid size-24 place-items-center">
-        <span className="loader-pulse absolute inset-3 rounded-full bg-primary/25 blur-xl" />
-        <div className="loader-orbit absolute inset-0">
+        <span className="motion-safe:animate-[loader-pulse_1.6s_ease-in-out_infinite] absolute inset-3 rounded-full bg-primary/25 blur-xl" />
+        <div className="motion-safe:animate-[spin_2.4s_linear_infinite] absolute inset-0">
           {[
             ['rotate-0', 'opacity-100'],
             ['rotate-[120deg]', 'opacity-60'],
@@ -19,7 +19,7 @@ export function FullscreenLoader() {
             </span>
           ))}
         </div>
-        <img src={logoMark} alt="" className="loader-pulse relative size-12 rounded-2xl" />
+        <img src={logoMark} alt="" className="motion-safe:animate-[loader-pulse_1.6s_ease-in-out_infinite] relative size-12 rounded-2xl" />
       </div>
     </div>
   )

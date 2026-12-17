@@ -83,7 +83,7 @@ export function Garland({ palette, contained = false }: { palette: SeasonConfig[
   }, [width, colors.length])
 
   return (
-    <div ref={ref} aria-hidden="true" className={`garland-wrap pointer-events-none inset-x-0 top-0 h-8 ${contained ? 'absolute z-[5]' : 'fixed z-[37]'}`}>
+    <div ref={ref} aria-hidden="true" className={`motion-safe:animate-[cloud-drop_900ms_var(--ease-out)_both] pointer-events-none inset-x-0 top-0 h-8 ${contained ? 'absolute z-[5]' : 'fixed z-[37]'}`}>
       {width > 0 && (
         <svg width={width} height="32" viewBox={`0 0 ${width} 32`} className="block overflow-visible">
           <defs>
@@ -96,7 +96,7 @@ export function Garland({ palette, contained = false }: { palette: SeasonConfig[
           </defs>
           <path d={path} fill="none" strokeWidth="1" className="stroke-ink/35" />
           {groups.map((group, k) => (
-            <g key={k} className="garland-bulbs" style={{ animationDelay: `${-k * 0.8}s` }}>
+            <g key={k} className="motion-safe:animate-[garland-twinkle_3.2s_ease-in-out_infinite]" style={{ animationDelay: `${-k * 0.8}s` }}>
               {group.map((b, i) => (
                 <g key={i} transform={`translate(${b.x},${b.y})`}>
                   <circle r={b.r * 3.4} fill={`url(#${uid}g${b.c})`} />

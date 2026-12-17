@@ -80,8 +80,8 @@ function InstallHero({ platform, installed }: { platform: InstallPlatform; insta
           <span key={i} className={`aspect-square bg-surface-2 ${phone ? 'rounded-lg' : 'rounded-md'}`} />
         ))}
         <span className="relative aspect-square">
-          <span className="install-glow absolute -inset-1.5 rounded-xl bg-primary/30 blur-[8px]" />
-          <img src={logoMark} alt="" className={`relative block size-full ${phone ? 'rounded-lg' : 'rounded-md'} ${installed ? '' : 'install-drop'}`} />
+          <span className="motion-safe:animate-[install-glow_2.8s_ease-in-out_700ms_infinite] absolute -inset-1.5 rounded-xl bg-primary/30 blur-[8px]" />
+          <img src={logoMark} alt="" className={`relative block size-full ${phone ? 'rounded-lg' : 'rounded-md'} ${installed ? '' : 'motion-safe:animate-[install-drop_620ms_cubic-bezier(.32,.72,0,1)_250ms_both]'}`} />
         </span>
       </div>
     </div>
@@ -172,11 +172,11 @@ export function InstallSheet({ open, onClose }: { open: boolean; onClose: () => 
                   <li
                     key={i}
                     style={{ animationDelay: hint ? `${i * 260}ms` : `${120 + i * 80}ms` }}
-                    className={`relative -mx-2 flex items-start gap-3 rounded-[10px] px-2 py-1.5 text-sm leading-relaxed text-ink-soft ${hint ? 'install-step' : 'item-in'}`}
+                    className={`relative -mx-2 flex items-start gap-3 rounded-[10px] px-2 py-1.5 text-sm leading-relaxed text-ink-soft ${hint ? 'motion-safe:animate-[install-step_1100ms_both]' : 'item-in'}`}
                   >
                     <span
                       style={hint ? { animationDelay: `${i * 260}ms` } : undefined}
-                      className={`flex size-[27px] shrink-0 items-center justify-center rounded-full text-[12.5px] font-bold ${hint ? 'install-num' : ''} ${
+                      className={`flex size-[27px] shrink-0 items-center justify-center rounded-full text-[12.5px] font-bold ${hint ? 'motion-safe:animate-[install-num_600ms_var(--ease-out)_both]' : ''} ${
                         last
                           ? 'bg-primary text-white shadow-[0_0_0_4px_var(--color-surface)]'
                           : 'bg-surface text-ink-soft shadow-[inset_0_0_0_1.5px_var(--color-line),0_0_0_4px_var(--color-surface)]'

@@ -1,3 +1,4 @@
+import '@stafy/components/toast/toast.css'
 import { useRef } from 'react'
 import { ICONS } from '@stafy/lib/icons'
 import type { ToastItem, ToastTone } from '@stafy/lib/toast'

@@ -121,7 +121,8 @@ export function Sheet({ open, onClose, title, titleExtra, children, footer, size
           </button>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4 pt-1">{children}</div>
+      {/* flex-auto, not flex-1: with a 0% basis WebKit collapses the body to 0 when the dialog has no fixed height (non-`tall`). */}
+      <div className="min-h-0 flex-auto overflow-y-auto overscroll-contain px-5 pb-4 pt-1">{children}</div>
       {footer && <div className="shrink-0 border-t border-line-soft px-5 pb-3 pt-2.5">{footer}</div>}
     </dialog>
   )

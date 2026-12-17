@@ -1,3 +1,4 @@
+import '@stafy/components/admin/admin.css'
 import type { ReactNode } from 'react'
 
 /** Scroll container + the shared dense table (`.admin-table` in `App.css`). Every admin table uses it. */
