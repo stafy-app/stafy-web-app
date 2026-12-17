@@ -1,3 +1,4 @@
+import '@stafy/components/layout/layout.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronRight, Search } from 'lucide-react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'

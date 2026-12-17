@@ -1,3 +1,4 @@
+import '@stafy/components/layout/layout.css'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ICONS } from '@stafy/lib/icons'

@@ -1,3 +1,4 @@
+import '@stafy/features/personal-workspace/personal-workspace.css'
 import { useNavigate } from '@tanstack/react-router'
 import { useMyTimer } from '@stafy/features/personal-workspace/hooks/useTimer'
 import { fmtClock, flashTimerBar, useTimerElapsed } from '@stafy/features/personal-workspace/utils/timer'

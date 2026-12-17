@@ -1,3 +1,4 @@
+import '@stafy/features/seasonal/seasonal.css'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ICONS } from '@stafy/lib/icons'

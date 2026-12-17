@@ -1,3 +1,4 @@
+import '@stafy/features/seasonal/seasonal.css'
 import { lazy, Suspense, useRef, useState } from 'react'
 import { ICONS } from '@stafy/lib/icons'
 import { holidayCountdown, messageFor } from '@stafy/features/seasonal/calendar'

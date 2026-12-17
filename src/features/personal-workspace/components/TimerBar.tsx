@@ -1,3 +1,4 @@
+import '@stafy/features/personal-workspace/personal-workspace.css'
 import { ChevronDown, Play, Square } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'

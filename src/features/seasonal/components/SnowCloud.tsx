@@ -1,3 +1,4 @@
+import '@stafy/features/seasonal/seasonal.css'
 import { useEffect, useId, useRef, useState } from 'react'
 
 // A strip tiles every `P` px. Lobes are hand-placed ellipses of different sizes: big shallow lumps, deeper puffs and

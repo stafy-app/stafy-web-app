@@ -1,3 +1,4 @@
+import '@stafy/components/layout/layout.css'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Check, WifiOff } from 'lucide-react'
 

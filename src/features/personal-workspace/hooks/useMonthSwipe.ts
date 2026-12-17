@@ -1,3 +1,4 @@
+import '@stafy/features/personal-workspace/personal-workspace.css'
 import { useEffect, type RefObject } from 'react'
 
 const IGNORE = '.chart-glow, input, select, textarea, [data-noswipe]'

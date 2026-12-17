@@ -1,3 +1,4 @@
+import '@stafy/features/pwa-install/pwa-install.css'
 import { useRef, useState, type ReactNode } from 'react'
 import { Download, Info, Monitor, MoreVertical, PlusSquare, RefreshCw, Share, Smartphone, Zap, AppWindow } from 'lucide-react'
 import { Sheet } from '@stafy/components/ui/Sheet'

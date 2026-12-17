@@ -1,3 +1,4 @@
+import '@stafy/components/layout/layout.css'
 import logoMark from '@stafy/assets/stafy-icon.png'
 
 /** Loader of the session gates (before any page exists): the Stafy mark breathing over a soft glow, three dots orbiting it. */

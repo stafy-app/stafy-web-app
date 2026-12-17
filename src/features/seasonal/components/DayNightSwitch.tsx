@@ -1,3 +1,4 @@
+import '@stafy/features/seasonal/seasonal.css'
 import { useId, type MouseEvent } from 'react'
 import { useTheme } from '@stafy/hooks/useTheme'
 import { useSeason } from '@stafy/features/seasonal/hooks/useSeason'

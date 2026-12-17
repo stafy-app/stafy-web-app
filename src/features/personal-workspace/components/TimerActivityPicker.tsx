@@ -1,3 +1,4 @@
+import '@stafy/features/personal-workspace/personal-workspace.css'
 import { Check, Play } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Sheet } from '@stafy/components/ui/Sheet'

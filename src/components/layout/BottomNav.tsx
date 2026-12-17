@@ -1,3 +1,4 @@
+import '@stafy/features/personal-workspace/personal-workspace.css'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { History, Home, Plus, Square, Wallet, User, Users, Download, Settings, ShieldCheck } from 'lucide-react'

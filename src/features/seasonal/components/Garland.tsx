@@ -1,3 +1,4 @@
+import '@stafy/features/seasonal/seasonal.css'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { SeasonConfig } from '@stafy/features/seasonal/types'
 

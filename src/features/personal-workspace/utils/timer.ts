@@ -1,3 +1,4 @@
+import '@stafy/features/personal-workspace/personal-workspace.css'
 import { useEffect, useState } from 'react'
 import type { TimerOut } from '@stafy/api/generated/endpoints/index.schemas'
 
