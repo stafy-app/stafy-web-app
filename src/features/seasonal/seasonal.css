@@ -120,4 +120,3 @@
   .dn-sky, .dn-clouds, .dn-stars, .dn-knob, .dn-knob svg, .dn-body, .dn-bite, .dn-crater { transition-duration: 1ms !important; }
   .dn-star, .dn-flake, .dn-switch[aria-checked='true'] .dn-shoot { animation: none !important; }
 }
-

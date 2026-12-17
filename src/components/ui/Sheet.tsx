@@ -50,6 +50,33 @@ export function Sheet({ open, onClose, title, titleExtra, children, footer, size
     return () => window.clearTimeout(timer)
   }, [open])
 
+  // iOS keeps the layout viewport when the keyboard opens, so a bottom sheet would sit behind it. Lift the sheet by the
+  // keyboard's height (--kb), cap it to what is left (--vvh) and bring the focused field into view.
+  useEffect(() => {
+    const dialog = dialogRef.current
+    const vv = window.visualViewport
+    if (!open || !dialog || !vv) return
+    const fit = () => {
+      dialog.style.setProperty('--kb', `${Math.max(0, window.innerHeight - vv.height - vv.offsetTop)}px`)
+      dialog.style.setProperty('--vvh', `${vv.height}px`)
+    }
+    const reveal = (e: FocusEvent) => {
+      if (isPhone() && e.target instanceof HTMLElement && e.target.matches('input, textarea, select'))
+        window.setTimeout(() => (e.target as HTMLElement).scrollIntoView({ block: 'center', behavior: 'smooth' }), 300)
+    }
+    fit()
+    vv.addEventListener('resize', fit)
+    vv.addEventListener('scroll', fit)
+    dialog.addEventListener('focusin', reveal)
+    return () => {
+      vv.removeEventListener('resize', fit)
+      vv.removeEventListener('scroll', fit)
+      dialog.removeEventListener('focusin', reveal)
+      dialog.style.removeProperty('--kb')
+      dialog.style.removeProperty('--vvh')
+    }
+  }, [open])
+
   const down = (e: PointerEvent<HTMLDivElement>) => {
     const dialog = dialogRef.current
     if (!dialog || !isPhone() || (e.target as HTMLElement).closest('button')) return
@@ -91,8 +118,8 @@ export function Sheet({ open, onClose, title, titleExtra, children, footer, size
         'm-0 w-full max-w-full overflow-hidden border border-line bg-surface p-0 text-ink shadow-float-lg',
         'open:flex open:flex-col',
         // phone: pinned to the bottom, rounded on top
-        'max-md:mt-auto max-md:max-h-[90dvh] max-md:translate-y-(--dy) max-md:rounded-t-[20px] max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)]',
-        tall ? 'max-md:h-[90dvh]' : '',
+        'max-md:mt-auto max-md:mb-(--kb) max-md:max-h-[min(90dvh,calc(var(--vvh,100dvh)_-_8px))] max-md:translate-y-(--dy) max-md:rounded-t-[20px] max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)]',
+        tall ? 'max-md:h-[min(90dvh,calc(var(--vvh,100dvh)_-_8px))]' : '',
         // desktop: centred
         `md:m-auto md:max-h-[88vh] md:rounded-2xl ${SIZE[size]}`,
         // motion
