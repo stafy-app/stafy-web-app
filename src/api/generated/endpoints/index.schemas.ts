@@ -103,6 +103,10 @@ export interface ActivityUpdateIn {
 export interface AdminActivityPointOut {
   period_start: string;
   time_entries_count: number;
+  /** Distinct people with an entry in the bucket. */
+  active_users: number;
+  /** Platform-wide hours; never per company or person. */
+  total_hours: number;
 }
 
 export interface AdminActivityOut {
@@ -206,6 +210,8 @@ export interface AdminCompaniesSummaryOut {
   expiring_soon: number;
   /** Companies with a seat cap above zero and every seat used. */
   at_seat_limit: number;
+  /** Companies with at least one `attention` reason. */
+  needs_attention: number;
   /** Every plan type, in tier order, zero counts included. */
   plans: AdminPlanCountOut[];
 }
@@ -241,6 +247,16 @@ export const AdminCompanyDetailOutRestriction = {
   suspended: 'suspended',
 } as const;
 
+export type AdminCompanyDetailOutAttentionItem = typeof AdminCompanyDetailOutAttentionItem[keyof typeof AdminCompanyDetailOutAttentionItem];
+
+
+export const AdminCompanyDetailOutAttentionItem = {
+  expiring: 'expiring',
+  read_only: 'read_only',
+  at_seat_limit: 'at_seat_limit',
+  inactive: 'inactive',
+} as const;
+
 export type AdminMatchedMemberOutCompanyRole = typeof AdminMatchedMemberOutCompanyRole[keyof typeof AdminMatchedMemberOutCompanyRole];
 
 
@@ -270,6 +286,8 @@ export interface AdminCompanyDetailOut {
   last_activity_at: string | null;
   /** Platform-admin restriction; null when none. */
   restriction: AdminCompanyDetailOutRestriction;
+  /** Why the company needs a look: plan expiring within 7 days, read-only, every seat used, or a team with no entry for 14 days. Empty for lone owners. */
+  attention: AdminCompanyDetailOutAttentionItem[];
   /** Live members of this company whose name or email matched the search `q`; empty without a search. */
   matched_members?: AdminMatchedMemberOut[];
   city: string | null;
@@ -373,6 +391,16 @@ export const AdminCompanySubscriptionOutRestriction = {
   suspended: 'suspended',
 } as const;
 
+export type AdminCompanySubscriptionOutAttentionItem = typeof AdminCompanySubscriptionOutAttentionItem[keyof typeof AdminCompanySubscriptionOutAttentionItem];
+
+
+export const AdminCompanySubscriptionOutAttentionItem = {
+  expiring: 'expiring',
+  read_only: 'read_only',
+  at_seat_limit: 'at_seat_limit',
+  inactive: 'inactive',
+} as const;
+
 export interface AdminCompanySubscriptionOut {
   company_id: number;
   company_name: string;
@@ -387,6 +415,8 @@ export interface AdminCompanySubscriptionOut {
   last_activity_at: string | null;
   /** Platform-admin restriction; null when none. */
   restriction: AdminCompanySubscriptionOutRestriction;
+  /** Why the company needs a look: plan expiring within 7 days, read-only, every seat used, or a team with no entry for 14 days. Empty for lone owners. */
+  attention: AdminCompanySubscriptionOutAttentionItem[];
   /** Live members of this company whose name or email matched the search `q`; empty without a search. */
   matched_members?: AdminMatchedMemberOut[];
 }
@@ -397,10 +427,31 @@ export interface AdminCompanySubscriptionsListOut {
   total: number;
 }
 
+export interface AdminRetentionPointOut {
+  /** Signup month of the cohort. */
+  month: string;
+  signed_up: number;
+  /** Of them, active in the following month. */
+  retained: number;
+  /** The following month is the current one. */
+  in_progress: boolean;
+}
+
+export interface AdminEngagementOut {
+  window_days: number;
+  total_users: number;
+  /** Any signal in the window: entry, timer or manager action. */
+  active_users: number;
+  clocking_users: number;
+  /** Active without any entry or timer. */
+  manager_only_users: number;
+  inactive_users: number;
+  retention: AdminRetentionPointOut[];
+}
+
 export interface AdminGrowthPointOut {
   period_start: string;
-  new_managers: number;
-  new_employees: number;
+  new_users: number;
 }
 
 export interface AdminGrowthOut {
@@ -439,6 +490,19 @@ export interface AdminSubscriptionChangeIn {
   /** Required (and in the future) for `pilot`; must be omitted otherwise. */
   expires_at?: string | null;
   note?: string | null;
+}
+
+export interface AdminUsageOut {
+  window_days: number;
+  entries: number;
+  total_hours: number;
+  avg_entry_hours: number;
+  /** Share of entries corrected by a manager, 0-1. */
+  edited_share: number;
+  /** Share saved over a day after they ended, 0-1. */
+  late_share: number;
+  /** 7 rows (Monday first) of 24 hourly counts, in Europe/Bucharest. */
+  heatmap: number[][];
 }
 
 export interface AdminUserActionIn {
@@ -2001,6 +2065,7 @@ export type GetAdminActivityPeriod = typeof GetAdminActivityPeriod[keyof typeof 
 export const GetAdminActivityPeriod = {
   day: 'day',
   week: 'week',
+  month: 'month',
 } as const;
 
 export type GetAdminInfraParams = {
@@ -2021,6 +2086,10 @@ export type ListAdminCompaniesParams = {
 q?: string | null;
 plan_type?: ListAdminCompaniesPlanType;
 plan_status?: ListAdminCompaniesPlanStatus;
+/**
+ * Only companies with at least one attention reason.
+ */
+attention?: boolean;
 sort?: ListAdminCompaniesSort;
 order?: ListAdminCompaniesOrder;
 /**

@@ -17,10 +17,17 @@ import { getCodedErrorMessage } from '@stafy/services/apiErrors'
 import { adminQueryKeys } from '@stafy/features/admin/queryKeys'
 import { announcementQueryKeys } from '@stafy/features/announcements/queryKeys'
 
-export function useAdminOverview() {
+export function useAdminEngagement() {
   return useQuery({
-    queryKey: adminQueryKeys.overview,
-    queryFn: () => getAdmin().getAdminOverview(),
+    queryKey: adminQueryKeys.engagement,
+    queryFn: () => getAdmin().getAdminEngagement(),
+  })
+}
+
+export function useAdminUsage() {
+  return useQuery({
+    queryKey: adminQueryKeys.usage,
+    queryFn: () => getAdmin().getAdminUsage(),
   })
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useAdminCompanies } from '@stafy/hooks/useAdmin'
 import { AdminCompanyModal } from '@stafy/components/admin/AdminCompanyModal'
 import { AdminSheet, AdminSheetSection } from '@stafy/components/admin/ui/AdminSheet'
@@ -34,6 +35,13 @@ const COLUMNS: { label: string; sort?: ListAdminCompaniesSort; numeric?: boolean
 
 const WIDE = 'max-sm:hidden'
 
+// `read_only` is already the plan-state dot, so it has no label here.
+const ATTENTION_LABELS: Record<string, string> = {
+  expiring: 'Expiră curând',
+  at_seat_limit: 'La limita de locuri',
+  inactive: 'Fără pontaje de 14+ zile',
+}
+
 export function AdminCompaniesSection() {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -43,6 +51,8 @@ export function AdminCompaniesSection() {
   const [order, setOrder] = useState<ListAdminCompaniesOrder>(ListAdminCompaniesOrder.asc)
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const navigate = useNavigate()
+  const attention = useSearch({ strict: false }).attention === 1
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -56,6 +66,7 @@ export function AdminCompaniesSection() {
     q: search || undefined,
     plan_type: planType || undefined,
     plan_status: planStatus || undefined,
+    attention: attention || undefined,
     sort,
     order,
     page,
@@ -131,6 +142,17 @@ export function AdminCompaniesSection() {
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              aria-pressed={attention}
+              className={`btn btn-sm rounded-[var(--radius-lg)] ${attention ? 'btn-primary' : 'btn-ghost bg-[var(--color-surface-2)]'}`}
+              onClick={() => {
+                void navigate({ to: '.', search: attention ? {} : { attention: 1 } })
+                setPage(1)
+              }}
+            >
+              Necesită atenție
+            </button>
             {isFetching && !isLoading && <span className="loading loading-spinner loading-xs" />}
             {data && <span className="ml-auto text-[13px] text-[var(--color-ink-soft)] tabular-nums">{total} companii</span>}
           </div>
@@ -216,6 +238,13 @@ export function AdminCompaniesSection() {
                         <StatusDot tone={company.plan_status === 'read_only' ? 'error' : 'success'}>
                           {STATUS_LABELS[company.plan_status]}
                         </StatusDot>
+                        {company.attention
+                          .filter((reason) => reason !== 'read_only')
+                          .map((reason) => (
+                            <StatusDot key={reason} tone="warning">
+                              {ATTENTION_LABELS[reason]}
+                            </StatusDot>
+                          ))}
                         {company.restriction && (
                           <StatusDot tone="warning">
                             {company.restriction === 'suspended' ? 'Suspendată' : 'Doar citire (admin)'}

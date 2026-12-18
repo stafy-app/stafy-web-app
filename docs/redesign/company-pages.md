@@ -61,6 +61,6 @@ Same two-column editor + live A4 preview, restyled:
 ## Decisions
 
 1. **Decided:** Subscription stays in Setări (owner/manager), restyled in the new card language, placed after Companie. In the personal shell Abonament also stays in Setări/Profil for a user not allocated to any company (own-company user with no team). Job titles section is removed.
-2. **Decided:** an activity is "used" when it has at least one time entry or at least one rate; the count is the distinct people with an entry or a rate. Delete is allowed only at zero and is audited (needs `usage_count` on `ActivityOut` and a company `DELETE /activities/{id}`).
+2. **Implemented:** an activity is "used" when it has at least one time entry or at least one rate; the count is the distinct people with an entry or a rate. The Settings page shows `usage_count`, disables delete while used, and allows audited company deletion only at zero.
 3. **Decided:** Audit search runs in the browser over the loaded rows (page size 200 while searching); the backend has no text search because details are formatted client-side.
 4. **Deferred to the very end of the redesign (decided, not built):** "Șterge compania" and "Șterge contul" (retention of payroll data, GDPR erasure, Firebase accounts are never deleted by the backend; see `backend-impact.md` B6) and the "Instalează aplicația" row (PWA install, stage 7). Until then the danger zones and the install row are not shown.

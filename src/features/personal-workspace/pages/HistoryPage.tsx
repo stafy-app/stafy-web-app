@@ -21,7 +21,7 @@ import { trendRows } from '@stafy/utils/monthlyTrend'
 import { hoursOf } from '@stafy/utils/timeEntries'
 import { HistorySkeleton } from '@stafy/features/personal-workspace/components/HistorySkeleton'
 import { EntryDetail } from '@stafy/features/personal-workspace/components/EntryDetail'
-import { EntryDialog } from '@stafy/features/personal-workspace/components/EntryDialog'
+import { openEntryEditor } from '@stafy/features/personal-workspace/editEntry'
 import { useMonthSwipe } from '@stafy/features/personal-workspace/hooks/useMonthSwipe'
 import { EntryList } from '@stafy/features/personal-workspace/components/EntryList'
 
@@ -38,7 +38,6 @@ function History({ id }: { id: number }) {
   const [search, setSearch] = useState('')
   const [activity, setActivity] = useState('')
   const [open, setOpen] = useState<TimeEntryOut | null>(null)
-  const [editing, setEditing] = useState<TimeEntryOut | null>(null)
   const max = getCurrentPeriod()
   const changeMonth = (next: Period) => {
     setPeriod(next)
@@ -118,7 +117,7 @@ function History({ id }: { id: number }) {
             {shown.length === 0 ? (
               <Empty compact text="Niciun pontaj nu se potrivește filtrului" />
             ) : (
-              <EntryList entries={shown} onOpen={setOpen} onEdit={setEditing} />
+              <EntryList entries={shown} onOpen={setOpen} onEdit={openEntryEditor} />
             )}
             {filtering && shown.length > 0 && (
               <div className="flex justify-end gap-5 border-t border-line-soft px-5 py-3 text-[13px] tabular-nums text-ink-muted">
@@ -139,10 +138,9 @@ function History({ id }: { id: number }) {
         onClose={() => setOpen(null)}
         onEdit={(e) => {
           setOpen(null)
-          setEditing(e)
+          openEntryEditor(e)
         }}
       />
-      <EntryDialog open={editing !== null} entry={editing} onClose={() => setEditing(null)} />
     </div>
   )
 }

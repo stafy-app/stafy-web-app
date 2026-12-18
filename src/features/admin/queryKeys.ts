@@ -6,7 +6,8 @@ import type {
 } from '@stafy/api/generated/endpoints/index.schemas'
 
 export const adminQueryKeys = {
-  overview: ['admin', 'overview'] as const,
+  engagement: ['admin', 'engagement'] as const,
+  usage: ['admin', 'usage'] as const,
   growth: (params?: GetAdminGrowthParams) => ['admin', 'growth', params] as const,
   invitationFunnel: ['admin', 'invitations-funnel'] as const,
   activity: (params?: GetAdminActivityParams) => ['admin', 'activity', params] as const,

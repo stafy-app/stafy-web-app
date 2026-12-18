@@ -1,11 +1,11 @@
 import { useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import {
   Bar,
-  BarChart,
   CartesianGrid,
+  ComposedChart,
   Legend,
   Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -18,9 +18,10 @@ import { AdminStatStrip } from '@stafy/components/admin/ui/AdminStatStrip'
 import {
   useAdminActivity,
   useAdminCompaniesSummary,
+  useAdminEngagement,
   useAdminGrowth,
   useAdminInvitationFunnel,
-  useAdminOverview,
+  useAdminUsage,
 } from '@stafy/hooks/useAdmin'
 import { planLabel } from '@stafy/utils/planLabels'
 import {
@@ -32,6 +33,8 @@ import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { getErrorMessage } from '@stafy/services/apiErrors'
 
 const dateFormatter = new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: 'short' })
+const monthFormatter = new Intl.DateTimeFormat('ro-RO', { month: 'short', year: '2-digit' })
+const WEEKDAYS = ['Lu', 'Ma', 'Mi', 'Jo', 'Vi', 'Sâ', 'Du']
 
 const FUNNEL_LABELS: Record<keyof AdminInvitationFunnelOut, string> = {
   pending: 'În așteptare',
@@ -42,16 +45,17 @@ const FUNNEL_LABELS: Record<keyof AdminInvitationFunnelOut, string> = {
 }
 
 interface AxisTooltipProps {
+  format?: Intl.DateTimeFormat
   active?: boolean
   payload?: { name: string; value: number; color: string }[]
   label?: string
 }
 
-function ChartTooltip({ active, payload, label }: AxisTooltipProps) {
+function ChartTooltip({ active, payload, label, format = dateFormatter }: AxisTooltipProps) {
   if (!active || !payload?.length) return null
   return (
     <div className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 shadow-[var(--shadow-md)]">
-      <div className="text-[12px] text-[var(--color-ink-muted)]">{label && dateFormatter.format(new Date(label))}</div>
+      <div className="text-[12px] text-[var(--color-ink-muted)]">{label && format.format(new Date(label))}</div>
       {payload.map((entry) => (
         <div key={entry.name} className="text-[13px] font-semibold" style={{ color: entry.color }}>
           {entry.name}: {entry.value}
@@ -109,29 +113,71 @@ function PlanBar({ plans }: { plans: { plan_type: string; count: number }[] }) {
   )
 }
 
+function Hint({ children }: { children: string }) {
+  return <p className="py-8 text-center text-[13px] text-[var(--color-ink-muted)]">{children}</p>
+}
+
+/** Platform-wide weekday x hour grid: one cell per hour, opacity by how many entries started then. */
+function UsageHeatmap({ grid }: { grid: number[][] }) {
+  const max = Math.max(1, ...grid.flat())
+  return (
+    <div className="overflow-x-auto">
+      <div className="grid min-w-[480px] grid-cols-[24px_repeat(24,minmax(0,1fr))] gap-[3px] text-[11px] text-[var(--color-ink-soft)]">
+        <span />
+        {Array.from({ length: 24 }, (_, hour) => (
+          <span key={hour} className="text-center tabular-nums">{hour % 6 === 0 ? hour : ''}</span>
+        ))}
+        {grid.map((row, day) => (
+          <div key={WEEKDAYS[day]} className="contents">
+            <span className="flex items-center">{WEEKDAYS[day]}</span>
+            {row.map((count, hour) => (
+              <span
+                key={hour}
+                title={`${WEEKDAYS[day]} ${hour}:00 — ${count} pontaje`}
+                className="h-4 rounded-[3px] bg-[var(--color-primary)]"
+                style={{ opacity: count === 0 ? 0.06 : 0.2 + 0.8 * (count / max) }}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function UsageFigure({ label, value, hint }: { label: string; value: string; hint: string }) {
+  return (
+    <div>
+      <div className="text-[13px] text-[var(--color-ink-soft)]">{label}</div>
+      <div className="text-[22px] font-semibold leading-tight tabular-nums text-[var(--color-ink)]">{value}</div>
+      <div className="text-[12px] text-[var(--color-ink-soft)]">{hint}</div>
+    </div>
+  )
+}
+
+const pct = (share: number) => `${Math.round(share * 100)}%`
+
 export function AdminSection() {
+  const navigate = useNavigate()
   const [growthPeriod, setGrowthPeriod] = useState<GetAdminGrowthPeriod>(GetAdminGrowthPeriod.week)
   const [activityPeriod, setActivityPeriod] = useState<GetAdminActivityPeriod>(GetAdminActivityPeriod.day)
 
-  const overviewQuery = useAdminOverview()
+  const engagementQuery = useAdminEngagement()
+  const usageQuery = useAdminUsage()
   const companiesQuery = useAdminCompaniesSummary()
   const growthQuery = useAdminGrowth({ period: growthPeriod })
   const funnelQuery = useAdminInvitationFunnel()
   const activityQuery = useAdminActivity({ period: activityPeriod })
-  const { data: overview } = overviewQuery
+  const { data: engagement } = engagementQuery
+  const { data: usage } = usageQuery
   const { data: companies } = companiesQuery
   const { data: growth } = growthQuery
   const { data: funnel } = funnelQuery
   const { data: activity } = activityQuery
 
-  const growthData = (growth?.data ?? []).map((point) => ({
-    ...point,
-    label: point.period_start,
-  }))
-  const activityData = (activity?.data ?? []).map((point) => ({
-    ...point,
-    label: point.period_start,
-  }))
+  const growthData = (growth?.data ?? []).map((point) => ({ ...point, label: point.period_start }))
+  const activityData = (activity?.data ?? []).map((point) => ({ ...point, label: point.period_start }))
+  const activityFormat = activityPeriod === GetAdminActivityPeriod.month ? monthFormatter : dateFormatter
   const funnelEntries = funnel
     ? (Object.entries(FUNNEL_LABELS) as [keyof AdminInvitationFunnelOut, string][]).map(([key, label]) => ({
         key,
@@ -143,137 +189,212 @@ export function AdminSection() {
 
   return (
     <>
-      <AdminPageHeader title="Privire generală" subtitle="Cum stă platforma, pe toate companiile." />
+      <AdminPageHeader title="Privire generală" subtitle="Cât se folosește aplicația, pe toate companiile." />
 
-      {(!overview || !companies) && (overviewQuery.isLoading || companiesQuery.isLoading) && (
+      {!engagement && engagementQuery.isLoading && (
         <QueryFeedback kind="loading" message="Se încarcă indicatorii platformei…" />
       )}
-      {overviewQuery.isError && (
+      {engagementQuery.isError && (
         <QueryFeedback
-          kind={overview ? 'warning' : 'error'}
-          message={overview
-            ? 'Nu am putut actualiza indicatorii utilizatorilor. Sunt afișate ultimele date încărcate.'
-            : getErrorMessage(overviewQuery.error, 'Nu am putut încărca indicatorii utilizatorilor.')}
-          onRetry={() => void overviewQuery.refetch()}
-          isRetrying={overviewQuery.isFetching}
+          kind={engagement ? 'warning' : 'error'}
+          message={engagement
+            ? 'Nu am putut actualiza indicatorii. Sunt afișate ultimele date încărcate.'
+            : getErrorMessage(engagementQuery.error, 'Nu am putut încărca indicatorii platformei.')}
+          onRetry={() => void engagementQuery.refetch()}
+          isRetrying={engagementQuery.isFetching}
         />
       )}
-      {companiesQuery.isError && (
-        <QueryFeedback
-          kind={companies ? 'warning' : 'error'}
-          message={companies
-            ? 'Nu am putut actualiza indicatorii companiilor. Sunt afișate ultimele date încărcate.'
-            : getErrorMessage(companiesQuery.error, 'Nu am putut încărca indicatorii companiilor.')}
-          onRetry={() => void companiesQuery.refetch()}
-          isRetrying={companiesQuery.isFetching}
-        />
-      )}
-      {overview && companies && <AdminStatStrip
+      {engagement && companies && <AdminStatStrip
         items={[
           {
-            label: 'Companii',
-            value: companies.total_companies,
-            hint: `${companies.active} active, ${companies.read_only} doar citire`,
+            label: 'Useri activi',
+            value: engagement.active_users,
+            hint: `din ${engagement.total_users}, în ultimele ${engagement.window_days} zile`,
           },
+          { label: 'Au pontat', value: engagement.clocking_users, hint: 'Cel puțin un pontaj sau timer' },
+          { label: 'Doar acțiuni de manager', value: engagement.manager_only_users, hint: 'Activi fără pontaje' },
+          { label: 'Inactivi', value: engagement.inactive_users, hint: 'Niciun semnal în perioadă' },
           {
-            label: 'Utilizatori',
-            value: overview.total_users,
-            hint: `${overview.total_managers} manageri, ${overview.total_employees} angajați`,
-          },
-          {
-            label: 'Expiră în 7 zile',
-            value: companies.expiring_soon,
-            hint: 'Active, cu planul aproape de final',
+            label: 'Necesită atenție',
+            value: companies.needs_attention,
+            hint: 'Companii: expiră, la limită, fără pontaje',
             tone: 'warning',
-          },
-          {
-            label: 'La limita de locuri',
-            value: companies.at_seat_limit,
-            hint: 'Toate locurile planului sunt ocupate',
-            tone: 'warning',
-          },
-          {
-            label: 'Angajați fără manager',
-            value: overview.employees_without_manager,
-            hint: 'Nu au acceptat nicio invitație',
+            onOpen: () => void navigate({ to: '/admin/companies', search: { attention: 1 } }),
           },
         ]}
       />}
 
       <AdminSheet>
-        <AdminSheetSection title="Planuri" caption="Câte companii are fiecare plan.">
-          {companies && companies.plans.length > 0 ? (
-            <PlanBar plans={companies.plans} />
-          ) : companies ? (
-            <p className="text-[13px] text-[var(--color-ink-muted)]">Nu există încă date despre planuri.</p>
-          ) : null}
-        </AdminSheetSection>
-
         <AdminSheetSection
-          title="Înregistrări noi"
+          title="Pontaje"
+          caption="Pontaje și useri distincți care au pontat."
           action={
             <AdminSegmented
-              label="Perioada înregistrărilor"
-              value={growthPeriod}
-              onChange={setGrowthPeriod}
+              label="Perioada pontajelor"
+              value={activityPeriod}
+              onChange={setActivityPeriod}
               options={[
-                { value: GetAdminGrowthPeriod.week, label: 'Săptămânal' },
-                { value: GetAdminGrowthPeriod.month, label: 'Lunar' },
+                { value: GetAdminActivityPeriod.day, label: 'Zilnic' },
+                { value: GetAdminActivityPeriod.week, label: 'Săptămânal' },
+                { value: GetAdminActivityPeriod.month, label: 'Lunar' },
               ]}
             />
           }
         >
-          {growthQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă înregistrările…" />}
-          {growthQuery.isError && (
+          {activityQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă pontajele…" />}
+          {activityQuery.isError && (
             <QueryFeedback
-              kind={growth ? 'warning' : 'error'}
-              message={growth
-                ? 'Nu am putut actualiza înregistrările. Sunt afișate ultimele date încărcate.'
-                : getErrorMessage(growthQuery.error, 'Nu am putut încărca înregistrările.')}
-              onRetry={() => void growthQuery.refetch()}
-              isRetrying={growthQuery.isFetching}
+              kind={activity ? 'warning' : 'error'}
+              message={activity
+                ? 'Nu am putut actualiza pontajele. Sunt afișate ultimele date încărcate.'
+                : getErrorMessage(activityQuery.error, 'Nu am putut încărca pontajele.')}
+              onRetry={() => void activityQuery.refetch()}
+              isRetrying={activityQuery.isFetching}
             />
           )}
-          {growth && (growthData.length > 0 ? <ResponsiveContainer width="100%" height={240}>
-            <LineChart data={growthData} margin={{ top: 12 }}>
+          {activity && (activityData.length > 0 ? <ResponsiveContainer width="100%" height={240}>
+            <ComposedChart data={activityData} margin={{ top: 12 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line-soft)" vertical={false} />
               <XAxis
                 dataKey="label"
-                tickFormatter={(value: string) => dateFormatter.format(new Date(value))}
+                tickFormatter={(value: string) => activityFormat.format(new Date(value))}
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis allowDecimals={false} fontSize={12} tickLine={false} axisLine={false} />
-              <Tooltip content={<ChartTooltip />} />
-              <Legend
-                verticalAlign="top"
-                align="left"
-                iconType="circle"
-                iconSize={8}
-                wrapperStyle={{ fontSize: 13, paddingBottom: 8 }}
+              <Tooltip content={<ChartTooltip format={activityFormat} />} />
+              <Legend verticalAlign="top" align="left" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13, paddingBottom: 8 }} />
+              <Bar dataKey="time_entries_count" name="Pontaje" fill="var(--color-primary)" radius={[6, 6, 0, 0]} />
+              <Line type="monotone" dataKey="active_users" name="Useri care au pontat" stroke="var(--color-info)" strokeWidth={2.5} dot={false} />
+            </ComposedChart>
+          </ResponsiveContainer> : <Hint>Nu există pontaje în perioada selectată.</Hint>)}
+        </AdminSheetSection>
+
+        <AdminSheetSection title="Ore pontate" caption="Total pe platformă, în aceeași perioadă.">
+          {activity && (activityData.length > 0 ? <ResponsiveContainer width="100%" height={200}>
+            <ComposedChart data={activityData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line-soft)" vertical={false} />
+              <XAxis
+                dataKey="label"
+                tickFormatter={(value: string) => activityFormat.format(new Date(value))}
+                fontSize={12}
+                tickLine={false}
+                axisLine={false}
               />
-              <Line
-                type="monotone"
-                dataKey="new_managers"
-                name="Manageri"
-                stroke="var(--color-primary)"
-                strokeWidth={2.5}
-                dot={false}
-              />
-              <Line
-                type="monotone"
-                dataKey="new_employees"
-                name="Angajați"
-                stroke="var(--color-info)"
-                strokeWidth={2.5}
-                dot={false}
-              />
-            </LineChart>
-          </ResponsiveContainer> : <p className="py-8 text-center text-[13px] text-[var(--color-ink-muted)]">Nu există înregistrări în perioada selectată.</p>)}
+              <YAxis fontSize={12} tickLine={false} axisLine={false} />
+              <Tooltip content={<ChartTooltip format={activityFormat} />} />
+              <Bar dataKey="total_hours" name="Ore" fill="var(--color-success)" radius={[6, 6, 0, 0]} />
+            </ComposedChart>
+          </ResponsiveContainer> : <Hint>Nu există ore în perioada selectată.</Hint>)}
+        </AdminSheetSection>
+
+        <AdminSheetSection title="Cum se folosește" caption={`Ultimele ${usage?.window_days ?? 30} zile; harta, ultimele 90.`}>
+          {usageQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă statisticile de folosire…" />}
+          {usageQuery.isError && (
+            <QueryFeedback
+              kind={usage ? 'warning' : 'error'}
+              message={usage
+                ? 'Nu am putut actualiza statisticile. Sunt afișate ultimele date încărcate.'
+                : getErrorMessage(usageQuery.error, 'Nu am putut încărca statisticile de folosire.')}
+              onRetry={() => void usageQuery.refetch()}
+              isRetrying={usageQuery.isFetching}
+            />
+          )}
+          {usage && (
+            <div className="flex flex-col gap-6">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-5">
+                <UsageFigure label="Pontaje" value={String(usage.entries)} hint="în perioadă" />
+                <UsageFigure label="Ore" value={String(usage.total_hours)} hint="total platformă" />
+                <UsageFigure label="Durată medie" value={`${usage.avg_entry_hours} h`} hint="per pontaj" />
+                <UsageFigure label="Corectate de manager" value={pct(usage.edited_share)} hint="din pontaje" />
+                <UsageFigure label="Completate târziu" value={pct(usage.late_share)} hint="salvate la 1+ zi după" />
+              </div>
+              <UsageHeatmap grid={usage.heatmap} />
+            </div>
+          )}
         </AdminSheetSection>
 
         <div className="grid divide-y divide-[var(--color-line)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+          <AdminSheetSection
+            title="Useri noi"
+            action={
+              <AdminSegmented
+                label="Perioada înregistrărilor"
+                value={growthPeriod}
+                onChange={setGrowthPeriod}
+                options={[
+                  { value: GetAdminGrowthPeriod.week, label: 'Săptămânal' },
+                  { value: GetAdminGrowthPeriod.month, label: 'Lunar' },
+                ]}
+              />
+            }
+          >
+            {growthQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă înregistrările…" />}
+            {growthQuery.isError && (
+              <QueryFeedback
+                kind={growth ? 'warning' : 'error'}
+                message={growth
+                  ? 'Nu am putut actualiza înregistrările. Sunt afișate ultimele date încărcate.'
+                  : getErrorMessage(growthQuery.error, 'Nu am putut încărca înregistrările.')}
+                onRetry={() => void growthQuery.refetch()}
+                isRetrying={growthQuery.isFetching}
+              />
+            )}
+            {growth && (growthData.length > 0 ? <ResponsiveContainer width="100%" height={200}>
+              <ComposedChart data={growthData} margin={{ top: 12 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line-soft)" vertical={false} />
+                <XAxis
+                  dataKey="label"
+                  tickFormatter={(value: string) => dateFormatter.format(new Date(value))}
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis allowDecimals={false} fontSize={12} tickLine={false} axisLine={false} />
+                <Tooltip content={<ChartTooltip />} />
+                <Line type="monotone" dataKey="new_users" name="Useri noi" stroke="var(--color-primary)" strokeWidth={2.5} dot={false} />
+              </ComposedChart>
+            </ResponsiveContainer> : <Hint>Nu există înregistrări în perioada selectată.</Hint>)}
+          </AdminSheetSection>
+
+          <AdminSheetSection title="Retenție" caption="Din cei înscriși într-o lună, câți au fost activi în luna următoare.">
+            <div className="flex flex-col gap-3.5">
+              {engagement?.retention.map((point) => {
+                const share = point.signed_up > 0 ? point.retained / point.signed_up : 0
+                return (
+                  <div key={point.month} className="flex items-center gap-3">
+                    <div className="w-14 flex-shrink-0 text-[13px] text-[var(--color-ink-soft)]">
+                      {monthFormatter.format(new Date(point.month))}
+                    </div>
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
+                      <div
+                        className={`h-full rounded-full bg-[var(--color-success)] transition-[width] duration-500 ${point.in_progress ? 'opacity-50' : ''}`}
+                        style={{ width: `${share * 100}%` }}
+                      />
+                    </div>
+                    <div
+                      className="w-24 flex-shrink-0 text-right text-[13px] tabular-nums text-[var(--color-ink)]"
+                      title={point.in_progress ? 'Luna următoare e cea în curs' : undefined}
+                    >
+                      {point.signed_up === 0 ? '—' : `${pct(share)} (${point.retained}/${point.signed_up})`}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </AdminSheetSection>
+        </div>
+
+        <div className="grid divide-y divide-[var(--color-line)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+          <AdminSheetSection title="Planuri" caption="Câte companii are fiecare plan.">
+            {companies && companies.plans.length > 0 ? (
+              <PlanBar plans={companies.plans} />
+            ) : companies ? (
+              <p className="text-[13px] text-[var(--color-ink-muted)]">Nu există încă date despre planuri.</p>
+            ) : null}
+          </AdminSheetSection>
+
           <AdminSheetSection title="Invitații" caption="Câte au ajuns în fiecare stare.">
             <div className="flex flex-col gap-3.5">
               {funnelQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă invitațiile…" />}
@@ -301,50 +422,7 @@ export function AdminSection() {
                   </div>
                 </div>
               ))}
-              {funnel && funnelEntries.length === 0 && <p className="text-[13px] text-[var(--color-ink-muted)]">Nu există invitații în perioada afișată.</p>}
             </div>
-          </AdminSheetSection>
-
-          <AdminSheetSection
-            title="Pontaje"
-            action={
-              <AdminSegmented
-                label="Perioada pontajelor"
-                value={activityPeriod}
-                onChange={setActivityPeriod}
-                options={[
-                  { value: GetAdminActivityPeriod.day, label: 'Zilnic' },
-                  { value: GetAdminActivityPeriod.week, label: 'Săptămânal' },
-                ]}
-              />
-            }
-          >
-            {activityQuery.isLoading && <QueryFeedback kind="loading" message="Se încarcă pontajele…" />}
-            {activityQuery.isError && (
-              <QueryFeedback
-                kind={activity ? 'warning' : 'error'}
-                message={activity
-                  ? 'Nu am putut actualiza pontajele. Sunt afișate ultimele date încărcate.'
-                  : getErrorMessage(activityQuery.error, 'Nu am putut încărca pontajele.')}
-                onRetry={() => void activityQuery.refetch()}
-                isRetrying={activityQuery.isFetching}
-              />
-            )}
-            {activity && (activityData.length > 0 ? <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={activityData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line-soft)" vertical={false} />
-                <XAxis
-                  dataKey="label"
-                  tickFormatter={(value: string) => dateFormatter.format(new Date(value))}
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis allowDecimals={false} fontSize={12} tickLine={false} axisLine={false} />
-                <Tooltip content={<ChartTooltip />} />
-                <Bar dataKey="time_entries_count" name="Pontaje" fill="var(--color-primary)" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer> : <p className="py-8 text-center text-[13px] text-[var(--color-ink-muted)]">Nu există pontaje în perioada selectată.</p>)}
           </AdminSheetSection>
         </div>
       </AdminSheet>

@@ -14,10 +14,12 @@ import type {
   AdminCompanyNotesIn,
   AdminCompanyRestrictionIn,
   AdminCompanySubscriptionsListOut,
+  AdminEngagementOut,
   AdminGrowthOut,
   AdminInvitationFunnelOut,
   AdminOverviewOut,
   AdminSubscriptionChangeIn,
+  AdminUsageOut,
   AdminUserActionIn,
   AnnouncementIn,
   AnnouncementPatchIn,
@@ -47,7 +49,7 @@ const getAdminOverview = (
       );
     }
   /**
- * @summary New manager/employee signups over time, across all companies
+ * @summary New signups over time, across all companies
  */
 const getAdminGrowth = (
     params?: GetAdminGrowthParams,
@@ -78,6 +80,28 @@ const getAdminActivity = (
       return api<AdminActivityOut>(
       {url: `/api/v1/admin/activity`, method: 'GET',
         params
+    },
+      );
+    }
+  /**
+ * @summary Active users, monthly retention and companies whose team stopped logging
+ */
+const getAdminEngagement = (
+
+ ) => {
+      return api<AdminEngagementOut>(
+      {url: `/api/v1/admin/engagement`, method: 'GET'
+    },
+      );
+    }
+  /**
+ * @summary Platform-wide time-entry usage: hours, corrections, when people clock
+ */
+const getAdminUsage = (
+
+ ) => {
+      return api<AdminUsageOut>(
+      {url: `/api/v1/admin/usage`, method: 'GET'
     },
       );
     }
@@ -282,11 +306,13 @@ const updateAdminSeason = (
     },
       );
     }
-  return {getAdminOverview,getAdminGrowth,getAdminInvitationsFunnel,getAdminActivity,blockAdminUser,unblockAdminUser,listAdminCompanies,getAdminCompaniesSummary,getAdminCompany,listAdminCompanyMembers,setAdminCompanyNotes,setAdminCompanyRestriction,getAdminCompanySubscription,changeAdminCompanySubscription,listAdminCompanySubscriptionEvents,listAdminAnnouncements,createAdminAnnouncement,updateAdminAnnouncement,deleteAdminAnnouncement,updateAdminSeason}};
+  return {getAdminOverview,getAdminGrowth,getAdminInvitationsFunnel,getAdminActivity,getAdminEngagement,getAdminUsage,blockAdminUser,unblockAdminUser,listAdminCompanies,getAdminCompaniesSummary,getAdminCompany,listAdminCompanyMembers,setAdminCompanyNotes,setAdminCompanyRestriction,getAdminCompanySubscription,changeAdminCompanySubscription,listAdminCompanySubscriptionEvents,listAdminAnnouncements,createAdminAnnouncement,updateAdminAnnouncement,deleteAdminAnnouncement,updateAdminSeason}};
 export type GetAdminOverviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['getAdminOverview']>>>
 export type GetAdminGrowthResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['getAdminGrowth']>>>
 export type GetAdminInvitationsFunnelResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['getAdminInvitationsFunnel']>>>
 export type GetAdminActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['getAdminActivity']>>>
+export type GetAdminEngagementResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['getAdminEngagement']>>>
+export type GetAdminUsageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['getAdminUsage']>>>
 export type BlockAdminUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['blockAdminUser']>>>
 export type UnblockAdminUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['unblockAdminUser']>>>
 export type ListAdminCompaniesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['listAdminCompanies']>>>

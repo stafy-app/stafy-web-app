@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { ADMIN_CONTROL, AdminField } from '@stafy/components/admin/ui/AdminField'
 import { AdminSegmented } from '@stafy/components/admin/ui/AdminSegmented'
 import { SeasonPreview } from '@stafy/features/seasonal/components/SeasonPreview'
 import { AdminSheet, AdminSheetSection } from '@stafy/components/admin/ui/AdminSheet'
 import { MonthDayField } from '@stafy/features/seasonal/components/MonthDayField'
 import { useSaveSeason } from '@stafy/features/seasonal/hooks/useSaveSeason'
+import { spanDays, within } from '@stafy/features/seasonal/calendar'
 import { WINTER_MOMENTS } from '@stafy/features/seasonal/moments'
 import type { MomentOverride, SeasonConfig } from '@stafy/features/seasonal/types'
 
@@ -26,6 +28,35 @@ const MESSAGE_MODES: { value: SeasonConfig['message_mode']; label: string }[] = 
   { value: 'auto', label: 'Mesajul zilei' },
   { value: 'fixed', label: 'Text fix' },
 ]
+
+const monthDay = (value: string) => new Date(2000, Number(value.slice(0, 2)) - 1, Number(value.slice(3))).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })
+const dayRange = (start: string, end: string) => (start === end ? monthDay(start) : `${monthDay(start)} – ${monthDay(end)}`)
+
+/** How a moment fares against the others on the days they share: the shorter period shows, a tie goes to the earlier one in the list. */
+function overlapNote(draft: SeasonConfig, id: string): string | null {
+  const range = (moment: (typeof WINTER_MOMENTS)[number]) => {
+    const override = draft.moments[moment.id]
+    return { start: override?.start ?? moment.start, end: override?.end ?? moment.end, off: !!override?.off }
+  }
+  const mine = range(WINTER_MOMENTS.find((moment) => moment.id === id)!)
+  const index = WINTER_MOMENTS.findIndex((moment) => moment.id === id)
+  const wins: string[] = []
+  const loses: string[] = []
+  WINTER_MOMENTS.forEach((other, i) => {
+    const theirs = range(other)
+    if (other.id === id || theirs.off || !(within(mine.start, theirs.start, theirs.end) || within(theirs.start, mine.start, mine.end))) return
+    const mineSpan = spanDays(mine.start, mine.end)
+    const theirSpan = spanDays(theirs.start, theirs.end)
+    ;(mineSpan < theirSpan || (mineSpan === theirSpan && index < i) ? wins : loses).push(other.label)
+  })
+  if (mine.off || (!wins.length && !loses.length)) return null
+  return [
+    wins.length && `În zilele comune apare doar acesta, nu ${wins.join(', ')}.`,
+    loses.length && `În zilele comune apare ${loses.join(', ')}, nu acesta.`,
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
 
 type BoolKey = {
   [K in keyof SeasonConfig]: SeasonConfig[K] extends boolean ? K : never
@@ -162,36 +193,50 @@ export function AdminSeasonsForm({ initial }: { initial: SeasonConfig }) {
               <div className="divide-y divide-[var(--color-line)]">
                 {WINTER_MOMENTS.map((moment) => {
                   const override = draft.moments[moment.id]
+                  const start = override?.start ?? moment.start
+                  const end = override?.end ?? moment.end
+                  // A date equal to the built-in one is stored as "unchanged", so the override stays empty.
+                  const setDate = (key: 'start' | 'end', value: string) => patchMoment(moment.id, { [key]: value === moment[key] ? null : value })
                   return (
-                    <div key={moment.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
-                      <div className="flex items-center justify-between gap-3">
+                    <details key={moment.id} className="group py-3 first:pt-0 last:pb-0">
+                      <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+                        <ChevronRight aria-hidden className="size-4 shrink-0 text-[var(--color-ink-muted)] transition-transform group-open:rotate-90" />
                         <span className="text-[14px] font-medium text-[var(--color-ink)]">{moment.label}</span>
+                        <span className="text-[13px] tabular-nums text-[var(--color-ink-soft)]">{dayRange(start, end)}</span>
+                        {override?.off && <span className="ml-auto text-[13px] font-medium text-[var(--color-warning-text)]">Oprit</span>}
+                      </summary>
+                      <div className="flex flex-col gap-3 pb-1 pl-7 pt-3">
                         <Check checked={!override?.off} onChange={(shown) => patchMoment(moment.id, { off: !shown })}>
                           Afișat
                         </Check>
+                        <div className="flex flex-wrap gap-4">
+                          <MonthDayField label="De la" value={start} onChange={(value) => setDate('start', value)} />
+                          <MonthDayField label="Până la" value={end} onChange={(value) => setDate('end', value)} />
+                        </div>
+                        {overlapNote(draft, moment.id) && <p className="m-0 text-[13px] text-[var(--color-ink-soft)]">{overlapNote(draft, moment.id)}</p>}
+                        <input
+                          aria-label={`${moment.label}, titlu`}
+                          className={`input input-sm w-full ${ADMIN_CONTROL}`}
+                          maxLength={100}
+                          placeholder={moment.title}
+                          value={override?.title ?? ''}
+                          onChange={(event) => patchMoment(moment.id, { title: event.target.value || null })}
+                        />
+                        <textarea
+                          aria-label={`${moment.label}, text`}
+                          className={`textarea w-full ${ADMIN_CONTROL}`}
+                          rows={2}
+                          maxLength={400}
+                          placeholder={moment.text}
+                          value={override?.text ?? ''}
+                          onChange={(event) => patchMoment(moment.id, { text: event.target.value || null })}
+                        />
                       </div>
-                      <input
-                        aria-label={`${moment.label}, titlu`}
-                        className={`input input-sm w-full ${ADMIN_CONTROL}`}
-                        maxLength={100}
-                        placeholder={moment.title}
-                        value={override?.title ?? ''}
-                        onChange={(event) => patchMoment(moment.id, { title: event.target.value || null })}
-                      />
-                      <textarea
-                        aria-label={`${moment.label}, text`}
-                        className={`textarea w-full ${ADMIN_CONTROL}`}
-                        rows={2}
-                        maxLength={400}
-                        placeholder={moment.text}
-                        value={override?.text ?? ''}
-                        onChange={(event) => patchMoment(moment.id, { text: event.target.value || null })}
-                      />
-                    </div>
+                    </details>
                   )
                 })}
                 <p className="pt-3 text-[13px] text-[var(--color-ink-soft)]">
-                  Câmpurile goale folosesc textul implicit (apare ca exemplu în câmp).
+                  Fiecare dată se poate muta; câmpurile goale folosesc textul implicit (apare ca exemplu în câmp). Unde două perioade se suprapun, o zi o câștigă cea mai scurtă.
                 </p>
               </div>
             )}
