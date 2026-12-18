@@ -7,6 +7,8 @@ export interface AdminStatItem {
   hint?: string
   /** Colors the figure when it needs a look (a non-zero count of problems). */
   tone?: 'warning' | 'error'
+  /** Makes the cell a button that goes to the list behind the figure. */
+  onOpen?: () => void
 }
 
 function StatCell({ item }: { item: AdminStatItem }) {
@@ -18,14 +20,22 @@ function StatCell({ item }: { item: AdminStatItem }) {
         : 'text-[var(--color-warning-text)]'
       : 'text-[var(--color-ink)]'
 
-  return (
-    <div className="flex flex-col gap-1 bg-[var(--color-surface)] px-4 py-4 md:px-5">
+  const body = (
+    <>
       <div className="text-[13px] font-medium text-[var(--color-ink-soft)]">{item.label}</div>
       <div className={`text-[30px] font-semibold leading-none tracking-tight tabular-nums ${tone}`}>
         {Math.round(animated)}
       </div>
       <div className="min-h-[18px] text-[13px] leading-snug text-[var(--color-ink-soft)]">{item.hint}</div>
-    </div>
+    </>
+  )
+  const cell = 'flex flex-col gap-1 bg-[var(--color-surface)] px-4 py-4 text-left md:px-5'
+  return item.onOpen ? (
+    <button type="button" onClick={item.onOpen} className={`${cell} cursor-pointer hover:bg-[var(--color-surface-2)]`}>
+      {body}
+    </button>
+  ) : (
+    <div className={cell}>{body}</div>
   )
 }
 

@@ -1,7 +1,7 @@
 import '@stafy/features/personal-workspace/personal-workspace.css'
 import { useEffect, type RefObject } from 'react'
 
-const IGNORE = '.chart-glow, input, select, textarea, [data-noswipe]'
+const IGNORE = '.chart-glow, input, select, textarea, dialog, [data-noswipe]'
 
 /** Phone: drag left/right anywhere on the page to change month (left = next); the page slides in from that side. Charts, fields and `[data-noswipe]` areas keep their own touch. */
 export function useMonthSwipe(root: RefObject<HTMLElement | null>, enabled: boolean, prev: (() => void) | null, next: (() => void) | null) {

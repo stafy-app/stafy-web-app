@@ -8,15 +8,13 @@ manager-facing app shell.
 ## Scope
 
 **In scope:** a dedicated route group (`/admin`, `/admin/companies`, `/admin/infra`,
-`/admin/audit`, `/admin/account`, plus `/admin/announcements`) with a calm, grouped layout (see UI / Layout); company-level KPIs
-(total companies, active vs read-only, plans expiring within 7 days, companies at their seat limit,
-count per plan); the company detail panel (owner contact as a `mailto:` link, profile, internal note and tags, paged live member list with role and standing but never hours or pay); the company table with search (company, or name/email of the owner or any live member; a matched non-owner shows as a "Găsit" line under the owner), plan/status filters, sortable columns, pagination
+`/admin/audit`, `/admin/account`, plus `/admin/announcements`) with a calm, grouped layout (see UI / Layout); usage KPIs (active users in the last 30 days split into clocking / manager-only / inactive, companies that need attention) and count
+of companies per plan; the company detail panel (owner contact as a `mailto:` link, profile, internal note and tags, paged live member list with role and standing but never hours or pay); the company table with search (company, or name/email of the owner or any live member; a matched non-owner shows as a "Găsit" line under the owner), plan/status filters, sortable columns, pagination
 and the date of each company's last time entry (a date only - never hours or per-user activity);
-total manager/employee/user counts; count
-of employees who never joined a real manager's company (`company_id` still equal to
-`personal_company_id`); new manager/employee signups over time (weekly or monthly); invitation
-counts by status across every company; time entries logged over time (daily or weekly) across every
-company; the company table with plan grant and plan history (see `subscription.md`); the
+new user signups over time (weekly or monthly, one series); monthly retention of the last six signup cohorts;
+companies that need attention (a filter on the companies table); invitation counts by status across every company; time entries,
+distinct people who clocked and hours over time (daily, weekly or monthly) across every company; platform-wide usage figures
+(entries, hours, average duration, share corrected by a manager, share saved a day or more late) and a weekday x hour heatmap; the company table with plan grant and plan history (see `subscription.md`); the
 platform-services status page (see `infra.md`); the
 cross-company audit feed with its company filter (see `settings.md`); the admin's own account and
 security sections.
@@ -45,7 +43,7 @@ admin statistic.
   users domain.
 - `TeamInvitation` (status) — owned by the `stafy-backend` invitations domain.
 - `TimeEntry` (`time_start`) — owned by the `stafy-backend` time-entries domain.
-- `AdminOverviewOut` / `AdminGrowthOut` / `AdminInvitationFunnelOut` / `AdminActivityOut`
+- `AdminEngagementOut` / `AdminUsageOut` / `AdminGrowthOut` / `AdminInvitationFunnelOut` / `AdminActivityOut`
   (`src/api/generated/endpoints/index.schemas.ts`) — generated from the backend's `stafy/admin`
   module.
 - Company/subscription and audit-log models — see `subscription.md` and `settings.md`.
@@ -65,26 +63,30 @@ N/A — every number shown is a live aggregate computed at read time, not a stat
 
 ## Derived / Aggregated Data
 
-All four stats are computed server-side, not client-side:
+All stats are computed server-side, not client-side. A user is **active** when, in the last 30 days, they logged a
+time entry, ran a timer or performed an audited action (a manager's rate, bonus or invitation change counts); **clocking**
+is the entry/timer subset. Platform admins and deleted users are never counted. Demo accounts are counted like any other.
 
-- **Overview counts** — `total_managers`/`total_employees` grouped by live membership role;
-  `employees_without_manager` counts employees whose `company_id` still equals their
-  `personal_company_id` (never accepted an invitation into a real company).
-- **Growth** — new manager/employee signups bucketed by `User.created_at`, truncated to week or
-  month (Postgres `date_trunc`). A bucket with zero signups of a given role reports `0`, not an
-  absent point.
-- **Invitation funnel** — `TeamInvitation` rows grouped by `status`
-  (pending/accepted/rejected/expired/cancelled), across all companies, no date bound.
-- **Activity** — `TimeEntry` rows bucketed by `time_start`, truncated to day or week — reflects when
-  the logged work happened, not when the row was created.
+- **Engagement** — active / clocking / manager-only / inactive user counts; **retention** per signup month
+  (`User.created_at`), of those users the share with any activity signal in the following month (the current month is
+  flagged `in_progress`).
+- **Needs attention** — per company, derived at read time (`attention_reasons` in `stafy/subscriptions/plans.py`):
+  `expiring` (plan ends within 7 days), `read_only`, `at_seat_limit`, `inactive` (a team created over 14 days ago whose
+  latest entry is older than 14 days or missing). Only companies that count as clients are flagged: with at least one
+  manager/employee seat, or on a paid/granted plan. A lone owner on trial/solo is never flagged.
+- **Growth** — new signups bucketed by `User.created_at`, truncated to week or month (Postgres `date_trunc`), one series.
+- **Invitation funnel** — `TeamInvitation` rows grouped by `status`, across all companies, no date bound.
+- **Activity** — `TimeEntry` rows bucketed by `time_start` (day, week or month): entries, distinct people and hours.
+- **Usage** — last-30-day entries, hours, average entry length, share with `edited_by_user_id` set, share with
+  `created_at` more than a day after `time_end`; heatmap of entry start weekday x hour in `Europe/Bucharest` over 90 days.
+  Hours exist only as platform-wide aggregates, never per company or person.
 
 ---
 
 ## User Flows
 
-1. **Review platform stats** — the admin signs in and lands on `/admin`; four independent panels
-   (overview cards, growth chart, invitation funnel, activity chart). Growth and activity panels
-   each have their own period toggle (week/month; day/week) that re-fetches only that panel.
+1. **Review platform stats** — the admin signs in and lands on `/admin`; independent panels
+   (engagement strip, entries and hours charts, usage figures and heatmap, signups, retention, plans, invitations). Signups and activity have their own period toggles (week/month; day/week/month) that re-fetch only that panel.
 2. **Manage company plans** — the admin opens Companies from the console nav; see `subscription.md`.
 3. **Check the platform's services** — the admin opens Infra; see `infra.md`.
 4. **Read the audit feed** — the admin opens Audit from the console nav; the feed spans every
@@ -100,7 +102,7 @@ All four stats are computed server-side, not client-side:
 
 | Route | Page | Body |
 |---|---|---|
-| `/admin` | `AdminOverviewPage` | `AdminSection` (the four stat panels) |
+| `/admin` | `AdminOverviewPage` | `AdminSection` (the stat panels) |
 | `/admin/companies` | `AdminCompaniesPage` | `AdminCompaniesSection`; a row opens `AdminCompanyModal` (tabs Prezentare, Membri, Plan, Acces) |
 | `/admin/announcements` | `AdminAnnouncementsPage` | `AdminAnnouncementsSection` (see `announcements.md`) |
 | `/admin/infra` | `AdminInfraPage` | `ProviderNav` + `ProviderDetail` (see `infra.md`) |
@@ -150,9 +152,10 @@ in `src/components/admin/`; the shared account/audit sections stay in `src/compo
   The admin account page is the console's own form (`AdminAccountSection`), on the same hooks as Settings.
 - **Status.** `StatusDot` (a colored dot plus plain text) for plan, member, announcement state and
   severity. The only filled box is the unreadable-service warning on the infrastructure page.
-- **Overview.** `AdminStatStrip`: one strip of five equal cells (companies, users, expiring, at seat limit,
-  employees without a manager), then one sheet with sections: plans as a stacked bar with a legend,
-  signups line chart (`AdminSegmented` period, legend), and invitations and time entries side by side.
+- **Overview.** `AdminStatStrip`: one strip of five equal cells (active users, clocked, manager-only, inactive, companies
+  that need attention), then one sheet with sections: entries + people chart and hours chart (shared `AdminSegmented` period),
+  usage figures with the heatmap, signups and retention side by side, then plans and invitations side by side. The strip's last cell,
+  Necesită atenție, opens `/admin/companies?attention=1`.
 - **Company sheet.** `AdminModal` has one standard size (fixed height so switching tabs never jumps): a
   white header with title, subtitle and an `AdminSegmented` tab bar, a flat white body that scrolls on its
   own (the `AdminSheet` inside a modal draws no card, only hairlines between sections), and an optional
@@ -172,18 +175,20 @@ in `src/components/admin/`; the shared account/audit sections stay in `src/compo
 
 | Endpoint | Method | Notes |
 |---|---|---|
-| `/api/v1/admin/overview` | GET | Admin only. Returns manager/employee/total counts plus `employees_without_manager`. |
-| `/api/v1/admin/companies/summary` | GET | Admin only. Company totals, expiring, at seat limit and per-plan counts (owned by the subscriptions domain). |
+| `/api/v1/admin/overview` | GET | Admin only. Manager/employee/total membership counts plus `employees_without_manager`; no longer read by the console. |
+| `/api/v1/admin/engagement` | GET | Admin only. Active/clocking/manager-only/inactive users and six-cohort retention. |
+| `/api/v1/admin/usage` | GET | Admin only. Entries, hours, average length, corrected and late shares, 7x24 heatmap. |
+| `/api/v1/admin/companies/summary` | GET | Admin only. Company totals, expiring, at seat limit, needs-attention and per-plan counts (owned by the subscriptions domain). |
 | `/api/v1/admin/companies/{id}`, `/members`, `/notes` | GET / GET / PUT | Admin only. Detail panel, its member list and the internal note and tags editor (see `subscription.md`). |
 | `/api/v1/admin/companies/{id}/restriction` | PUT | Admin only. Sets or lifts a company's read-only / suspended restriction; reason mandatory (owned by `stafy-backend/docs/modules/admin-actions.md`). |
 | `/api/v1/admin/users/{id}/block`, `/unblock` | POST | Admin only. Blocks or unblocks an account; reason mandatory. |
-| `/api/v1/admin/companies` | GET | Admin only. Paged company table with `q`, `plan_type`, `plan_status`, `sort`, `order`, `page`, `page_size` (see `subscription.md`). |
-| `/api/v1/admin/growth?period=week\|month` | GET | Admin only. One point per bucket: `period_start`, `new_managers`, `new_employees`. |
+| `/api/v1/admin/companies` | GET | Admin only. Paged company table with `q`, `plan_type`, `plan_status`, `attention`, `sort`, `order`, `page`, `page_size` (see `subscription.md`). |
+| `/api/v1/admin/growth?period=week\|month` | GET | Admin only. One point per bucket: `period_start`, `new_users`. |
 | `/api/v1/admin/invitations-funnel` | GET | Admin only. Flat count per `TeamInvitation.status`. |
-| `/api/v1/admin/activity?period=day\|week` | GET | Admin only. One point per bucket: `period_start`, `time_entries_count`. |
+| `/api/v1/admin/activity?period=day\|week\|month` | GET | Admin only. One point per bucket: `period_start`, `time_entries_count`, `active_users`, `total_hours`. |
 | `/api/v1/profile` | GET | Existing endpoint (not owned here) — supplies `role` for the layout gate. |
 
-All four `admin` routes require `require_role("admin")` — stricter than `/api/v1/audit-logs`, which
+All `admin` stats routes require `require_role("admin")` — stricter than `/api/v1/audit-logs`, which
 also admits `manager` scoped to their own company. See `stafy-backend/CLAUDE.md`'s `stafy/admin` row.
 
 ---

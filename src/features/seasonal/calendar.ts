@@ -32,8 +32,8 @@ export function activeLayers(config: SeasonConfig, area: SeasonArea, date = new 
 // ── Dated greeting messages ────────────────────────────────────────────────────────────────────────────────────────
 
 const dayIndex = (mmdd: string) => Math.round((new Date(2001, Number(mmdd.slice(0, 2)) - 1, Number(mmdd.slice(3))).getTime() - new Date(2001, 0, 1).getTime()) / 864e5)
-const spanDays = (start: string, end: string) => (dayIndex(end) >= dayIndex(start) ? dayIndex(end) - dayIndex(start) : dayIndex(end) + 365 - dayIndex(start))
-const within = (today: string, start: string, end: string) => (start <= end ? today >= start && today <= end : today >= start || today <= end)
+export const spanDays = (start: string, end: string) => (dayIndex(end) >= dayIndex(start) ? dayIndex(end) - dayIndex(start) : dayIndex(end) + 365 - dayIndex(start))
+export const within = (today: string, start: string, end: string) => (start <= end ? today >= start && today <= end : today >= start || today <= end)
 
 /** Where two periods overlap, the shorter one wins on the shared days (Moș Nicolae over "Până la Crăciun"). */
 export function momentFor(config: SeasonConfig, date = new Date()) {

@@ -67,7 +67,7 @@ Route `/admin/seasons` under the admin layout, sidebar item "Sezoane" in the Ope
 
 ## UI / Layout
 
-Admin page: `AdminPageHeader`, one `AdminSheet` with sections Stare, Perioade, Efecte, Cine le vede, Felicitare, and a Renunță / Salvează bar (enabled only when the draft differs from the saved config). Windows use `MonthDayField` (month and day selects, no year, 29 February allowed). Per-message overrides show the built-in text as a placeholder; an empty field keeps it.
+Admin page: `AdminPageHeader`, one `AdminSheet` with sections Stare, Perioade, Efecte, Cine le vede, Felicitare, and a Renunță / Salvează bar (enabled only when the draft differs from the saved config). Windows use `MonthDayField` (month and day selects, no year, 29 February allowed). Each dated message is a collapsed row (name, its dates, "Oprit" when switched off); opening it shows Afișat, the `MonthDayField` start and end (a date equal to the built-in one is stored as unchanged) and the title and text, with the built-in text as a placeholder; an empty field keeps it.
 
 ---
 
@@ -93,3 +93,4 @@ Admin page: `AdminPageHeader`, one `AdminSheet` with sections Stare, Perioade, E
 |---|---|
 | `DayNightSwitch` | Next step of redesign stage 6 |
 | Snow inside the greeting dialog (contained canvas) | With the greeting dialog |
+| Seasons other than winter (spring, Easter, summer, autumn) | The admin asks for them; the greeting card is gated by the holidays window and the moments table is winter-only, so year-round moments need that gate decoupled first. Orthodox Easter moves yearly, so it needs a computed date, not a fixed `MM-DD` |

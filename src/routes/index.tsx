@@ -141,6 +141,9 @@ const adminOverviewRoute = createRoute({
 const adminCompaniesRoute = createRoute({
   path: '/admin/companies',
   getParentRoute: () => adminLayoutRoute,
+  validateSearch: (search: Record<string, unknown>): { attention?: 1 } => ({
+    attention: search.attention === 1 || search.attention === '1' ? 1 : undefined,
+  }),
   component: AdminCompaniesPage,
 })
 

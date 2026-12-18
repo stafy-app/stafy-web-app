@@ -34,12 +34,16 @@ const iso = (date: string, time: string, nextDay = false) => {
 /** Manager correction of one entry's day and interval (PATCH). The activity and the rate stay the ones the entry was made with. */
 export function EditEntryDialog({ entry, firstName, onClose }: EditEntryDialogProps) {
   const [last, setLast] = useState(entry)
+  const [opened, setOpened] = useState(false)
   const [date, setDate] = useState('')
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
   const [rate, setRate] = useState('')
   const update = useUpdateTimeEntry()
-  if (entry && entry !== last) {
+  if (!entry && opened) setOpened(false)
+  // Also on reopening the same entry, so values left over from a cancelled edit don't come back.
+  if (entry && (entry !== last || !opened)) {
+    setOpened(true)
     setLast(entry)
     setDate(dateOf(new Date(entry.time_start)))
     setStart(timeOf(new Date(entry.time_start)))
@@ -57,7 +61,8 @@ export function EditEntryDialog({ entry, firstName, onClose }: EditEntryDialogPr
   const hours = start === '' || end === '' || start === end ? 0 : (minutes(end) - minutes(start) + (overnight ? 1440 : 0)) / 60
   const timeOk = date !== '' && hours > 0
   const valid = timeOk && rateOk
-  const today = dateOf(new Date())
+  // The server accepts entries up to a week ahead; a lower max would block saving a future-dated entry with no visible message.
+  const latest = dateOf(new Date(new Date().getTime() + 7 * 86_400_000))
   const name = firstName || 'Angajatul'
 
   const save = () => {
@@ -123,7 +128,7 @@ export function EditEntryDialog({ entry, firstName, onClose }: EditEntryDialogPr
                 id="edit-date"
                 type="date"
                 value={date}
-                max={today}
+                max={latest}
                 onChange={(e) => e.target.value && setDate(e.target.value)}
                 onClick={(e) => e.currentTarget.showPicker?.()}
                 className="absolute inset-0 size-full cursor-pointer opacity-0"
