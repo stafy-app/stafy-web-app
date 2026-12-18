@@ -4,6 +4,33 @@ All notable changes to the **Stafy Web App** are documented here, newest first.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com); this
 project uses `Added` / `Changed` / `Fixed` / `Removed` from v0.2.0 onward.
 
+## [0.3.1] - 2026-12-18
+
+### Added
+
+- **Admin overview** - usage-based figures (active users, who clocked,
+  manager-only, inactive), time entries and hours per day, week or month,
+  weekday by hour heatmap, monthly retention.
+- **Companies needing attention** - a "Necesită atenție" filter on the
+  Companies page with a reason per company; the overview links to it.
+- **Seasonal messages** - each dated greeting is a collapsible row with
+  editable start and end dates and a note on which message wins when periods
+  overlap.
+
+### Changed
+
+- Admin sign-ups chart counts users only.
+- Default greeting dates follow the current schedule; "Între sărbători" is
+  removed.
+
+### Fixed
+
+- **Editing a time entry from History did nothing on phones** - two save forms
+  shared one id, so "Salvează modificările" submitted the empty one.
+- Swiping inside a sheet no longer changes the month behind it.
+- The manager's entry correction dialog resets on each open and accepts dates
+  up to 7 days ahead, like the API.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added
