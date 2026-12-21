@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from '@tanstack/react-router'
 import { SessionGate } from '@stafy/components/layout/SessionGate'
-import { AdminSidebar } from '@stafy/components/admin/AdminSidebar'
+import { AdminSidebar } from '@stafy/features/admin/components/AdminSidebar'
 import { SeasonLayer } from '@stafy/features/seasonal/components/SeasonLayer'
 
 // The root re-points --color-ink-muted (slate-400, below AA contrast on white) to --color-ink-soft for

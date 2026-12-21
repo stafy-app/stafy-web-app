@@ -36,7 +36,7 @@ notifications; a contact form (the "contact us" text is static); per-company tri
 `SubscriptionOut`, `AdminCompanySubscriptionOut`, `SubscriptionEventOut` and the change payloads
 come from the generated client (`src/api/generated/endpoints/index.schemas.ts`); this module owns
 no data of its own. Display labels for plan values, statuses and event types live in
-`src/utils/planLabels.ts`, so renaming a tier in the UI is a one-file change.
+`src/features/subscription/planLabels.ts`, so renaming a tier in the UI is a one-file change.
 
 ### Owned
 
@@ -54,7 +54,7 @@ the API.
 
 ## Derived / Aggregated Data
 
-`ownerPlanOptions(subscription)` in `src/utils/planLabels.ts` decides which choices the owner is
+`ownerPlanOptions(subscription)` in `src/features/subscription/planLabels.ts` decides which choices the owner is
 offered: solo from any state except an active pilot, and another paid plan only when already on a
 paid plan that is active. It mirrors the backend's owner rule for display only; the backend
 re-checks and answers a conflict error if the two ever disagree.
@@ -87,11 +87,11 @@ re-checks and answers a conflict error if the two ever disagree.
 
 ## Information Architecture
 
-One key in `SettingsNav` (`src/components/settings/SettingsNav.tsx`): Subscription, visible to
+One key in the Settings page nav: Subscription, visible to
 owner and manager (`isCompanyManager`), a local-state section of `SettingsPage` like every other
 section — no route. The platform admin's company table is its own page, `/admin/companies` (see
 `admin-dashboard.md`). `PlanStatusBanner`
-(`src/components/layout/PlanStatusBanner.tsx`) renders between the top bar and the page content in
+(`src/features/subscription/components/PlanStatusBanner.tsx`) renders between the top bar and the page content in
 `AppLayout` and only ever shows for owner/manager, because `useMySubscription` is disabled for any
 other role.
 
@@ -124,7 +124,7 @@ other role.
 | `/api/v1/admin/companies/{id}/subscription` | GET / PATCH | `useAdminCompanySubscription`, `useAdminSetSubscription` |
 | `/api/v1/admin/companies/{id}/subscription/events` | GET | `useAdminSubscriptionEvents` |
 
-All hooks are in `src/hooks/useSubscription.ts` (company side) and `src/hooks/useAdmin.ts` (admin
+All hooks are in `src/features/subscription/hooks/useSubscription.ts` (company side) and `src/features/admin/hooks/useAdmin.ts` (admin
 side). Error codes `plan_read_only`, `company_restricted`, `seats_limit_reached`, `seats_over_new_limit` and
 `plan_change_not_allowed` map to Romanian messages in `src/services/apiErrors.ts`
 (`getCodedErrorMessage`, also consulted first by `getErrorMessage`).

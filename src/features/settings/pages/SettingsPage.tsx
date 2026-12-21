@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { InfoTip } from '@stafy/components/ui/InfoTip'
 import { Tabs } from '@stafy/components/ui/Tabs'
-import { SubscriptionSection } from '@stafy/components/settings/SubscriptionSection'
+import { SubscriptionSection } from '@stafy/features/subscription/components/SubscriptionSection'
 import { useMediaQuery } from '@stafy/hooks/useMediaQuery'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { useTopBar } from '@stafy/hooks/useTopBar'

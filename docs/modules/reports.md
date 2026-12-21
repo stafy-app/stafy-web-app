@@ -185,7 +185,7 @@ selected employee-month report, summary and team row, the company's dashboard fo
 the employee's monthly history. If the bonus belongs to the signed-in user and the selected month is
 current, their personal dashboard is refreshed too.
 
-New hooks under `src/hooks/`, one file per resource, calling generated Orval functions once
+New hooks under `src/features/reports/hooks/`, one file per resource, calling generated Orval functions once
 `pnpm run gen` picks up the new backend `reports` tag:
 
 ```typescript

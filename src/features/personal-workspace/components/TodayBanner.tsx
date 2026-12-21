@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Clock, X } from 'lucide-react'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { useOpenEntryDialog } from '@stafy/features/personal-workspace/hooks/useOpenEntryDialog'
-import { useCreateTimeEntry } from '@stafy/hooks/useMyTime'
+import { useCreateTimeEntry } from '@stafy/features/time-tracking/hooks/useMyTime'
 import { fmtH, fmtRon } from '@stafy/utils/format'
-import { hoursOf } from '@stafy/utils/timeEntries'
+import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
 
 interface TodayBannerProps {
   /** Newest entry of the user, from this or the previous month; undefined when there is none. */

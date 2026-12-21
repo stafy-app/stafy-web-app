@@ -2,7 +2,7 @@ import '@stafy/features/pwa-install/pwa-install.css'
 import { useRef, useState, type ReactNode } from 'react'
 import { Download, Info, Monitor, MoreVertical, PlusSquare, RefreshCw, Share, Smartphone, Zap, AppWindow } from 'lucide-react'
 import { Sheet } from '@stafy/components/ui/Sheet'
-import { BTN_GHOST, BTN_PRIMARY } from '@stafy/features/settings/components/buttons'
+import { BTN_GHOST, BTN_PRIMARY } from '@stafy/components/ui/buttons'
 import logoMark from '@stafy/assets/stafy-icon.png'
 import { detectBrowser, detectPlatform, runInstallPrompt, useInstall, type InstallPlatform } from '@stafy/features/pwa-install/installEnv'
 

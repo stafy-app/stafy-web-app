@@ -33,7 +33,7 @@ Motion is short and always optional: every animation or transition carries `moti
 
 ## Signed-out screens
 
-Login, register, complete-registration and onboarding share the `src/components/auth/` kit: warm canvas with two soft brand glows, a white `rounded-[24px]` card, soft filled inputs with the brand focus ring, and a full-width pill primary button. Login and register add a dark brand panel on wide screens. Details in `docs/modules/auth.md` UI / Layout.
+Login, register, complete-registration and onboarding share the `src/features/auth/components/` kit: warm canvas with two soft brand glows, a white `rounded-[24px]` card, soft filled inputs with the brand focus ring, and a full-width pill primary button. Login and register add a dark brand panel on wide screens. Details in `docs/modules/auth.md` UI / Layout.
 
 ## Query and mutation states
 

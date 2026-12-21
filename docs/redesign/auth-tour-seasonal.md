@@ -1,6 +1,6 @@
 # Auth, onboarding, tour, seasonal effects
 
-Prototype: `Login.jsx`, `Tour.jsx`, `Seasonal.jsx`. Current app: `docs/modules/auth.md`, `src/components/auth/`, `src/layouts/{Auth,Onboarding,CompleteRegistration}Layout.tsx`, `src/components/auth/LoginAnnouncements.tsx`.
+Prototype: `Login.jsx`, `Tour.jsx`, `Seasonal.jsx`. Current app: `docs/modules/auth.md`, `src/features/auth/components/`, `src/layouts/{Auth,Onboarding,CompleteRegistration}Layout.tsx`, `src/features/announcements/components/LoginAnnouncements.tsx`.
 
 ## Login / register / forgot / onboarding
 

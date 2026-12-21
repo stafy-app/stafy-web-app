@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import type { InvitationOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { ICONS } from '@stafy/lib/icons'
-import { getInvitationRoleLabel } from '@stafy/utils/invitationRole'
+import { getInvitationRoleLabel } from '@stafy/features/invitations/invitationRole'
 import { InvitationStatus } from '@stafy/features/invitations/components/InvitationStatus'
 import { formatInvitationDate, isOpenInvitation } from '@stafy/features/invitations/utils'
 import { MOBILE_ROW, ROW_ARROW, TD, TH } from '@stafy/components/ui/rows'

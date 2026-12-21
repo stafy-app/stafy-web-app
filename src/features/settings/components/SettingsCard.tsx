@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { BTN_DANGER } from '@stafy/features/settings/components/buttons'
+import { BTN_DANGER } from '@stafy/components/ui/buttons'
 import { InfoTip } from '@stafy/components/ui/InfoTip'
 import { CARD } from '@stafy/components/ui/Card'
 

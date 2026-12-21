@@ -2,7 +2,7 @@ import { RateOverrideTag } from '@stafy/components/ui/RateOverrideTag'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { fmtH, fmtRon } from '@stafy/utils/format'
-import { hoursOf } from '@stafy/utils/timeEntries'
+import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
 import { TD, TH } from '@stafy/components/ui/rows'
 
 interface RecentEntriesProps {

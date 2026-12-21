@@ -5,7 +5,7 @@ import {
   useRejectInvitation,
 } from '@stafy/features/invitations/hooks/useInvitations'
 import { useProfile } from '@stafy/hooks/useProfile'
-import { getInvitationRoleLabel } from '@stafy/utils/invitationRole'
+import { getInvitationRoleLabel } from '@stafy/features/invitations/invitationRole'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { getErrorMessage } from '@stafy/services/apiErrors'
 

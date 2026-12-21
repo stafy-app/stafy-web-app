@@ -88,11 +88,10 @@ from `getActivityColor(activityId)`. Tables on desktop, list rows on phones.
 
 ## Data Access
 
-Hooks in `src/hooks/`: `useEmployeeSummary`, `useEmployeeTimeEntries`, `useEmployeeRates`
+Hooks in `src/features/time-tracking/hooks/` (shared with the personal workspace): `useEmployeeSummary`, `useEmployeeTimeEntries`, `useEmployeeRates`
 (`useSetEmployeeRate`, `useActivateOwnRateInEmployeeView`), `useEmployeeMonthlyHistory`,
-`useEmployeeActions` (suspend/reactivate/remove), `useMyTime` (`useUpdateTimeEntry`,
-`useDeleteTimeEntry` with restore). Query keys: `features/employee-profile/queryKeys.ts`.
-
+`useMyTime` (`useUpdateTimeEntry`,
+`useDeleteTimeEntry` with restore). `features/employee-profile/hooks/useEmployeeActions` (suspend/reactivate/remove). Query keys: `features/employee-profile/queryKeys.ts`.
 ---
 
 ## Special Aspects

@@ -5,10 +5,10 @@ import { EntryTotal } from '@stafy/components/ui/EntryTotal'
 import { Field, INPUT } from '@stafy/components/ui/Field'
 import { InfoTip } from '@stafy/components/ui/InfoTip'
 import { Sheet } from '@stafy/components/ui/Sheet'
-import { useUpdateTimeEntry } from '@stafy/hooks/useMyTime'
+import { useUpdateTimeEntry } from '@stafy/features/time-tracking/hooks/useMyTime'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { money2 } from '@stafy/utils/format'
-import { hoursOf } from '@stafy/utils/timeEntries'
+import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
 
 interface EditEntryDialogProps {
   entry: TimeEntryOut | null

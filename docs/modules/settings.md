@@ -87,7 +87,7 @@ a sheet that requires typing ȘTERGE; Deconectează-te and the version close the
 
 - Cards: `SettingsCard` (title + `InfoTip`, airy body, optional footer bar), `SettingsRows`/`SettingsRow` (title, muted line, right-hand button), `DangerCard` (unused until the deferred danger zones), all in `features/settings/components/SettingsCard.tsx`.
 - Fields: `Field` + `INPUT` (`features/settings/components/Field.tsx`).
-- Components: `AccountSettings`, `CompanySettings`, `ActivitiesList`, `SecuritySettings`, `ThemeTiles`; the subscription card wraps `components/settings/SubscriptionSection`.
+- Components: `AccountSettings`, `CompanySettings`, `ActivitiesList`, `SecuritySettings`, `ThemeTiles`; the subscription card wraps `features/subscription/components/SubscriptionSection`.
 - `/me/profile` renders `SettingsPage` with `personal` (`PersonalSettingsPage`): sections Cont and Securitate only, top-bar title Profil, the Spațiu row reads "Treci la Companie". Account deletion is not offered.
 - Save confirmations are toasts; failures start with "Nu am putut …".
 

@@ -3,7 +3,7 @@ import { showToast } from '@stafy/lib/toast'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { useSendPasswordResetEmail } from '@stafy/hooks/useSendPasswordResetEmail'
 import { useDeleteAccount } from '@stafy/features/settings/hooks/useDataErasure'
-import { BTN_SOFT } from '@stafy/features/settings/components/buttons'
+import { BTN_SOFT } from '@stafy/components/ui/buttons'
 import { DangerCard, SettingsRow, SettingsRows } from '@stafy/features/settings/components/SettingsCard'
 
 export function SecuritySettings() {
