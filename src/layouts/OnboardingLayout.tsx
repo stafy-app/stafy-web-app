@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from '@tanstack/react-router'
 import { FullscreenLoader } from '@stafy/components/layout/FullscreenLoader'
-import { AuthShell } from '@stafy/components/auth/AuthShell'
+import { AuthShell } from '@stafy/features/auth/components/AuthShell'
 import { useAuth } from '@stafy/hooks/useAuth'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'

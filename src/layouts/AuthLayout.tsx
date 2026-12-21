@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from '@tanstack/react-router'
 import logoMark from '@stafy/assets/stafy-icon.png'
 import { FullscreenLoader } from '@stafy/components/layout/FullscreenLoader'
-import { AuthPitch } from '@stafy/components/auth/AuthPitch'
+import { AuthPitch } from '@stafy/features/auth/components/AuthPitch'
 import { SeasonHat } from '@stafy/features/seasonal/components/SeasonHat'
 import { SeasonLayer } from '@stafy/features/seasonal/components/SeasonLayer'
 import { useAuth } from '@stafy/hooks/useAuth'

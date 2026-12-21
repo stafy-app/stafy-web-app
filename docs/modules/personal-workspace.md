@@ -112,7 +112,7 @@ The three self-service rates writes (`POST .../activities`, `PATCH .../hourly-ra
 
 **Employees share the manager's personal pages rather than getting a parallel set.** The `/me/*` routes and their hooks are role-agnostic; role variations are small conditionals at the call site (the rates page hides its actions column and add form once `is_own_company` is `false`, the entry dialog only offers a rates link to `is_own_company`). This keeps one implementation with no fork to drift — the price is that every new affordance on these pages needs an explicit role decision, not a default-allow.
 
-**The month figures and the trend are shared with the employee page.** `MonthKpiCards`, `MonthlyTrendCard` and `trendRows` live under `src/components/kpi/` and `src/utils/`, used by both the manager's employee page and the personal history; each caller supplies its own data hooks and navigation.
+**The month figures and the trend are shared with the employee page.** `MonthKpiCards`, `MonthlyTrendCard` and `trendRows` live under `src/features/time-tracking/`, used by both the manager's employee page and the personal history; each caller supplies its own data hooks and navigation.
 
 **The bonus shows only where the manager works.** The personal shell never edits a bonus (it has no bonus card; the granted bonus is part of the month's gross in the reports and the manager's views). On the backend, setting or clearing one's *own* bonus is accepted only from the owner; a non-owner manager targeting their own row gets a 404 `not_found`.
 

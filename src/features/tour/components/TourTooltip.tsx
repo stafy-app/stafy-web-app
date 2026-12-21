@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import type { TooltipRenderProps } from 'react-joyride'
-import { useActivities } from '@stafy/hooks/useActivities'
+import { useActivities } from '@stafy/features/company-settings/hooks/useActivities'
 import { ICONS } from '@stafy/lib/icons'
 import { pauseTour } from '../tourStore'
 

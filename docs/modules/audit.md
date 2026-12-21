@@ -6,7 +6,7 @@ Company audit log page (`/audit`, sidebar item between Rapoarte and Setări; on 
 
 **In scope:** listing sensitive company actions (rates, bonuses, entry corrections/deletions/restores, invitations, suspend/reactivate, company and activity changes), newest first; search by person or details with highlighted matches; action filter; from/to dates; count; "Resetează".
 
-**Out of scope:** person picker (the search box covers it); platform-admin cross-company view (that is `/admin/audit`, `components/admin/AdminAuditSection.tsx`); backend text search.
+**Out of scope:** person picker (the search box covers it); platform-admin cross-company view (that is `/admin/audit`, `features/admin/components/AdminAuditSection.tsx`); backend text search.
 
 ---
 
@@ -38,7 +38,7 @@ N/A — read-only.
 
 ## Derived / Aggregated Data
 
-- Action label and details line: `ACTION_LABELS` / `formatAuditDetail` (`src/utils/auditLogFormat.ts`).
+- Action label and details line: `ACTION_LABELS` / `formatAuditDetail` (`src/features/audit/auditLogFormat.ts`).
 - Search: accent- and case-insensitive (`features/audit/fold.ts`) over actor, target, action label and details of the loaded rows only; `Highlight` marks the first match.
 
 ---

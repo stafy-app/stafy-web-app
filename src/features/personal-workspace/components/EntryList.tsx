@@ -2,10 +2,10 @@ import { RateOverrideTag } from '@stafy/components/ui/RateOverrideTag'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useMemo } from 'react'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
-import { useDeleteTimeEntry } from '@stafy/hooks/useMyTime'
+import { useDeleteTimeEntry } from '@stafy/features/time-tracking/hooks/useMyTime'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { fmtH, fmtRon } from '@stafy/utils/format'
-import { hoursOf } from '@stafy/utils/timeEntries'
+import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
 
 interface EntryListProps {
   entries: TimeEntryOut[]

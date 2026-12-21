@@ -1,7 +1,7 @@
-import { useEmployeeTimeEntries } from '@stafy/hooks/useEmployeeTimeEntries'
+import { useEmployeeTimeEntries } from '@stafy/features/time-tracking/hooks/useEmployeeTimeEntries'
 import { useProfile } from '@stafy/hooks/useProfile'
 import { getCurrentPeriod } from '@stafy/utils/period'
-import { hoursOf } from '@stafy/utils/timeEntries'
+import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
 
 /** Hours clocked today (from the month's entries query shared with Acasă); `ready` once that query has data. */
 export function useTodayHours(enabled = true): { hours: number; ready: boolean } {

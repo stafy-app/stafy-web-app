@@ -72,8 +72,8 @@ N/A - `state`, `dismissible` and `dismissed_count` arrive computed from the back
 
 | Where | Component |
 |---|---|
-| Company shell and personal shell, over the whole page | `AnnouncementModal` (`src/components/layout/`), wrapping the shared `AnnouncementCard` (`src/components/shared/`) |
-| Login page, above the form | `LoginAnnouncements` (`src/components/auth/`) |
+| Company shell and personal shell, over the whole page | `AnnouncementModal` (`src/features/announcements/components/`), wrapping `AnnouncementCard` (same folder) |
+| Login page, above the form | `LoginAnnouncements` (`src/features/announcements/components/`) |
 | `/admin/announcements` (console nav item) | `AdminAnnouncementsPage` -> `AdminAnnouncementsSection` |
 
 The create/edit form opens in a wide `AdminModal` with two columns. Left: one surface with the sections Conținut, Setări (Tip, Severitate and Stare as segmented controls), Afișare, Buton and Programare. Right (from `lg` up, sticky): "Previzualizare" with a segmented "În aplicație" / "Pe login" switch. "În aplicație" is the same `AnnouncementCard` users see, rendered inert (`preview`) from the unsaved form values (markdown body, button, critical-vs-dismissible footer) on a dimmed backdrop like the real modal. "Pe login" is `LoginAnnouncementAlert` (exported by `LoginAnnouncements.tsx`, the same alert the login page renders), with a hint when "Arată și pe pagina de autentificare" is off. Actions are pinned in the modal footer. A row opens the editor on click; Publică or Retrage stays on the row, Editează and Șterge (with an inline confirmation) sit in the row's overflow menu from the new-announcement button or a row's edit action; the delete
@@ -91,7 +91,7 @@ confirmation is inline.
 - A what's-new announcement uses a sparkle icon and the brand accent instead of the severity colors. The
   optional call-to-action is a primary button before the dismiss button (which turns ghost); an app-relative
   link opens in the same tab, an https link in a new one.
-- The description is rendered by `AnnouncementMarkdown` (`src/components/shared/`): paragraphs, bold, italic,
+- The description is rendered by `AnnouncementMarkdown` (`src/features/announcements/components/`): paragraphs, bold, italic,
   lists and links only, never raw HTML, other elements reduced to their text. The title is plain text. The form
   shows character counters for the 100 and 1000 limits, blocks an end earlier than the start, and blocks a button
   with only a label or only a link, or a link not starting with https:// or /.

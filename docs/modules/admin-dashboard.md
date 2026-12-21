@@ -111,7 +111,7 @@ is the entry/timer subset. Platform admins and deleted users are never counted. 
 
 Navigation is the console sidebar (`AdminSidebar`); the only modals are `AdminModal` (the company
 detail and plan, and the announcement form), closed with the X, the backdrop or Escape. The admin components live
-in `src/components/admin/`; the shared account/audit sections stay in `src/components/settings/`.
+in `src/features/admin/components/` (with `SecuritySection`).
 
 ---
 

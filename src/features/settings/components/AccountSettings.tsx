@@ -5,15 +5,15 @@ import { ICONS } from '@stafy/lib/icons'
 import { showToast } from '@stafy/lib/toast'
 import { useAuth } from '@stafy/hooks/useAuth'
 import { useProfile } from '@stafy/hooks/useProfile'
-import { useUpdateAccount } from '@stafy/hooks/useAccountSettings'
+import { useUpdateAccount } from '@stafy/features/settings/hooks/useAccountSettings'
 import { isCompanyManager } from '@stafy/utils/companyRole'
-import { BTN_GHOST, BTN_PRIMARY, BTN_SOFT } from '@stafy/features/settings/components/buttons'
+import { BTN_GHOST, BTN_PRIMARY, BTN_SOFT } from '@stafy/components/ui/buttons'
 import { Field, INPUT } from '@stafy/components/ui/Field'
 import { SettingsCard, SettingsRow, SettingsRows } from '@stafy/features/settings/components/SettingsCard'
 import { ThemeTiles } from '@stafy/features/settings/components/ThemeTiles'
 import { useInstall } from '@stafy/features/pwa-install/installEnv'
 import { useOpenInstallSheet } from '@stafy/features/pwa-install/hooks/useOpenInstallSheet'
-import { EffectsSetting } from '@stafy/features/seasonal/components/EffectsSetting'
+import { EffectsSetting } from '@stafy/features/settings/components/EffectsSetting'
 
 /** `personal`: shown from the personal shell, so the Spațiu row leads to the company instead. */
 export function AccountSettings({ personal = false }: { personal?: boolean }) {

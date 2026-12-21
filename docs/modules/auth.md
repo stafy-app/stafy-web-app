@@ -104,7 +104,7 @@ vs. `stafy-mobile`).
 ## User Flows
 
 ### Flow 1: Register
-1. `/register` → `RegisterPage.tsx`, two client-side steps on one route: (1) email, password (strength bar) and the required, unticked `LegalConsentCheckbox` (accept the Terms + read the Privacy notice, both linking to stafy.ro, `src/utils/legalLinks.ts`), "Continuă"; (2) first name, last name, "Creează contul" — the Firebase + backend account is created only at that last submit, so nothing exists after step 1. No role choice is presented. `?email=` (the invitation email's "Creează-ți contul" button, validated by `registerRoute`'s `validateSearch`) pre-fills the email field, still editable. `CompleteRegistrationPage` carries the same checkbox.
+1. `/register` → `RegisterPage.tsx`, two client-side steps on one route: (1) email, password (strength bar) and the required, unticked `LegalConsentCheckbox` (accept the Terms + read the Privacy notice, both linking to stafy.ro, `src/features/auth/legalLinks.ts`), "Continuă"; (2) first name, last name, "Creează contul" — the Firebase + backend account is created only at that last submit, so nothing exists after step 1. No role choice is presented. `?email=` (the invitation email's "Creează-ți contul" button, validated by `registerRoute`'s `validateSearch`) pre-fills the email field, still editable. `CompleteRegistrationPage` carries the same checkbox.
 2. `createUserWithEmailAndPassword(auth, email, password)` (`AuthProvider.tsx`).
 3. `getAuth().registerUser({ first_name, last_name, role, accept_terms: true })` — `role` is always `'owner'`, hardcoded in `RegisterPage`; `accept_terms` is always `true` because the form can't submit without the checkbox.
 4. On success, `AuthProvider` sets `firebaseUser`. The new manager has `onboarding_completed=false`, so `OnboardingLayout`'s gate sends them to `/onboarding` — no navigation logic in `RegisterPage` itself.
@@ -235,7 +235,7 @@ table alongside those layout implementations.
 ## UI / Layout
 
 `LoginPage`, `RegisterPage`, `OnboardingPage`, `CompleteRegistrationPage` share one visual pattern,
-built from `src/components/auth/`:
+built from `src/features/auth/components/`:
 
 - **`AuthLayout`** (login, register, forgot password) — its own frame, not `AuthShell`: one `--color-page`
   canvas with two soft brand glows, logo top-left, © line bottom-left. The form sits in a white

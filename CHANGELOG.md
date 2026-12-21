@@ -4,6 +4,24 @@ All notable changes to the **Stafy Web App** are documented here, newest first.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com); this
 project uses `Added` / `Changed` / `Fixed` / `Removed` from v0.2.0 onward.
 
+## [Unreleased]
+
+### Changed
+
+- **Code organisation (no behaviour change)** - the whole app is now organised
+  by feature under `src/features/`: announcements, subscription,
+  company-settings, auth (with onboarding), admin and the shared
+  `time-tracking` domain (employee hours, rates, monthly figures) join the
+  features already migrated. `src/pages/` keeps only the 404 page and the
+  dev-only tests page.
+- Feature dependency cycles removed: the seasonal admin form moved into the
+  admin console, the "Efecte" setting moved into Settings, and the shared
+  settings-style buttons moved to `components/ui/buttons.ts`.
+
+### Removed
+
+- Unused `useTeam` hook.
+
 ## [0.3.1] - 2026-12-18
 
 ### Added

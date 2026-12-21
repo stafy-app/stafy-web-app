@@ -1,7 +1,7 @@
 import { Link, useRouter } from '@tanstack/react-router'
-import { AuthShell } from '@stafy/components/auth/AuthShell'
-import { AuthCard } from '@stafy/components/auth/AuthCard'
-import { AUTH_SECONDARY, AUTH_SUBMIT } from '@stafy/components/auth/authStyles'
+import { AuthShell } from '@stafy/features/auth/components/AuthShell'
+import { AuthCard } from '@stafy/features/auth/components/AuthCard'
+import { AUTH_SECONDARY, AUTH_SUBMIT } from '@stafy/features/auth/components/authStyles'
 
 // Works signed in or out: no auth hooks, so it renders under the root route without a layout gate.
 export default function NotFoundPage() {
