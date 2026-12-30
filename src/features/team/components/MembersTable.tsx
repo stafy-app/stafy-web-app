@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import type { TeamMemberOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { Avatar } from '@stafy/components/ui/Avatar'
-import { hoursFmt, money0 } from '@stafy/utils/format'
+import { fmtH, money0 } from '@stafy/utils/format'
 import { getFullName } from '@stafy/utils/initials'
 import { SoftTag } from '@stafy/components/ui/SoftTag'
 import { getCompanyRoleLabel } from '@stafy/features/team/roles'
@@ -62,7 +62,7 @@ export function MembersTable({ members, monthLabel }: MembersTableProps) {
                     {zero ? '—' : `${money0.format(parseFloat(member.estimated_gross))} RON`}
                   </span>
                   <span className="mt-0.5 block text-xs text-ink-muted">
-                    {hoursFmt.format(member.total_hours)} h · {monthLabel}
+                    {fmtH(member.total_hours)} · {monthLabel}
                   </span>
                 </span>
                 <ChevronRight aria-hidden="true" className={`size-4 shrink-0 text-ink-muted ${ROW_ARROW}`} />
@@ -116,7 +116,7 @@ export function MembersTable({ members, monthLabel }: MembersTableProps) {
                 </td>
                 <td className={`${TD} tabular-nums text-ink-muted`}>{dateFormatter.format(new Date(member.joined_at))}</td>
                 <td className={`${TD} text-right font-semibold tabular-nums ${zero ? 'text-ink-muted' : ''}`}>
-                  {zero ? '—' : `${hoursFmt.format(member.total_hours)} h`}
+                  {zero ? '—' : fmtH(member.total_hours)}
                 </td>
                 <td className={`${TD} text-right font-semibold tabular-nums ${zero ? 'text-ink-muted' : ''}`}>
                   {zero ? '—' : `${money0.format(parseFloat(member.estimated_gross))} RON`}

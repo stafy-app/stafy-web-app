@@ -5,7 +5,7 @@ import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { useDeleteTimeEntry } from '@stafy/features/time-tracking/hooks/useMyTime'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { fmtH, fmtRon } from '@stafy/utils/format'
-import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
+import { hoursOf, payOf } from '@stafy/features/time-tracking/timeEntries'
 
 interface EntryListProps {
   entries: TimeEntryOut[]
@@ -21,7 +21,7 @@ const dayKey = (e: TimeEntryOut) => {
   const d = new Date(e.time_start)
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 }
-const pay = (e: TimeEntryOut) => hoursOf(e) * parseFloat(e.rate_applied)
+const pay = (e: TimeEntryOut) => payOf(hoursOf(e), parseFloat(e.rate_applied))
 
 /** The month's entries, newest day first, each day with its total; a row opens the entry's detail. */
 export function EntryList({ entries, onOpen, onEdit }: EntryListProps) {

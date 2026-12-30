@@ -88,3 +88,7 @@ All visible text is Romanian, short, and addressed to the reader as „tu” (se
 ## Money amounts are gross
 
 Every amount in the app is gross (brut): rates, subtotals, bonuses, totals, report PDF, CSV exports. Labels say so explicitly ("Total de plată (brut)", "Tarif brut (RON/h)", "Sumă brută"), and the Dashboard, Reports and rates page subtitles repeat it. New money labels must carry "brut" too.
+
+## Durations
+
+Every duration (screens, CSV, PDF) is written as "1h 20m" with `fmtH` (`utils/format.ts`), never as decimal hours. Chart axis ticks may stay whole hours ("8h").

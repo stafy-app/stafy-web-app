@@ -5,6 +5,10 @@ export interface Span {
 
 export const hoursOf = (e: Span) => (new Date(e.time_end).getTime() - new Date(e.time_start).getTime()) / 3_600_000
 
+/** One entry's pay rounded to 2 decimals like the backend (`entry_gross`), so sums match the report.
+ *  Integer bani x ms keeps a half-ban tie exact. */
+export const payOf = (hours: number, rate: number) => Math.round((Math.round(rate * 100) * Math.round(hours * 3_600_000)) / 3_600_000) / 100
+
 /** Browser-local day of month of an entry's start. */
 export const dayOf = (e: Span) => new Date(e.time_start).getDate()
 
@@ -22,7 +26,7 @@ export function dailyTotals(entries: PricedEntry[], daysTotal: number) {
   let hours = 0
   for (const e of entries) {
     const h = hoursOf(e)
-    const g = h * parseFloat(e.rate_applied)
+    const g = payOf(h, parseFloat(e.rate_applied))
     const day = dayOf(e) - 1
     hoursByDay[day] += h
     grossByDay[day] += g

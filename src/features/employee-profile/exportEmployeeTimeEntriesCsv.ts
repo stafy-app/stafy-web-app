@@ -1,6 +1,8 @@
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { showToast } from '@stafy/lib/toast'
 import { MONTHS_RO } from '@stafy/utils/period'
+import { payOf } from '@stafy/features/time-tracking/timeEntries'
+import { fmtH } from '@stafy/utils/format'
 
 const dateFormatter = new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' })
 const timeFormatter = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' })
@@ -16,7 +18,7 @@ export function exportEmployeeTimeEntriesCsv(
   year: number,
   month: number,
 ) {
-  const header = ['dată', 'interval orar', 'activitate', 'durată (h)', 'tarif brut (RON/h)', 'sumă brută (RON)']
+  const header = ['dată', 'interval orar', 'activitate', 'durată', 'tarif brut (RON/h)', 'sumă brută (RON)']
   const rows = entries.map((entry) => {
     const start = new Date(entry.time_start)
     const end = new Date(entry.time_end)
@@ -27,9 +29,9 @@ export function exportEmployeeTimeEntriesCsv(
       dateFormatter.format(start),
       `${timeFormatter.format(start)}–${timeFormatter.format(end)}`,
       entry.activity.activity_name,
-      hours.toFixed(1),
+      fmtH(hours),
       amountFormatter.format(rate),
-      amountFormatter.format(hours * rate),
+      amountFormatter.format(payOf(hours, rate)),
     ]
   })
 

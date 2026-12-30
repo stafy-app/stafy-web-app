@@ -20,6 +20,7 @@ import { EmployeePicker } from '@stafy/features/reports/components/EmployeePicke
 import { ReportDocument } from '@stafy/features/reports/components/ReportDocument'
 import { CARD } from '@stafy/components/ui/Card'
 import { getFullName } from '@stafy/utils/initials'
+import { fmtH } from '@stafy/utils/format'
 
 const SECTION = 'border-t border-line-soft px-4 py-3.5 first:border-t-0'
 const TITLE = 'mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-ink-muted'
@@ -182,7 +183,7 @@ export default function ReportsPage() {
                 <>
                   <div className="text-[15px] font-semibold text-ink">{getFullName(report.employee)}</div>
                   <div className="mt-1 text-[13px] tabular-nums text-ink-soft">
-                    {report.total_hours.toFixed(1)} h · {report.total_pay} RON brut
+                    {fmtH(report.total_hours)} · {report.total_pay} RON brut
                   </div>
                 </>
               ) : (

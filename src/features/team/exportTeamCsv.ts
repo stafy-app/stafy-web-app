@@ -2,6 +2,7 @@ import type { TeamMemberOut } from '@stafy/api/generated/endpoints/index.schemas
 import { showToast } from '@stafy/lib/toast'
 import { MONTHS_RO } from '@stafy/utils/period'
 import { getCompanyRoleLabel } from '@stafy/features/team/roles'
+import { fmtH } from '@stafy/utils/format'
 
 const gross = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 })
 
@@ -17,8 +18,8 @@ export function exportTeamCsv(members: TeamMemberOut[], year: number, month: num
     getCompanyRoleLabel(member.user.role),
     member.joined_at.slice(0, 10),
     member.user.is_active ? 'Activ' : 'Inactiv',
-    member.total_hours.toFixed(1),
-    member.delta_vs_previous_month.toFixed(1),
+    fmtH(member.total_hours),
+    fmtH(member.delta_vs_previous_month),
     gross.format(parseFloat(member.estimated_gross)),
     member.rate_activities.join('; '),
     member.activities.join('; '),

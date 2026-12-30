@@ -6,7 +6,7 @@ import { Avatar } from '@stafy/components/ui/Avatar'
 import { DeltaTag } from '@stafy/components/ui/DeltaTag'
 import { useCountUp } from '@stafy/hooks/useCountUp'
 import { getActivityColor } from '@stafy/utils/activityColor'
-import { fmtH, hoursFmt, money0 } from '@stafy/utils/format'
+import { fmtH, money0 } from '@stafy/utils/format'
 import { dayLabel } from '@stafy/utils/period'
 import { payCurve, payScrub, type PayCurve } from '@stafy/components/kpi/payCurve'
 
@@ -15,17 +15,17 @@ export interface Scrub {
   value: number
   caption: string
   unit?: string
-  decimals?: number
+  format?: (n: number) => string
 }
 
-const num = (n: number, decimals = 0) => n.toLocaleString('ro-RO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+const num = (n: number) => money0.format(n)
 
 interface KpiShellProps {
   label: string
   /** Hero figure: a number counts up to its value, a string (e.g. "—") shows as is. */
   value: number | string
   unit?: string
-  decimals?: number
+  format?: (n: number) => string
   /** Next to the figure, hidden while scrubbing. */
   delta?: ReactNode
   /** Footnote under the chart; replaced by the scrub caption while scrubbing. */
@@ -39,9 +39,9 @@ interface KpiShellProps {
 }
 
 /** One key-figure card: label, big figure, mini chart, footnote. Soft light follows the cursor; clickable ones lift. */
-export function KpiShell({ label, value, unit, decimals = 0, delta, foot, scrub, children, onClick, accent }: KpiShellProps) {
+export function KpiShell({ label, value, unit, format = num, delta, foot, scrub, children, onClick, accent }: KpiShellProps) {
   const counted = useCountUp(typeof value === 'number' ? value : 0, 600)
-  const shown = scrub ? num(scrub.value, scrub.decimals ?? decimals) : typeof value === 'number' ? num(counted, decimals) : value
+  const shown = scrub ? (scrub.format ?? num)(scrub.value) : typeof value === 'number' ? format(counted) : value
   const Tag: ElementType = onClick ? 'button' : 'div'
   const spot = (e: PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -244,14 +244,13 @@ interface HoursKpiProps extends MonthProps {
 export function HoursKpi({ hours, daily, delta = 0, foot, year, month, onClick }: HoursKpiProps) {
   const [hi, setHi] = useState<number | null>(null)
   const max = Math.max(...daily, 1)
-  const scrub: Scrub | null = hi === null ? null : { value: daily[hi], unit: 'h', decimals: 1, caption: `${dayLabel(year, month, hi + 1)}${daily[hi] ? '' : ' · fără pontaje'}` }
+  const scrub: Scrub | null = hi === null ? null : { value: daily[hi], format: fmtH, caption: `${dayLabel(year, month, hi + 1)}${daily[hi] ? '' : ' · fără pontaje'}` }
   return (
     <KpiShell
       label="Ore lucrate"
       value={hours}
-      unit="h"
-      decimals={1}
-      delta={delta !== 0 && <DeltaTag up={delta > 0} title="Față de luna precedentă">{hoursFmt.format(Math.abs(delta))}h</DeltaTag>}
+      format={fmtH}
+      delta={delta !== 0 && <DeltaTag up={delta > 0} title="Față de luna precedentă">{fmtH(Math.abs(delta))}</DeltaTag>}
       scrub={scrub}
       foot={foot}
       onClick={onClick}
@@ -325,7 +324,7 @@ export function DaysKpi({ daily, today, year, month, foot, onClick }: DaysKpiPro
   const worked = daily.filter((h) => h > 0).length
   const max = Math.max(...daily, 1)
   const scrub: Scrub | null =
-    hi === null ? null : { value: daily[hi], unit: 'h', decimals: 1, caption: `${dayLabel(year, month, hi + 1)}${daily[hi] ? '' : hi >= today ? ' · încă n-a venit' : ' · n-a lucrat'}` }
+    hi === null ? null : { value: daily[hi], format: fmtH, caption: `${dayLabel(year, month, hi + 1)}${daily[hi] ? '' : hi >= today ? ' · încă n-a venit' : ' · n-a lucrat'}` }
   return (
     <KpiShell label="Zile lucrate" value={worked} scrub={scrub} foot={foot} onClick={onClick}>
       <span className="flex flex-wrap gap-[3px]" onClick={(e) => e.stopPropagation()} onPointerLeave={() => setHi(null)} aria-hidden="true">
@@ -358,7 +357,7 @@ const MAX_AVATARS = 6
 export function PeopleKpi({ people, count, foot, onClick }: PeopleKpiProps) {
   const [hi, setHi] = useState<number | null>(null)
   const p = people.find((x) => x.id === hi)
-  const scrub: Scrub | null = p ? { value: p.hours, unit: 'h', decimals: 1, caption: p.hours ? p.name : `${p.name} · nu a pontat` } : null
+  const scrub: Scrub | null = p ? { value: p.hours, format: fmtH, caption: p.hours ? p.name : `${p.name} · nu a pontat` } : null
   return (
     <KpiShell label="Angajați" value={count} scrub={scrub} foot={foot} onClick={onClick}>
       <span className="group/ppl flex items-center" onPointerLeave={() => setHi(null)}>

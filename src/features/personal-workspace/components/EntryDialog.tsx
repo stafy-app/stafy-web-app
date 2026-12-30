@@ -11,6 +11,7 @@ import { useCreateTimeEntry, useUpdateTimeEntry } from '@stafy/features/time-tra
 import { useProfile } from '@stafy/hooks/useProfile'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { getCurrentPeriod } from '@stafy/utils/period'
+import { payOf } from '@stafy/features/time-tracking/timeEntries'
 
 interface EntryDialogProps {
   open: boolean
@@ -95,7 +96,9 @@ export function EntryDialog({ open, onClose, entry }: EntryDialogProps) {
     }
   }
 
-  const chosen = rates.find((r) => String(r.activity_id) === activityId)
+  // Opened before the rates arrived (link, reload): nothing was picked yet, so take the first.
+  const selectedId = activityId || String(rates[0]?.activity_id ?? '')
+  const chosen = rates.find((r) => String(r.activity_id) === selectedId)
   const rate = entry ? parseFloat(entry.rate_applied) : parseFloat(chosen?.hourly_rate_gross ?? '0')
   // The server prices a new entry with the rate in force at its start; before the current rate began that is an older one.
   const earlier = !entry && !!chosen?.valid_since && new Date(`${date}T${start}`) < new Date(chosen.valid_since)
@@ -105,7 +108,7 @@ export function EntryDialog({ open, onClose, entry }: EntryDialogProps) {
   // The server refuses an end more than a week ahead; say it before submit.
   const future = hours > 0 && !!date && new Date(iso(date, end, overnight)).getTime() > new Date().getTime() + 7 * 86_400_000
   const ok = hours > 0 && !future
-  const valid = (entry || activityId) && date && ok
+  const valid = (entry || selectedId) && date && ok
   const busy = create.isPending || update.isPending
 
   const submit = () => {
@@ -114,7 +117,7 @@ export function EntryDialog({ open, onClose, entry }: EntryDialogProps) {
     if (entry) {
       update.mutate({ entryId: entry.id, data: { time_start: iso(date, start), time_end: iso(date, end, overnight), note: trimmed || null } }, { onSuccess: onClose })
     } else {
-      create.mutate({ time_start: iso(date, start), time_end: iso(date, end, overnight), activity_id: Number(activityId), note: trimmed || null }, { onSuccess: onClose })
+      create.mutate({ time_start: iso(date, start), time_end: iso(date, end, overnight), activity_id: Number(selectedId), note: trimmed || null }, { onSuccess: onClose })
     }
   }
 
@@ -122,7 +125,7 @@ export function EntryDialog({ open, onClose, entry }: EntryDialogProps) {
   const today = dateOf(new Date())
   const latest = dateOf(new Date(new Date().getTime() + 7 * 86_400_000))
   const yesterday = dateOf(new Date(new Date().setDate(new Date().getDate() - 1)))
-  const total = hours * rate
+  const total = payOf(hours, rate)
   return (
     <Sheet
       open={open}
@@ -189,9 +192,9 @@ export function EntryDialog({ open, onClose, entry }: EntryDialogProps) {
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute left-3 size-2 rounded-full"
-                    style={{ background: getActivityColor(Number(activityId)) }}
+                    style={{ background: getActivityColor(Number(selectedId)) }}
                   />
-                  <select id="entry-activity" className={`select pl-7 ${INPUT}`} value={activityId} onChange={(e) => setActivityId(e.target.value)}>
+                  <select id="entry-activity" className={`select pl-7 ${INPUT}`} value={selectedId} onChange={(e) => setActivityId(e.target.value)}>
                     {rates.map((r) => (
                       <option key={r.activity_id} value={r.activity_id}>
                         {r.activity_name} · {r.hourly_rate_gross} RON/h
@@ -278,9 +281,9 @@ export function EntryDialog({ open, onClose, entry }: EntryDialogProps) {
                       key={r.activity_id}
                       type="button"
                       role="radio"
-                      aria-checked={String(r.activity_id) === activityId}
+                      aria-checked={String(r.activity_id) === selectedId}
                       onClick={() => setActivityId(String(r.activity_id))}
-                      className={`${CHIP(String(r.activity_id) === activityId)} gap-1.5`}
+                      className={`${CHIP(String(r.activity_id) === selectedId)} gap-1.5`}
                     >
                       <span aria-hidden className="size-[7px] rounded-full" style={{ background: getActivityColor(r.activity_id) }} />
                       {r.activity_name}

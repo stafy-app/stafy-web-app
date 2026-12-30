@@ -18,7 +18,7 @@ import { getErrorMessage } from '@stafy/services/apiErrors'
 import { fmtH, fmtRon } from '@stafy/utils/format'
 import { getAdjacentPeriod, getCurrentPeriod, monthLabel, type Period } from '@stafy/utils/period'
 import { trendRows } from '@stafy/features/time-tracking/monthlyTrend'
-import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
+import { hoursOf, payOf } from '@stafy/features/time-tracking/timeEntries'
 import { HistorySkeleton } from '@stafy/features/personal-workspace/components/HistorySkeleton'
 import { EntryDetail } from '@stafy/features/personal-workspace/components/EntryDetail'
 import { openEntryEditor } from '@stafy/features/personal-workspace/editEntry'
@@ -125,7 +125,7 @@ function History({ id }: { id: number }) {
                   <strong className="text-ink">{fmtH(shown.reduce((t, e) => t + hoursOf(e), 0))}</strong>
                 </span>
                 <span>
-                  <strong className="text-ink">{fmtRon(shown.reduce((t, e) => t + hoursOf(e) * parseFloat(e.rate_applied), 0))}</strong> brut
+                  <strong className="text-ink">{fmtRon(shown.reduce((t, e) => t + payOf(hoursOf(e), parseFloat(e.rate_applied)), 0))}</strong> brut
                 </span>
               </div>
             )}

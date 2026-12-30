@@ -4,8 +4,10 @@ import type { AuditLogOut } from '@stafy/api/generated/endpoints/index.schemas'
 export const ACTION_LABELS: Record<string, string> = {
   'hourly_rate.created': 'Tarif activat',
   'hourly_rate.updated': 'Tarif modificat',
+  'hourly_rate.deleted': 'Tarif șters',
   'bonus.set': 'Bonus setat',
   'bonus.cleared': 'Bonus șters',
+  'time_entry.created': 'Pontaj adăugat',
   'time_entry.deleted': 'Pontaj șters',
   'time_entry.updated': 'Pontaj corectat',
   'time_entry.restored': 'Pontaj restaurat',
@@ -14,8 +16,11 @@ export const ACTION_LABELS: Record<string, string> = {
   'invitation.revoked': 'Invitație anulată',
   'invitation.accepted': 'Invitație acceptată',
   'invitation.rejected': 'Invitație respinsă',
+  'invitation.restored': 'Invitație restaurată',
   'user.suspended': 'Angajat suspendat',
   'user.reactivated': 'Angajat reactivat',
+  'user.account_updated': 'Nume actualizat',
+  'user.job_title_updated': 'Funcție modificată',
   'company.settings_updated': 'Date companie actualizate',
   'company.onboarded': 'Companie configurată',
   'activity.created': 'Activitate creată',
@@ -66,6 +71,7 @@ export function formatAuditDetail(entry: AuditLogOut): string {
         ? `${new Date(oldStart).toLocaleString('ro-RO')} → ${new Date(newStart).toLocaleString('ro-RO')}`
         : '—'
     }
+    case 'time_entry.created':
     case 'time_entry.restored': {
       const start = field(after, 'time_start')
       const end = field(after, 'time_end')

@@ -4,7 +4,7 @@ import { Segmented } from '@stafy/components/ui/Segmented'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { ChartTip } from '@stafy/components/ui/ChartTip'
 import { CARD, CARD_HEAD, CARD_SUB, CARD_TITLE } from '@stafy/components/ui/Card'
-import { fmtH, hoursFmt } from '@stafy/utils/format'
+import { fmtH } from '@stafy/utils/format'
 import { monthLabel } from '@stafy/utils/period'
 import type { FilledDay } from '@stafy/features/dashboard/utils'
 
@@ -89,7 +89,7 @@ export function HoursByDayCard({ days, year, month, isCurrent, scope = 'toată e
         <div>
           <h2 className={CARD_TITLE}>Ore pe zi · {mode === 'month' ? monthLabel(year, month) : weekRange}</h2>
           <p className={CARD_SUB}>
-            {total ? `${hoursFmt.format(total)}h în ${workedDays} ${workedDays === 1 ? 'zi' : 'zile'}${scope ? `, ${scope}` : ''}` : 'Nicio oră pontată în această perioadă'}
+            {total ? `${fmtH(total)} în ${workedDays} ${workedDays === 1 ? 'zi' : 'zile'}${scope ? `, ${scope}` : ''}` : 'Nicio oră pontată în această perioadă'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -112,7 +112,7 @@ export function HoursByDayCard({ days, year, month, isCurrent, scope = 'toată e
           <div className="relative" style={{ height: HEIGHT }} aria-hidden="true">
             {ticks.map((t) => (
               <span key={t} className="absolute right-0 translate-y-1/2 text-[11px] tabular-nums text-ink-muted" style={{ bottom: `${(t / top) * 100}%` }}>
-                {hoursFmt.format(t)}h
+                {Number.isInteger(t) ? `${t}h` : fmtH(t)}
               </span>
             ))}
           </div>

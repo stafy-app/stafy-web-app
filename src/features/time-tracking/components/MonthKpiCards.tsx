@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { TeamMemberOut, TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { DaysKpi, HoursKpi, PayKpi, RateKpi } from '@stafy/components/kpi/KpiParts'
-import { hoursFmt } from '@stafy/utils/format'
+import { fmtH } from '@stafy/utils/format'
 import { daysInMonth, getCurrentPeriod, weekdaysIn } from '@stafy/utils/period'
 import { dailyTotals } from '@stafy/features/time-tracking/timeEntries'
 
@@ -38,7 +38,7 @@ export function MonthKpiCards({ summary, entries, ratesCount, year, month, onOpe
         year={year}
         month={month}
         delta={summary.delta_vs_previous_month}
-        foot={worked ? `în medie ${hoursFmt.format(derived.hours / worked)}h pe zi lucrată` : 'Nicio oră pontată'}
+        foot={worked ? `în medie ${fmtH(derived.hours / worked)} pe zi lucrată` : 'Nicio oră pontată'}
         onClick={() => onOpen('entries')}
       />
       <DaysKpi

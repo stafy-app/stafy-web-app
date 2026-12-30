@@ -2,7 +2,7 @@ import { RateOverrideTag } from '@stafy/components/ui/RateOverrideTag'
 import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { fmtH, fmtRon } from '@stafy/utils/format'
-import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
+import { hoursOf, payOf } from '@stafy/features/time-tracking/timeEntries'
 import { TD, TH } from '@stafy/components/ui/rows'
 
 interface RecentEntriesProps {
@@ -17,7 +17,7 @@ const time = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digi
 export function RecentEntries({ entries, limit = 8 }: RecentEntriesProps) {
   const rows = [...entries].sort((a, b) => b.time_start.localeCompare(a.time_start)).slice(0, limit)
   const range = (e: TimeEntryOut) => `${time.format(new Date(e.time_start))}–${time.format(new Date(e.time_end))}`
-  const pay = (e: TimeEntryOut) => fmtRon(hoursOf(e) * parseFloat(e.rate_applied))
+  const pay = (e: TimeEntryOut) => fmtRon(payOf(hoursOf(e), parseFloat(e.rate_applied)))
   return (
     <>
       <ul className="m-0 list-none p-0 md:hidden">

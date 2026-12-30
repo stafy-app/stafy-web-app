@@ -6,7 +6,7 @@ import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { getErrorMessage } from '@stafy/services/apiErrors'
 import { useEmployeeMonthlyHistory } from '@stafy/features/time-tracking/hooks/useEmployeeMonthlyHistory'
 import { monthLabel, type Period } from '@stafy/utils/period'
-import { hoursFmt, money0 } from '@stafy/utils/format'
+import { fmtH, money0 } from '@stafy/utils/format'
 import { trendRows } from '@stafy/features/time-tracking/monthlyTrend'
 import { CARD } from '@stafy/components/ui/Card'
 import { TD, TH } from '@stafy/components/ui/rows'
@@ -46,8 +46,8 @@ export function HistoryTab({ employeeId, onOpenMonth }: HistoryTabProps) {
               <tr key={`${r.year}-${r.month}`} onClick={() => onOpenMonth({ year: r.year, month: r.month })} className="row-hover border-b border-line-soft last:border-0">
                 <td className={`${TD} font-semibold`}>{monthLabel(r.year, r.month)}</td>
                 <td className={`${TD} text-right`}>{r.days_worked}</td>
-                <td className={`${TD} text-right`}>{hoursFmt.format(r.total_hours)}h</td>
-                <td className={`${TD} text-right text-ink-muted`}>{r.avg ? `${hoursFmt.format(r.avg)} RON/h` : '—'}</td>
+                <td className={`${TD} text-right`}>{fmtH(r.total_hours)}</td>
+                <td className={`${TD} text-right text-ink-muted`}>{r.avg ? `${money0.format(r.avg)} RON/h` : '—'}</td>
                 <td className={`${TD} text-right font-semibold`}>{money0.format(r.gross)} RON</td>
               </tr>
             ))}

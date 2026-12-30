@@ -6,7 +6,7 @@ import { Sheet } from '@stafy/components/ui/Sheet'
 import { useDeleteTimeEntry } from '@stafy/features/time-tracking/hooks/useMyTime'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { fmtH, fmtRon, money2 } from '@stafy/utils/format'
-import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
+import { hoursOf, payOf } from '@stafy/features/time-tracking/timeEntries'
 
 interface EntryDetailProps {
   entry: TimeEntryOut | null
@@ -86,7 +86,7 @@ export function EntryDetail({ entry, onClose, onEdit }: EntryDetailProps) {
             </span>
           </Row>
           <Row label="Sumă brută">
-            <strong>{fmtRon(hoursOf(e) * parseFloat(e.rate_applied))}</strong>
+            <strong>{fmtRon(payOf(hoursOf(e), parseFloat(e.rate_applied)))}</strong>
           </Row>
           {e.note && <Row label="Notă">{e.note}</Row>}
           {e.edited_by_name && <Row label="Corectat de">{e.edited_by_name}</Row>}

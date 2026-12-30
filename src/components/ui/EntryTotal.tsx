@@ -1,4 +1,4 @@
-import { money2 } from '@stafy/utils/format'
+import { fmtH, money2 } from '@stafy/utils/format'
 
 interface EntryTotalProps {
   /** False when the interval is not valid: `problem` is shown in its place. */
@@ -15,12 +15,8 @@ interface EntryTotalProps {
   before?: number
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
-
 /** The pay estimate of an entry dialog: the amount in large type, duration and rate beside it. */
 export function EntryTotal({ ok, problem, total, hours, rate, overnight, earlier, before }: EntryTotalProps) {
-  const hh = Math.floor(hours)
-  const mm = Math.round((hours - hh) * 60)
   const changed = before !== undefined && Math.abs(before - total) >= 0.005
   return (
     <div aria-live="polite" className={`col-span-full rounded-2xl px-4 py-4 ${ok ? 'bg-primary-soft' : 'bg-error/10 text-sm text-error'}`}>
@@ -49,7 +45,7 @@ export function EntryTotal({ ok, problem, total, hours, rate, overnight, earlier
             <div className="flex justify-end gap-2">
               <dt>Durată</dt>
               <dd className="m-0 font-semibold text-ink">
-                {hh}h {pad(mm)}m{overnight && ' (+1 zi)'}
+                {fmtH(hours)}{overnight && ' (+1 zi)'}
               </dd>
             </div>
             {!earlier && rate !== undefined && (
