@@ -110,8 +110,8 @@ export function TeamCard({ members, breakdown, monthLabel }: TeamCardProps) {
                   )}
                 </td>
                 <td className={`${TD} text-right font-semibold tabular-nums`}>{zero ? dash : fmtH(hours)}</td>
-                <td className={`${TD} text-right tabular-nums text-ink-muted`}>{zero ? dash : `${Math.round(gross / hours)} RON/h`}</td>
-                <td className={`${TD} text-right font-semibold tabular-nums`}>{zero ? dash : fmtRon(gross)}</td>
+                <td className={`${TD} whitespace-nowrap text-right tabular-nums text-ink-muted`}>{zero ? dash : `${Math.round(gross / hours)} RON/h`}</td>
+                <td className={`${TD} whitespace-nowrap text-right font-semibold tabular-nums`}>{zero ? dash : fmtRon(gross)}</td>
                 <td className="pl-2 pr-3 text-ink-muted">
                   <ChevronRight aria-hidden="true" className={`hover-reveal size-4 group-hover:opacity-100 group-focus-visible:opacity-100 ${ROW_ARROW}`} />
                 </td>

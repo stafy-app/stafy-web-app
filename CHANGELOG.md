@@ -4,7 +4,28 @@ All notable changes to the **Stafy Web App** are documented here, newest first.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com); this
 project uses `Added` / `Changed` / `Fixed` / `Removed` from v0.2.0 onward.
 
-## [Unreleased]
+## [0.3.3] - 2026-12-30
+
+### Changed
+
+- **Durations** are shown in hours and minutes ("1h 20m") everywhere, including
+  the PDF report and the CSV exports.
+
+### Fixed
+
+- The amount of each entry is rounded the same way as on the server, so lists,
+  totals and reports agree.
+- "Pontaj nou" can be saved when opened from a direct link or after a refresh.
+- Adding an entry for a day when the person was not in the company explains why
+  it is refused.
+- The audit log names more actions in Romanian, such as an added entry and a
+  deleted rate.
+
+### Added
+
+- Tests for entry pay and duration formatting (`pnpm test`).
+
+## [0.3.2] - 2026-12-21
 
 ### Changed
 

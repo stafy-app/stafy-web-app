@@ -4,7 +4,7 @@ import type { TimeEntryOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { useOpenEntryDialog } from '@stafy/features/personal-workspace/hooks/useOpenEntryDialog'
 import { useCreateTimeEntry } from '@stafy/features/time-tracking/hooks/useMyTime'
 import { fmtH, fmtRon } from '@stafy/utils/format'
-import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
+import { hoursOf, payOf } from '@stafy/features/time-tracking/timeEntries'
 
 interface TodayBannerProps {
   /** Newest entry of the user, from this or the previous month; undefined when there is none. */
@@ -40,7 +40,7 @@ export function TodayBanner({ last, rates, hasToday }: TodayBannerProps) {
       <span className="min-w-0 flex-1 basis-60 text-[13px] text-ink">
         <strong>Azi n-ai pontat încă.</strong>{' '}
         <span className="text-ink-soft">
-          Repeți ultimul pontaj — {last.activity.activity_name} · {time.format(start)}–{time.format(end)} · {fmtH(h)} · {fmtRon(h * rate)}?
+          Repeți ultimul pontaj — {last.activity.activity_name} · {time.format(start)}–{time.format(end)} · {fmtH(h)} · {fmtRon(payOf(h, rate))}?
         </span>
       </span>
       <button type="button" className="btn btn-ghost btn-xs h-7 rounded-lg" onClick={openEntry}>

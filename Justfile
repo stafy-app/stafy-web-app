@@ -12,6 +12,10 @@ dev:
 build:
     pnpm build
 
+# Unit tests (pay rounding)
+test:
+    pnpm test
+
 # Lint with eslint
 lint:
     pnpm lint

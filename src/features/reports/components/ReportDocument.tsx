@@ -9,6 +9,8 @@ import interLatinExtBold from '@stafy/assets/fonts/inter-latin-ext-700-normal.wo
 import interLatinExtItalic from '@stafy/assets/fonts/inter-latin-ext-400-italic.woff?url'
 import interLatinExtBoldItalic from '@stafy/assets/fonts/inter-latin-ext-700-italic.woff?url'
 import { getFullName } from '@stafy/utils/initials'
+import { fmtH } from '@stafy/utils/format'
+import { payOf } from '@stafy/features/time-tracking/timeEntries'
 
 // react-pdf's built-in base-14 fonts (Helvetica, Courier) use WinAnsi encoding, which has no
 // Romanian diacritics (ă, â, î, ș, ț) at all — they silently drop from the rendered PDF.
@@ -289,7 +291,7 @@ export function ReportDocument({ report, includeTimeEntries, timeEntries }: Repo
     const end = new Date(entry.time_end)
     const hours = (end.getTime() - start.getTime()) / 3_600_000
     const rate = parseFloat(entry.rate_applied)
-    return { entry, start, end, hours, rate, amount: hours * rate }
+    return { entry, start, end, hours, rate, amount: payOf(hours, rate) }
   })
   const timeEntriesTotalHours = timeEntryRows.reduce((sum, row) => sum + row.hours, 0)
   const timeEntriesTotalAmount = timeEntryRows.reduce((sum, row) => sum + row.amount, 0)
@@ -353,7 +355,7 @@ export function ReportDocument({ report, includeTimeEntries, timeEntries }: Repo
         <View style={styles.summaryBox}>
           <View style={styles.summaryCol}>
             <Text style={styles.label}>Total ore</Text>
-            <Text style={styles.summaryValue}>{report.total_hours.toFixed(2)}h</Text>
+            <Text style={styles.summaryValue}>{fmtH(report.total_hours)}</Text>
           </View>
           <View style={styles.summaryCol}>
             <Text style={styles.label}>Total de plată (brut)</Text>
@@ -377,7 +379,7 @@ export function ReportDocument({ report, includeTimeEntries, timeEntries }: Repo
           {report.activity_groups.map((group, i) => (
             <View key={`${group.activity_id}-${group.rate_applied}-${i}`} style={styles.tableRow} wrap={false}>
               <Text style={styles.colActivity}>{group.activity_name}</Text>
-              <Text style={[styles.colHours, styles.mono]}>{group.hours.toFixed(2)}h</Text>
+              <Text style={[styles.colHours, styles.mono]}>{fmtH(group.hours)}</Text>
               <Text style={[styles.colRate, styles.mono]}>{ron.format(parseFloat(group.rate_applied))} RON</Text>
               <Text style={[styles.colTotal, styles.mono]}>{ron.format(parseFloat(group.subtotal))} RON</Text>
             </View>
@@ -416,7 +418,7 @@ export function ReportDocument({ report, includeTimeEntries, timeEntries }: Repo
                   {timeFormat.format(start)}–{timeFormat.format(end)}
                 </Text>
                 <Text style={styles.attColActivity}>{entry.activity.activity_name}</Text>
-                <Text style={[styles.attColDuration, styles.mono]}>{hours.toFixed(2)}h</Text>
+                <Text style={[styles.attColDuration, styles.mono]}>{fmtH(hours)}</Text>
                 <Text style={[styles.attColRate, styles.mono]}>{ron.format(rate)} RON</Text>
                 <Text style={[styles.attColAmount, styles.mono]}>{ron.format(amount)} RON</Text>
               </View>
@@ -425,7 +427,7 @@ export function ReportDocument({ report, includeTimeEntries, timeEntries }: Repo
               <Text style={[styles.attColDate, styles.totalLabel]}>Total</Text>
               <Text style={styles.attColTime} />
               <Text style={styles.attColActivity} />
-              <Text style={[styles.attColDuration, styles.mono, styles.totalValue]}>{timeEntriesTotalHours.toFixed(2)}h</Text>
+              <Text style={[styles.attColDuration, styles.mono, styles.totalValue]}>{fmtH(timeEntriesTotalHours)}</Text>
               <Text style={styles.attColRate} />
               <Text style={[styles.attColAmount, styles.mono, styles.totalValue]}>{ron.format(timeEntriesTotalAmount)} RON</Text>
             </View>

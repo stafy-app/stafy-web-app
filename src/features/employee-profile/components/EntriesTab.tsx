@@ -9,9 +9,9 @@ import { useDeleteTimeEntry } from '@stafy/features/time-tracking/hooks/useMyTim
 import { HoursByDayCard } from '@stafy/features/dashboard/components/HoursByDayCard'
 import type { FilledDay } from '@stafy/features/dashboard/utils'
 import { EditEntryDialog } from '@stafy/features/employee-profile/components/EditEntryDialog'
-import { hoursFmt, money2 } from '@stafy/utils/format'
+import { fmtH, money2 } from '@stafy/utils/format'
 import { daysInMonth, monthLabel } from '@stafy/utils/period'
-import { dayOf, hoursOf } from '@stafy/features/time-tracking/timeEntries'
+import { dayOf, hoursOf, payOf } from '@stafy/features/time-tracking/timeEntries'
 import { TD, TH } from '@stafy/components/ui/rows'
 
 interface EntriesTabProps {
@@ -37,7 +37,7 @@ export function EntriesTab({ entries, year, month, firstName }: EntriesTabProps)
     for (const e of entries) {
       const row = rows[dayOf(e) - 1]
       const h = hoursOf(e)
-      const g = h * parseFloat(e.rate_applied)
+      const g = payOf(h, parseFloat(e.rate_applied))
       row.hours += h
       row.gross += g
       const slot = row.activities.find((a) => a.activity_id === e.activity.id)
@@ -84,8 +84,8 @@ export function EntriesTab({ entries, year, month, firstName }: EntriesTabProps)
                 </span>
               </span>
               <span className="text-right text-[13px] tabular-nums text-ink">
-                {hoursFmt.format(hoursOf(e))}h
-                <span className="block text-xs text-ink-muted">{money2.format(hoursOf(e) * parseFloat(e.rate_applied))} RON</span>
+                {fmtH(hoursOf(e))}
+                <span className="block text-xs text-ink-muted">{money2.format(payOf(hoursOf(e), parseFloat(e.rate_applied)))} RON</span>
               </span>
               {actions(e)}
             </li>
@@ -126,7 +126,7 @@ export function EntriesTab({ entries, year, month, firstName }: EntriesTabProps)
                 <td className={`${TD} whitespace-nowrap tabular-nums text-ink-soft`}>
                   {time.format(new Date(e.time_start))} – {time.format(new Date(e.time_end))}
                 </td>
-                <td className={`${TD} text-right font-semibold tabular-nums`}>{hoursFmt.format(hoursOf(e))}h</td>
+                <td className={`${TD} text-right font-semibold tabular-nums`}>{fmtH(hoursOf(e))}</td>
                 <td className={`${TD} whitespace-nowrap text-right tabular-nums text-ink-muted`}>
                   {rateFmt.format(parseFloat(e.rate_applied))} RON/h
                   {e.rate_overridden && (
@@ -135,7 +135,7 @@ export function EntriesTab({ entries, year, month, firstName }: EntriesTabProps)
                     </div>
                   )}
                 </td>
-                <td className={`${TD} whitespace-nowrap text-right font-semibold tabular-nums`}>{money2.format(hoursOf(e) * parseFloat(e.rate_applied))} RON</td>
+                <td className={`${TD} whitespace-nowrap text-right font-semibold tabular-nums`}>{money2.format(payOf(hoursOf(e), parseFloat(e.rate_applied)))} RON</td>
                 <td className={`${TD} max-w-px truncate pl-6 text-ink-muted`}>{e.note || '—'}</td>
                 <td className={`${TD} whitespace-nowrap pl-0 pr-3 text-right`}>
                   <span className="hover-reveal inline-flex group-focus-within:opacity-100 group-hover:opacity-100">{actions(e)}</span>

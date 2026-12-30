@@ -8,7 +8,7 @@ import { Sheet } from '@stafy/components/ui/Sheet'
 import { useUpdateTimeEntry } from '@stafy/features/time-tracking/hooks/useMyTime'
 import { getActivityColor } from '@stafy/utils/activityColor'
 import { money2 } from '@stafy/utils/format'
-import { hoursOf } from '@stafy/features/time-tracking/timeEntries'
+import { hoursOf, payOf } from '@stafy/features/time-tracking/timeEntries'
 
 interface EditEntryDialogProps {
   entry: TimeEntryOut | null
@@ -105,11 +105,11 @@ export function EditEntryDialog({ entry, firstName, onClose }: EditEntryDialogPr
         <EntryTotal
           ok={valid}
           problem={timeOk ? 'Tariful trebuie să fie mai mare decât 0.' : 'Ora de final trebuie să fie diferită de ora de început.'}
-          total={hours * newRate}
+          total={payOf(hours, newRate)}
           hours={hours}
           rate={newRate}
           overnight={overnight}
-          before={last ? hoursOf(last) * oldRate : undefined}
+          before={last ? payOf(hoursOf(last), oldRate) : undefined}
         />
         <div className="col-span-full">
           <Field id="edit-activity" label="Activitate">

@@ -31,6 +31,7 @@ import {
 } from '@stafy/api/generated/endpoints/index.schemas'
 import { QueryFeedback } from '@stafy/components/shared/QueryFeedback'
 import { getErrorMessage } from '@stafy/services/apiErrors'
+import { fmtH } from '@stafy/utils/format'
 
 const dateFormatter = new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: 'short' })
 const monthFormatter = new Intl.DateTimeFormat('ro-RO', { month: 'short', year: '2-digit' })
@@ -58,7 +59,7 @@ function ChartTooltip({ active, payload, label, format = dateFormatter }: AxisTo
       <div className="text-[12px] text-[var(--color-ink-muted)]">{label && format.format(new Date(label))}</div>
       {payload.map((entry) => (
         <div key={entry.name} className="text-[13px] font-semibold" style={{ color: entry.color }}>
-          {entry.name}: {entry.value}
+          {entry.name}: {entry.name === 'Ore' ? fmtH(Number(entry.value)) : entry.value}
         </div>
       ))}
     </div>
@@ -305,8 +306,8 @@ export function AdminSection() {
             <div className="flex flex-col gap-6">
               <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-5">
                 <UsageFigure label="Pontaje" value={String(usage.entries)} hint="în perioadă" />
-                <UsageFigure label="Ore" value={String(usage.total_hours)} hint="total platformă" />
-                <UsageFigure label="Durată medie" value={`${usage.avg_entry_hours} h`} hint="per pontaj" />
+                <UsageFigure label="Ore" value={fmtH(usage.total_hours)} hint="total platformă" />
+                <UsageFigure label="Durată medie" value={fmtH(usage.avg_entry_hours)} hint="per pontaj" />
                 <UsageFigure label="Corectate de manager" value={pct(usage.edited_share)} hint="din pontaje" />
                 <UsageFigure label="Completate târziu" value={pct(usage.late_share)} hint="salvate la 1+ zi după" />
               </div>

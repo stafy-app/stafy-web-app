@@ -2,7 +2,7 @@ import { ChevronDown, ChevronsUpDown, ChevronUp, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { TeamMemberOut } from '@stafy/api/generated/endpoints/index.schemas'
 import { Avatar } from '@stafy/components/ui/Avatar'
-import { hoursFmt, money0 } from '@stafy/utils/format'
+import { fmtH, money0 } from '@stafy/utils/format'
 import { getFullName } from '@stafy/utils/initials'
 
 interface EmployeePickerProps {
@@ -13,7 +13,7 @@ interface EmployeePickerProps {
 
 const nameOf = (m: TeamMemberOut) => getFullName(m.user)
 const subOf = (m: TeamMemberOut) =>
-  m.total_hours > 0 ? `${hoursFmt.format(m.total_hours)}h · ${money0.format(parseFloat(m.estimated_gross))} RON` : 'Nicio oră pontată'
+  m.total_hours > 0 ? `${fmtH(m.total_hours)} · ${money0.format(parseFloat(m.estimated_gross))} RON` : 'Nicio oră pontată'
 
 /** Compact field (name + month hours and pay) with prev/next arrows and a searchable list. Scales to many people. */
 export function EmployeePicker({ members, selectedId, onSelect }: EmployeePickerProps) {

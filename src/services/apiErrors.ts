@@ -32,6 +32,8 @@ const COMMON_ERROR_MESSAGES: Record<string, string> = {
     'Ai mai mulți membri decât permite planul ales. Elimină sau suspendă membri înainte de schimbare.',
   owner_has_team:
     'Compania ta are încă membri activi. Șterge întâi datele companiei din Setări > Companie.',
+  time_entry_outside_membership:
+    'Persoana nu era în firmă în ziua asta. Alege o zi din perioada în care a făcut parte din firmă.',
   plan_change_not_allowed: 'Schimbarea asta de plan nu e disponibilă acum. Scrie-ne și te ajutăm.',
 }
 

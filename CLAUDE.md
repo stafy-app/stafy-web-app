@@ -39,11 +39,12 @@ Do NOT delegate: auth flow changes, the DaisyUI theme file, TanStack Router rout
 ```bash
 pnpm run build   # tsc -b && vite build — must pass, no type errors
 pnpm run lint    # eslint . — must pass clean
+pnpm test        # node --test tests/ — pay rounding, must match the backend
 ```
 
 Don't start `pnpm run dev` to verify a change, not even a brief non-interactive "does it start cleanly" check — the user runs the dev server themselves and tests in their own browser. Rely on `build`/`lint` passing instead.
 
-No test suite is configured yet in this repo. `stafy-backend` has resumed writing pytest coverage; a JS/TS test setup for this app hasn't been discussed yet.
+`tests/pay.test.ts` covers the client-side pay formula (`payOf`, `features/time-tracking/timeEntries.ts`) with Node's built-in runner; there is no component or UI test setup.
 
 ## Module Status
 
@@ -63,7 +64,7 @@ No test suite is configured yet in this repo. `stafy-backend` has resumed writin
 | `src/features/auth/pages/LoginPage.tsx`, `RegisterPage.tsx`, `CompleteRegistrationPage.tsx` | Live | Real forms wired to `useAuth()`. `RegisterPage` (two client-side steps: email + password + terms, then name) and `CompleteRegistrationPage` (single form, name fields only) both hardcode `role: 'owner'` — no role picker of any kind; an employee registers through the same form and joins a company by invitation (register-time auto-join or accepting it). See `docs/modules/auth.md` Flow 1/Flow 6 |
 | `src/features/auth/pages/OnboardingPage.tsx` | Live | Mandatory once-per-manager form (hook `features/auth/hooks/useCompleteOnboarding`), centered under `OnboardingLayout` (no sidebar) — organization name/city/address. No employee equivalent — employees have nothing left to collect after register (name at register, no company/job-title data), so `onboarding_completed` is set `true` for them directly in `UserRepository.create_firebase_user`. See `docs/modules/auth.md` Flow 3 |
 | `src/features/dashboard/` | Live | Acasă (company): `pages/DashboardPage.tsx`, key figures (`KpiStrip`, built on the shared `src/components/kpi/KpiParts.tsx`), `AttentionCard`, `HoursByDayCard`, `EvolutionCard`, `HeatmapCard`, `TeamCard`, `ChartTip`; hooks in `hooks/useDashboard.ts`. See `docs/modules/dashboard.md` |
-| `src/components/kpi/`, `src/utils/format.ts` | Live | `KpiParts` (`KpiShell` with count-up, cursor spotlight, hover lift and a `Scrub` caption; `PayKpi`, `HoursKpi`, `RateKpi`, `DaysKpi`, `PeopleKpi`, each with pointer scrubbing) shared by Acasă and the employee page; `format.ts` holds `money0`/`money2`/`hoursFmt`/`fmtH`/`fmtRon`; `utils/period.ts` also has `daysInMonth`/`weekdaysIn`/`monthLabel`/`monthShort`/`dayLabel`; `utils/initials.ts` has `getFullName` |
+| `src/components/kpi/`, `src/utils/format.ts` | Live | `KpiParts` (`KpiShell` with count-up, cursor spotlight, hover lift and a `Scrub` caption; `PayKpi`, `HoursKpi`, `RateKpi`, `DaysKpi`, `PeopleKpi`, each with pointer scrubbing) shared by Acasă and the employee page; `format.ts` holds `money0`/`money2`/`fmtH` (every duration, "1h 20m")/`fmtRon`; `utils/period.ts` also has `daysInMonth`/`weekdaysIn`/`monthLabel`/`monthShort`/`dayLabel`; `utils/initials.ts` has `getFullName` |
 | `src/features/team/` | Live | Echipă: `pages/TeamPage.tsx` serves both `/team` (Angajați tab) and `/invitations` (Invitații tab) via `TeamPeoplePage`/`TeamInvitationsPage`; `components/{TeamToolbar,MembersTable}`, `hooks/useTeamMembers`, `exportTeamCsv.ts`, `roles.ts`, `queryKeys.ts`. Client-side search/role filter, no pagination. See `docs/modules/team.md` |
 | `src/features/time-tracking/` | Live | Shared time/rate domain used by `employee-profile`, `personal-workspace` and `reports`: `hooks/{useEmployeeSummary,useEmployeeTimeEntries,useEmployeeRates,useEmployeeMonthlyHistory,useMyTime}`, `components/{MonthKpiCards,MonthlyTrendCard}`, `timeEntries.ts` (`dailyTotals`...), `monthlyTrend.ts` (`trendRows`). Query keys stay in each consumer's `queryKeys.ts`; `payCurve.ts` stays in `components/kpi/` with `KpiParts`. See `docs/modules/employee-profile.md`, `docs/modules/personal-workspace.md` |
 | `src/features/employee-profile/` | Live | `/team/$employeeId` — identity line, KPI cards, Pontaje/Tarife/Istoric tabs, page-level month picker (`pages/EmployeePage.tsx`, `components/*`). See `docs/modules/employee-profile.md` |

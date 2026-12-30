@@ -134,6 +134,8 @@ not a dialog.
 
 ### Right column — document preview
 
+Every duration in the PDF, as everywhere in the app, is written as hours and minutes (`fmtH`, "1h 20m"), so a row checks out by hand against its rate; money comes from the exact duration.
+
 - Small label above the page, identifying it as the A4 PDF preview.
 - The document itself is `@react-pdf/renderer`'s `<PDFViewer>` wrapping `ReportDocument` (the
   component tree) — an actual rendered PDF (via `pdf.js`), not a DOM approximation, floating on the

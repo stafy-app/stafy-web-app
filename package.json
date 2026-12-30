@@ -1,12 +1,13 @@
 {
   "name": "stafy-web-app",
   "private": true,
-  "version": "0.3.2",
+  "version": "0.3.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "node --test tests/*.test.ts",
     "preview": "vite preview",
     "gen": "orval --config orval.config.ts",
     "patch-report-fonts": "node scripts/patch-report-fonts.cjs"
